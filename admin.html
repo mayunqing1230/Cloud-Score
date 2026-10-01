@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-7V9F66t1CB6hglkcjFNtJtO0SFcyZE7033HsD1Dd6Iw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ufbJ1yDx7mCtSF0t4XbNfQZlU8iE7MJMHse5TJMzYSs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>系统管理 · Cloud Score</title>
   <style>
     :root{color-scheme:light;--ink:#18332f;--muted:#687a77;--paper:#f4f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#deefea;--amber:#bd7b25;--amber-soft:#fff0d7;--danger:#b3473d;--danger-soft:#fbe8e4;--blue:#365d83;--shadow:0 18px 50px rgba(24,51,47,.1);--radius:17px;--control-bg:#fff;--hover-bg:#f1f5f2;--panel-header-bg:#f4f7f4;--tag-bg:#eef3f0;--tag-color:#455e59;--code-bg:#eef2ef;--dialog-backdrop:rgba(15,33,30,.45)}
@@ -32,6 +32,19 @@
     .changelog-body{white-space:pre-wrap;font-size:12px;line-height:1.6;color:var(--ink)}
     .toggle-label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer}
     .toggle-label input{accent-color:var(--brand);width:17px;height:17px}
+    .snapshot-row{display:grid;grid-template-columns:170px minmax(180px,1.5fr) 140px 90px auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+    .snapshot-row:last-child{border-bottom:0}
+    .snapshot-row.header{background:var(--panel-header-bg);color:var(--muted);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.06em;padding-block:9px}
+    .snapshot-auto-badge{background:var(--blue);color:#fff;border-radius:4px;padding:2px 5px;font-size:10px;font-weight:800;margin-right:5px;display:inline-block}
+    .diff-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+    .diff-table th{background:var(--panel-header-bg);color:var(--muted);font-weight:850;text-align:left;padding:7px 10px;border:1px solid var(--line)}
+    .diff-table td{padding:7px 10px;border:1px solid var(--line)}
+    .diff-table tr:nth-child(even){background:var(--panel-header-bg)}
+    .trend-badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:800}
+    .trend-badge.equal{background:var(--tag-bg);color:var(--tag-color)}
+    .trend-badge.decrease{background:var(--danger-soft);color:var(--danger)}
+    .trend-badge.increase{background:var(--brand-soft);color:var(--brand-dark)}
+    @media(max-width:850px){.snapshot-row{grid-template-columns:1fr auto;gap:8px}.snapshot-row.header{display:none}.snapshot-row>div:nth-child(2){grid-column:1/3}.snapshot-row>div:nth-child(3){grid-column:1/2}.snapshot-row .row-actions{grid-column:2/3}}
     @media(max-width:1050px){.teacher-row{grid-template-columns:minmax(130px,1fr) 90px 1.5fr auto}.teacher-row>div:nth-child(4){display:none}.class-layout{grid-template-columns:240px minmax(0,1fr)}.entity-row{grid-template-columns:48px minmax(130px,1fr) minmax(100px,.7fr) auto}.entity-row>div:nth-child(4){display:none}}
     @media(max-width:1120px){.topbar-repo-url{display:none}}
     @media(max-width:760px){.topbar{height:60px}.topbar-opensource{display:none!important}.main{padding-top:17px}.page-head{display:block}.overview{margin-top:14px}.metric{flex:1}.nav{width:100%}.nav button{flex:1}.teacher-row.header{display:none}.teacher-row{grid-template-columns:1fr auto;padding:14px}.teacher-row>div:nth-child(3){grid-column:1/3}.teacher-row .row-actions{grid-column:1/3;justify-content:flex-start}.class-layout{display:block}.class-sidebar{position:static;margin-bottom:13px}.class-list{display:flex;overflow:auto;max-height:none}.class-item{min-width:170px}.entity-row{grid-template-columns:42px 1fr}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start;min-width:0}.panel-head{align-items:flex-start}.head-actions{flex-wrap:wrap;justify-content:flex-end}.check-list{grid-template-columns:1fr}.ann-control-row{flex-direction:column;align-items:flex-start;gap:12px}.changelog-card-head{flex-wrap:wrap;gap:6px}}
@@ -44,7 +57,7 @@
   <main class="main">
     <div class="page-head"><div><h1>系统管理</h1><p>维护教师权限与班级结构；归档操作可恢复，积分始终按稳定 ID 保留。</p></div><div class="overview"><div class="metric"><span>有效教师</span><strong id="teacherMetric">—</strong></div><div class="metric"><span>有效班级</span><strong id="classMetric">—</strong></div><div class="metric"><span>目录修订</span><strong id="revisionMetric">—</strong></div></div></div>
     <div class="notice hidden" id="notice" role="alert"></div>
-    <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button></nav>
+    <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button><button id="backupNav" type="button">💾 数据备份与快照</button></nav>
     <section id="teacherView">
       <div class="panel"><div class="panel-head"><div><h2>教师账号</h2><p>一个教师可绑定多个班级，同一班级也可绑定多名教师。</p></div><div class="head-actions"><span class="status-line"><span class="status-dot" id="catalogDot"></span><span id="catalogStatus">正在加载…</span></span><button class="btn" id="securityGuardsBtn" type="button">🛡️ 登录安全</button><button class="btn" id="passwordPolicyBtn" type="button">🛡️ 密码策略</button><button class="btn primary" id="addTeacher" type="button">新增教师</button></div></div><div class="teacher-list" id="teacherList"></div></div>
     </section>
@@ -86,6 +99,56 @@
             <button class="btn primary small" id="addChangelogBtn" type="button">新增版本记录</button>
           </div>
           <div id="changelogList"></div>
+        </div>
+      </div>
+    </section>
+    <section id="backupView" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>数据备份与快照管理</h2>
+            <p>支持下载全量本地备份、上传覆盖恢复，以及云端时光机快照与一键回滚。数据覆盖操作受三重高危防线保护。</p>
+          </div>
+          <div class="head-actions">
+            <span class="status-line"><span class="status-dot" id="snapshotDot"></span><span id="snapshotCountStatus">未获取</span></span>
+            <button class="btn primary" id="createSnapshotBtn" type="button">📸 拍摄当前数据快照</button>
+          </div>
+        </div>
+        <div style="padding:16px 18px;border-bottom:1px solid var(--line)">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+            <div style="padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg);display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+              <div>
+                <strong style="font-size:14px;display:flex;align-items:center;gap:6px">⬇️ 导出全量数据备份</strong>
+                <p style="font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5">
+                  即时将全校当前各班级、学生、评分项目、期次及所有打分记录打包导出为本地标准纯文本 JSON 文件保存在电脑中。
+                </p>
+              </div>
+              <div>
+                <button class="btn" id="exportBackupBtn" type="button" style="width:100%">立即导出下载 (.json)</button>
+              </div>
+            </div>
+            <div style="padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg);display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+              <div>
+                <strong style="font-size:14px;display:flex;align-items:center;gap:6px;color:var(--danger)">⬆️ 上传本地备份覆盖恢复</strong>
+                <p style="font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5">
+                  从电脑选取先前备份的 JSON 文件覆盖当前系统数据。系统将在覆盖前自动抓拍急救快照，并要求 10 秒冷静期与数学算式验证。
+                </p>
+              </div>
+              <div>
+                <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display:none">
+                <button class="btn danger" id="importBackupBtn" type="button" style="width:100%">选择备份文件并覆盖恢复…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ann-section">
+          <div class="ann-section-title">
+            <span>🕒 云端时光机快照列表</span>
+            <small style="color:var(--muted);font-weight:normal" id="snapshotTip">建议保留不超过 20 份</small>
+          </div>
+          <div id="snapshotList" style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+            <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">正在加载快照列表…</div>
+          </div>
         </div>
       </div>
     </section>
@@ -155,12 +218,103 @@
       </div>
     </div>
   </dialog>
+  <dialog id="restoreConfirmDialog" aria-labelledby="restoreConfirmTitle">
+    <div class="modal" style="max-width:580px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <h2 id="restoreConfirmTitle" style="color:var(--danger);margin:0 0 4px">⚠️ 高危数据覆盖确认</h2>
+          <p id="restoreConfirmDesc" style="margin:0;color:var(--muted);font-size:12px">此操作将用目标数据全量覆盖当前系统的班级与积分！</p>
+        </div>
+        <button class="btn ghost small icon-btn" id="restoreConfirmClose" type="button" aria-label="关闭" style="border-radius:50%">×</button>
+      </div>
+
+      <div style="margin:12px 0;padding:12px;background:var(--danger-soft);border:1px solid var(--danger);border-radius:10px;font-size:12px;line-height:1.6;color:var(--ink)">
+        <strong>⚠️ 覆盖警告与安全兜底承诺：</strong>
+        <ul style="margin:6px 0 0 18px;padding:0">
+          <li>当前所有未在目标备份中保存的班级、学生与积分将被<strong>全量覆写</strong>；</li>
+          <li>覆盖完成后，所有当前在线的任课教师将被<strong>强制注销并要求重新登录</strong>；</li>
+          <li>🛡️ <strong>安全兜底</strong>：执行覆盖前，系统将在毫秒瞬间<strong>自动为您抓拍一份急救快照</strong>作为后悔药。</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <strong style="font-size:12px;display:block;margin-bottom:6px">📊 基础数据差异对比体检：</strong>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>数据指标</th>
+              <th>当前运行状态</th>
+              <th>目标恢复数据</th>
+              <th>变动趋势</th>
+            </tr>
+          </thead>
+          <tbody id="restoreDiffTbody">
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-bottom:14px;padding:10px 12px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px">
+        <label class="toggle-label" style="font-size:12px">
+          <input type="checkbox" id="restoreAnnouncementCheck"> 同步恢复系统公告与更新日志（默认不勾选，保持当前公告不受影响）
+        </label>
+      </div>
+
+      <div class="purge-countdown-box" id="restoreCountdownBox" style="text-align:center;padding:10px;background:var(--panel-header-bg);border-radius:8px;font-weight:850;color:var(--danger);font-size:13px;margin-bottom:12px">
+        🔒 请仔细核对以上数据差异，冷静等待 (<span id="restoreTimerCount">10</span>s)...
+      </div>
+
+      <div class="purge-challenge-box" id="restoreChallengeBox" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <label style="font-size:12px;font-weight:850" for="restoreAnswerInput">安全验证计算题：</label>
+          <button class="btn small ghost" id="restoreRefreshMathBtn" type="button" style="font-size:11px;padding:2px 6px;min-height:auto">🔄 换一题</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="restoreMathQuestion" style="font-size:16px;font-weight:900;letter-spacing:1px;padding:8px 14px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px"></div>
+          <input id="restoreAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
+        </div>
+        <div id="restoreAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="restoreCancelBtn" type="button">取消</button>
+        <button class="btn danger" id="restoreConfirmBtn" type="button" disabled>⚠️ 确认全量覆盖数据</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="createSnapshotDialog">
+    <form class="modal" id="createSnapshotForm" method="dialog" style="max-width:440px">
+      <h2 style="margin:0 0 6px;font-size:20px">📸 拍摄当前数据快照</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">即时为当前系统的所有班级、学生、项目、期次及积分创建一份云端快照时光机节点。</p>
+      <div class="modal-field">
+        <label class="field-label" for="createSnapshotNoteInput">快照备注说明（可选）：</label>
+        <input type="text" id="createSnapshotNoteInput" maxlength="100" placeholder="例如：期中考试前数据、全员调班前归档">
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" id="createSnapshotCancel" type="button">取消</button>
+        <button class="btn primary" id="createSnapshotSubmit" type="submit">立即拍摄</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="editSnapshotDialog">
+    <form class="modal" id="editSnapshotForm" method="dialog" style="max-width:440px">
+      <h2 style="margin:0 0 6px;font-size:20px">✏️ 修改快照备注</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">更新该历史快照的备注说明文字。</p>
+      <div class="modal-field">
+        <label class="field-label" for="editSnapshotNoteInput">快照备注说明：</label>
+        <input type="text" id="editSnapshotNoteInput" maxlength="100" placeholder="请输入快照备注">
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" id="editSnapshotCancel" type="button">取消</button>
+        <button class="btn primary" id="editSnapshotSubmit" type="submit">保存备注</button>
+      </div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const state = { session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false };
-    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList") };
+    const state = { session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false, snapshots: [], snapshotsCurrent: null, snapshotsLoaded: false };
+    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav") };
     let dialogSubmit = null;
 
     function element(tag, className, text) {
@@ -951,14 +1105,20 @@
       const teachers = view === "teachers";
       const classes = view === "classes";
       const announcement = view === "announcement";
+      const backup = view === "backup";
       $("teacherView").classList.toggle("hidden", !teachers);
       $("classView").classList.toggle("hidden", !classes);
       $("announcementView").classList.toggle("hidden", !announcement);
+      $("backupView").classList.toggle("hidden", !backup);
       $("teacherNav").classList.toggle("active", teachers);
       $("classNav").classList.toggle("active", classes);
       $("announcementNav").classList.toggle("active", announcement);
+      $("backupNav").classList.toggle("active", backup);
       if (announcement && !state.announcementLoaded) {
         loadAnnouncementData();
+      }
+      if (backup) {
+        loadSnapshotsData();
       }
     }
 
@@ -1327,6 +1487,478 @@
         $("purgeConfirmBtn").disabled = false;
       }
     });
+
+    let restoreCountdownTimer = null;
+    let restoreTargetAnswer = null;
+    let pendingRestoreData = null;
+    let activeEditingSnapshotId = null;
+
+    function formatBytes(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatIsoDate(isoStr) {
+      if (!isoStr) return "—";
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr;
+        return d.toLocaleString("zh-CN", { hour12: false });
+      } catch {
+        return isoStr;
+      }
+    }
+
+    async function loadSnapshotsData() {
+      if (state.busy) return;
+      try {
+        ui.snapshotCountStatus.textContent = "正在获取…";
+        if (ui.snapshotDot) ui.snapshotDot.className = "status-dot busy";
+        const res = await api("/api/admin/snapshots");
+        state.snapshots = res.body?.data?.snapshots || [];
+        state.snapshotsCurrent = res.body?.data?.current || null;
+        state.snapshotsLoaded = true;
+        if (ui.snapshotDot) ui.snapshotDot.className = "status-dot ready";
+        renderSnapshotsList();
+      } catch (err) {
+        if (ui.snapshotDot) ui.snapshotDot.className = "status-dot error";
+        ui.snapshotCountStatus.textContent = "获取失败";
+        notify(err.message || "获取快照失败");
+      }
+    }
+
+    function renderSnapshotsList() {
+      ui.snapshotList.replaceChildren();
+      const count = state.snapshots.length;
+      ui.snapshotCountStatus.textContent = `已保存 ${count} 份快照`;
+      ui.snapshotTip.textContent = count > 20 ? "⚠️ 当前快照已超过 20 份，建议适度清理" : "建议保留不超过 20 份";
+
+      if (count === 0) {
+        const emptyDiv = element("div", "empty");
+        const strong = element("strong", "", "暂无云端快照");
+        const span = element("span", "", "点击上方“📸 拍摄当前数据快照”按钮创建首个系统备份。");
+        emptyDiv.append(strong, span);
+        ui.snapshotList.appendChild(emptyDiv);
+        return;
+      }
+
+      const header = element("div", "snapshot-row header");
+      header.append(
+        element("div", "", "创建时间"),
+        element("div", "", "快照备注"),
+        element("div", "", "数据规模"),
+        element("div", "", "体积"),
+        element("div", "", "操作")
+      );
+      ui.snapshotList.appendChild(header);
+
+      for (const s of state.snapshots) {
+        const row = element("div", "snapshot-row");
+
+        const timeCol = element("div");
+        const timeStrong = element("strong", "", formatIsoDate(s.createdAt));
+        timeStrong.style.fontSize = "12px";
+        timeCol.appendChild(timeStrong);
+
+        const noteCol = element("div");
+        if (s.isAuto) {
+          const autoBadge = element("span", "snapshot-auto-badge", "急救快照");
+          noteCol.appendChild(autoBadge);
+        }
+        const noteSpan = element("span", "", s.note || "无备注");
+        noteSpan.style.fontSize = "13px";
+        noteSpan.style.fontWeight = "800";
+        noteCol.appendChild(noteSpan);
+
+        const summaryCol = element("div", "entity-meta");
+        const cCount = s.summary?.classesCount ?? 0;
+        const tCount = s.summary?.teachersCount ?? 0;
+        const sCount = s.summary?.studentsCount ?? 0;
+        const pCount = s.summary?.periodsCount ?? 0;
+        summaryCol.textContent = `${cCount}班 · ${tCount}师 · ${sCount}生 · ${pCount}期`;
+
+        const sizeCol = element("div", "entity-meta", formatBytes(s.sizeBytes));
+
+        const actionsCol = element("div", "row-actions");
+        const restoreBtn = button("↺ 回滚", "btn small warn", () => startSnapshotRestore(s), "回滚系统至此快照状态");
+        const exportBtn = button("⬇️", "btn small ghost icon-btn", () => exportBackup(s.id), "下载此快照文件");
+        const editBtn = button("✏️", "btn small ghost icon-btn", () => openEditSnapshotDialog(s), "修改备注");
+        const delBtn = button("🗑️", "btn small ghost icon-btn", () => deleteSnapshotAction(s), "删除快照");
+        actionsCol.append(restoreBtn, exportBtn, editBtn, delBtn);
+
+        row.append(timeCol, noteCol, summaryCol, sizeCol, actionsCol);
+        ui.snapshotList.appendChild(row);
+      }
+    }
+
+    async function exportBackup(snapshotId = null) {
+      notify("正在准备导出备份文件…");
+      try {
+        const path = "/api/admin/backup/export" + (snapshotId ? `?snapshotId=${encodeURIComponent(snapshotId)}` : "");
+        const res = await fetch(path, { credentials: "same-origin", headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`导出失败（HTTP ${res.status}）`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const disposition = res.headers.get("content-disposition") || "";
+        const match = /filename="([^"]+)"/.exec(disposition);
+        a.download = match ? match[1] : (snapshotId ? `cloud-score-snapshot-${snapshotId}.json` : "cloud-score-backup.json");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        notify("备份文件已下载完成");
+      } catch (err) {
+        notify(err.message || "导出失败");
+      }
+    }
+
+    function openCreateSnapshotDialog() {
+      ui.createSnapshotNoteInput.value = "";
+      ui.createSnapshotDialog.showModal();
+    }
+
+    function openEditSnapshotDialog(s) {
+      activeEditingSnapshotId = s.id;
+      ui.editSnapshotNoteInput.value = s.note || "";
+      ui.editSnapshotDialog.showModal();
+    }
+
+    async function deleteSnapshotAction(s) {
+      if (!confirm(`确定要彻底删除快照【${s.note}】（${formatIsoDate(s.createdAt)}）吗？\n删除后将无法通过此快照回滚。`)) return;
+      try {
+        await api("/api/admin/snapshots", {
+          method: "DELETE",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          body: { snapshotId: s.id },
+        });
+        notify("快照已删除");
+        await loadSnapshotsData();
+      } catch (err) {
+        notify("删除失败：" + err.message);
+      }
+    }
+
+    function generateRestoreMathChallenge() {
+      const ops = ["+", "-", "×"];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a, b, answer;
+      if (op === "+") {
+        a = Math.floor(Math.random() * 40) + 10;
+        b = Math.floor(Math.random() * 40) + 10;
+        answer = a + b;
+      } else if (op === "-") {
+        a = Math.floor(Math.random() * 40) + 30;
+        b = Math.floor(Math.random() * 25) + 5;
+        answer = a - b;
+      } else {
+        a = Math.floor(Math.random() * 8) + 3;
+        b = Math.floor(Math.random() * 8) + 3;
+        answer = a * b;
+      }
+      restoreTargetAnswer = answer;
+      if (ui.restoreMathQuestion) ui.restoreMathQuestion.textContent = `${a} ${op} ${b} = ?`;
+      if (ui.restoreAnswerInput) {
+        ui.restoreAnswerInput.value = "";
+        checkRestoreAnswer();
+      }
+    }
+
+    function checkRestoreAnswer() {
+      const input = ui.restoreAnswerInput;
+      const btn = ui.restoreConfirmBtn;
+      const hint = ui.restoreAnswerHint;
+      if (!input || !btn) return;
+      const val = parseInt(input.value, 10);
+      const isUnlocked = !input.disabled;
+      if (isUnlocked && !isNaN(val) && val === restoreTargetAnswer) {
+        btn.disabled = false;
+        if (hint) {
+          hint.textContent = "✅ 计算正确！高危覆盖按键已解锁点亮。";
+          hint.style.color = "var(--brand)";
+        }
+      } else {
+        btn.disabled = true;
+        if (hint) {
+          if (isUnlocked) {
+            hint.textContent = isNaN(val) ? "请输入计算结果以解锁确认按键。" : "❌ 计算结果不正确，请重新计算。";
+            hint.style.color = isNaN(val) ? "var(--muted)" : "var(--danger)";
+          } else {
+            hint.textContent = "10秒倒计时结束后解锁输入，算对后点亮确认按键。";
+            hint.style.color = "var(--muted)";
+          }
+        }
+      }
+    }
+
+    function populateDiffTable(current, target) {
+      ui.restoreDiffTbody.replaceChildren();
+
+      const items = [
+        { label: "班级总数", curr: current?.classesCount ?? 0, targ: target?.classesCount ?? 0, unit: "个" },
+        { label: "教师总数", curr: current?.teachersCount ?? 0, targ: target?.teachersCount ?? 0, unit: "位" },
+        { label: "学生在册数", curr: current?.studentsCount ?? 0, targ: target?.studentsCount ?? 0, unit: "人" },
+        { label: "期次累计数", curr: current?.periodsCount ?? 0, targ: target?.periodsCount ?? 0, unit: "期" },
+        { label: "数据时间戳", curr: formatIsoDate(current?.updatedAt), targ: formatIsoDate(target?.updatedAt), isTime: true },
+      ];
+
+      for (const item of items) {
+        const tr = element("tr");
+
+        const tdLabel = element("td");
+        tdLabel.style.fontWeight = "850";
+        tdLabel.textContent = item.label;
+
+        const tdCurr = element("td");
+        tdCurr.textContent = item.isTime ? item.curr : `${item.curr} ${item.unit}`;
+
+        const tdTarg = element("td");
+        tdTarg.textContent = item.isTime ? item.targ : `${item.targ} ${item.unit}`;
+        tdTarg.style.fontWeight = "850";
+
+        const tdTrend = element("td");
+        if (item.isTime) {
+          const badge = element("span", "trend-badge equal", "版本切换");
+          tdTrend.appendChild(badge);
+        } else {
+          const diff = item.targ - item.curr;
+          if (diff < 0) {
+            const badge = element("span", "trend-badge decrease", `减少 ${Math.abs(diff)} ⚠️`);
+            tdTrend.appendChild(badge);
+          } else if (diff > 0) {
+            const badge = element("span", "trend-badge increase", `增加 ${diff}`);
+            tdTrend.appendChild(badge);
+          } else {
+            const badge = element("span", "trend-badge equal", "保持一致");
+            tdTrend.appendChild(badge);
+          }
+        }
+
+        tr.append(tdLabel, tdCurr, tdTarg, tdTrend);
+        ui.restoreDiffTbody.appendChild(tr);
+      }
+    }
+
+    async function openRestoreConfirmModal(data) {
+      pendingRestoreData = data;
+      if (restoreCountdownTimer) clearInterval(restoreCountdownTimer);
+
+      if (!state.snapshotsCurrent) {
+        try {
+          const res = await api("/api/admin/snapshots");
+          state.snapshotsCurrent = res.body?.data?.current || null;
+        } catch {}
+      }
+
+      const currentStats = state.snapshotsCurrent || {
+        classesCount: state.catalog?.classes?.length || 0,
+        teachersCount: state.catalog?.teachers?.length || 0,
+        studentsCount: 0,
+        periodsCount: 0,
+        updatedAt: state.catalog?.updatedAt || "",
+      };
+
+      populateDiffTable(currentStats, data.targetSummary);
+
+      ui.restoreConfirmTitle.textContent = data.type === "snapshot" ? "⚠️ 云端快照回滚确认" : "⚠️ 本地备份覆盖确认";
+      ui.restoreConfirmDesc.textContent = data.type === "snapshot"
+        ? `即将回滚至快照【${data.snapshotNote || "历史快照"}】状态，当前数据将被覆盖。`
+        : "即将使用所选本地备份文件全量覆盖当前系统数据。";
+      ui.restoreAnnouncementCheck.checked = false;
+
+      generateRestoreMathChallenge();
+
+      let remainingSec = 10;
+      ui.restoreTimerCount.textContent = String(remainingSec);
+      ui.restoreCountdownBox.style.color = "var(--danger)";
+      ui.restoreCountdownBox.textContent = `🔒 请仔细核对以上数据差异，冷静等待 (${remainingSec}s)...`;
+
+      ui.restoreAnswerInput.disabled = true;
+      ui.restoreConfirmBtn.disabled = true;
+
+      restoreCountdownTimer = setInterval(() => {
+        remainingSec--;
+        if (remainingSec <= 0) {
+          clearInterval(restoreCountdownTimer);
+          restoreCountdownTimer = null;
+          ui.restoreCountdownBox.textContent = "🔓 倒计时结束，请在下方解答验证算式以点亮确认按键";
+          ui.restoreCountdownBox.style.color = "var(--brand)";
+          ui.restoreAnswerInput.disabled = false;
+          ui.restoreAnswerInput.focus();
+          checkRestoreAnswer();
+        } else {
+          ui.restoreCountdownBox.textContent = `🔒 请仔细核对以上数据差异，冷静等待 (${remainingSec}s)...`;
+        }
+      }, 1000);
+
+      ui.restoreConfirmDialog.showModal();
+    }
+
+    function closeRestoreConfirmModal() {
+      if (restoreCountdownTimer) {
+        clearInterval(restoreCountdownTimer);
+        restoreCountdownTimer = null;
+      }
+      pendingRestoreData = null;
+      ui.restoreConfirmDialog.close();
+    }
+
+    function startSnapshotRestore(s) {
+      openRestoreConfirmModal({
+        type: "snapshot",
+        snapshotId: s.id,
+        snapshotNote: s.note,
+        targetSummary: {
+          classesCount: s.summary?.classesCount ?? 0,
+          teachersCount: s.summary?.teachersCount ?? 0,
+          studentsCount: s.summary?.studentsCount ?? 0,
+          periodsCount: s.summary?.periodsCount ?? 0,
+          updatedAt: s.createdAt,
+        },
+      });
+    }
+
+    ui.createSnapshotBtn?.addEventListener("click", openCreateSnapshotDialog);
+    ui.createSnapshotCancel?.addEventListener("click", () => ui.createSnapshotDialog.close());
+    ui.createSnapshotForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const note = ui.createSnapshotNoteInput.value.trim() || "手动快照";
+      ui.createSnapshotSubmit.disabled = true;
+      try {
+        await api("/api/admin/snapshots", {
+          method: "POST",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          body: { note },
+        });
+        ui.createSnapshotDialog.close();
+        notify("快照拍摄成功！");
+        await loadSnapshotsData();
+      } catch (err) {
+        notify("拍摄快照失败：" + err.message);
+      } finally {
+        ui.createSnapshotSubmit.disabled = false;
+      }
+    });
+
+    ui.editSnapshotCancel?.addEventListener("click", () => ui.editSnapshotDialog.close());
+    ui.editSnapshotForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const note = ui.editSnapshotNoteInput.value.trim();
+      if (!note) {
+        alert("请输入快照备注");
+        return;
+      }
+      ui.editSnapshotSubmit.disabled = true;
+      try {
+        await api("/api/admin/snapshots", {
+          method: "PATCH",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          body: { snapshotId: activeEditingSnapshotId, note },
+        });
+        ui.editSnapshotDialog.close();
+        notify("快照备注已修改");
+        await loadSnapshotsData();
+      } catch (err) {
+        notify("修改备注失败：" + err.message);
+      } finally {
+        ui.editSnapshotSubmit.disabled = false;
+      }
+    });
+
+    ui.exportBackupBtn?.addEventListener("click", () => exportBackup());
+
+    ui.importBackupBtn?.addEventListener("click", () => {
+      ui.importBackupFileInput.value = "";
+      ui.importBackupFileInput.click();
+    });
+
+    ui.importBackupFileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const backup = JSON.parse(text);
+        if (!backup || typeof backup !== "object" || backup.meta?.app !== "Cloud-Score") {
+          alert("选取的不是本系统 (Cloud-Score) 的有效备份文件。");
+          return;
+        }
+
+        const classes = backup.classes || {};
+        const teachers = backup.catalog?.teachers || {};
+        let studentsCount = 0;
+        let periodsCount = 0;
+        for (const c of Object.values(classes)) {
+          if (c && typeof c === "object") {
+            studentsCount += (c.students || []).filter((s) => s.active).length;
+            periodsCount += (c.periods || []).length;
+          }
+        }
+
+        const targetSummary = {
+          classesCount: Object.keys(classes).length,
+          teachersCount: Object.keys(teachers).length,
+          studentsCount,
+          periodsCount,
+          updatedAt: backup.meta?.createdAt || backup.catalog?.updatedAt || "",
+        };
+
+        openRestoreConfirmModal({
+          type: "import",
+          backup,
+          targetSummary,
+        });
+      } catch (err) {
+        alert("读取解析备份文件失败：" + err.message);
+      }
+    });
+
+    ui.restoreConfirmClose?.addEventListener("click", closeRestoreConfirmModal);
+    ui.restoreCancelBtn?.addEventListener("click", closeRestoreConfirmModal);
+    ui.restoreRefreshMathBtn?.addEventListener("click", () => {
+      generateRestoreMathChallenge();
+      if (!ui.restoreAnswerInput.disabled) ui.restoreAnswerInput.focus();
+    });
+    ui.restoreAnswerInput?.addEventListener("input", checkRestoreAnswer);
+
+    ui.restoreConfirmBtn?.addEventListener("click", async () => {
+      if (!pendingRestoreData) return;
+      const typeLabel = pendingRestoreData.type === "snapshot" ? "快照回滚" : "本地备份覆盖";
+      if (!confirm(`【终极二次确认】\n\n您确定要执行${typeLabel}吗？\n当前系统所有数据将被全量覆写，所有在线教师将被强制注销。\n系统将在操作前自动为您生成急救快照。确定继续吗？`)) {
+        return;
+      }
+
+      ui.restoreConfirmBtn.disabled = true;
+      try {
+        const restoreAnnouncement = ui.restoreAnnouncementCheck.checked;
+        if (pendingRestoreData.type === "snapshot") {
+          await api("/api/admin/snapshots/restore", {
+            method: "POST",
+            headers: { "X-CSRF-Token": state.session.csrf },
+            body: { snapshotId: pendingRestoreData.snapshotId, restoreAnnouncement },
+          });
+        } else {
+          await api("/api/admin/backup/import", {
+            method: "POST",
+            headers: { "X-CSRF-Token": state.session.csrf },
+            body: { backup: pendingRestoreData.backup, restoreAnnouncement },
+          });
+        }
+
+        closeRestoreConfirmModal();
+        notify("🎉 数据已全量覆盖恢复！系统已自动生成覆盖前急救快照，所有教师会话已注销。");
+        await loadCatalog();
+        await loadSnapshotsData();
+      } catch (err) {
+        notify("覆盖恢复失败：" + err.message);
+      } finally {
+        ui.restoreConfirmBtn.disabled = false;
+      }
+    });
+
+    $("backupNav")?.addEventListener("click", () => switchView("backup"));
 
     $("addTeacher").addEventListener("click", openNewTeacher);
     $("addClass").addEventListener("click", openNewClass);
