@@ -5,16 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xFXiMwDN5SdkVtyHWVNtYA2FathZF0ArdRon3fPISa4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-HrryKvRfC3vkidJLoVMghL+OibJ97E8qh7tmnY/sMOY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>教师积分台 · Cloud Score</title>
   <style>
-    :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft)}
-    :root[data-theme="dark"]{color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft)}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft)}}
+    :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
+    :root[data-theme="dark"]{color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}}
     *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 8% 0,var(--brand-soft) 0,transparent 28rem),var(--paper);color:var(--ink);transition:background .2s,color .2s}button,input,select,textarea{font:inherit}button,select{min-height:38px}button{cursor:pointer}.hidden,[hidden]{display:none!important}
     .topbar{height:58px;padding:0 clamp(12px,2.5vw,28px);display:flex;align-items:center;justify-content:space-between;background:var(--surface);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}.topbar-left{display:flex;align-items:center;gap:16px;min-width:0}.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.03em;text-decoration:none;color:inherit;transition:opacity .15s}.brand:hover{text-decoration:none;opacity:.9}.brand:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}.brand-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(23,107,97,.2)}.brand small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700;text-transform:uppercase}.topbar-opensource{display:flex;align-items:center}.topbar-opensource a{display:inline-flex;align-items:center;gap:6px;color:var(--brand);text-decoration:none;font-size:12px;font-weight:750;line-height:1.4;white-space:nowrap;transition:.15s}.topbar-opensource a:hover{color:var(--brand-dark);text-decoration:underline}.topbar-opensource svg{width:15px;height:15px;fill:currentColor;flex:0 0 auto}.license-tag{display:inline-block;padding:1px 5px;background:var(--brand-soft);color:var(--brand-dark);border-radius:4px;font-size:10px;font-weight:800}.mobile-opensource{display:none}.user-cluster{display:flex;align-items:center;gap:8px}.user-pill{padding:5px 9px;border-radius:999px;background:var(--brand-soft);font-size:12px;font-weight:700;color:var(--brand-dark)}
     main{padding:14px clamp(8px,2vw,24px) 30px;max-width:1800px;margin:auto}.workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}.workspace-head h1{font-size:clamp(20px,2.5vw,28px);margin:0 0 4px;letter-spacing:-.03em}.workspace-head p{margin:0;color:var(--muted);font-size:13px}.revision-card{display:flex;gap:12px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:11px;color:var(--muted)}.revision-card strong{display:block;color:var(--ink);font-size:13px;margin-top:1px}
     .toolbar{position:sticky;top:66px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.06);margin-bottom:10px}.toolbar-main,.toolbar-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field-inline{display:flex;align-items:center;gap:6px}.field-inline label{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}.select{border:1px solid var(--line);background:var(--control-bg);border-radius:9px;padding:0 24px 0 9px;color:var(--ink);font-weight:700;height:36px;min-height:36px}.segmented{display:flex;background:var(--paper);padding:3px;border-radius:10px;gap:2px}.segmented button{border:0;background:transparent;color:var(--muted);border-radius:7px;padding:0 11px;font-weight:800;height:30px;min-height:30px;font-size:12px}.segmented button.active{background:var(--surface);color:var(--brand-dark);box-shadow:0 2px 8px rgba(0,0,0,.1)}.toolbar-status{min-width:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.status-dot{width:8px;height:8px;border-radius:50%;background:#8b9a97;flex:0 0 auto}.status-dot.dirty{background:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}.status-dot.saved{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}.status-dot.error{background:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)}.toolbar-sub-actions{display:flex;align-items:center;gap:8px}.btn{border:1px solid var(--line);background:var(--control-bg);color:var(--ink);border-radius:9px;padding:0 12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-height:36px;font-size:12px}.btn.small{min-height:30px;height:30px;padding:0 9px;font-size:11px;border-radius:8px}.btn:hover{border-color:var(--brand);background:var(--hover-bg)}.btn:focus-visible,.score-button:focus-visible,.icon-btn:focus-visible{outline:3px solid rgba(23,107,97,.24);outline-offset:2px}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{background:var(--brand-dark)}.btn.danger{color:var(--danger);border-color:var(--danger-soft);background:var(--danger-soft)}.btn.warn{color:var(--amber);border-color:var(--amber-soft);background:var(--amber-soft)}.btn:disabled{opacity:.55;cursor:not-allowed}.icon-btn{width:30px;min-height:30px;height:30px;padding:0;display:grid;place-items:center}.toggle{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}.toggle input{accent-color:var(--brand);width:15px;height:15px}
+    .alert-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:750;line-height:1.3;border:1px solid var(--unsaved-alert);animation:pill-pulse 1.5s ease-in-out infinite}
+    @keyframes pill-pulse{0%,100%{background-color:var(--unsaved-alert-bg);color:var(--unsaved-alert);border-color:var(--unsaved-alert);box-shadow:0 0 0 0 transparent}50%{background-color:var(--unsaved-alert);color:#fff;border-color:var(--unsaved-alert);box-shadow:0 0 14px var(--unsaved-alert),0 0 0 2px var(--unsaved-alert-bg)}}
+    .btn.primary.has-unsaved{animation:save-pulse 1.5s ease-in-out infinite}
+    @keyframes save-pulse{0%,100%{background-color:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 0 transparent}50%{background-color:var(--unsaved-alert);border-color:var(--unsaved-alert);color:#fff;box-shadow:0 0 16px var(--unsaved-alert),0 0 0 3px var(--unsaved-alert-bg)}}
+    .unsaved-full{display:inline}.unsaved-short{display:none}
     .notice{padding:10px 12px;border-radius:11px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);font-size:12px;margin-bottom:10px}.empty{min-height:280px;display:grid;place-items:center;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);background:var(--empty-bg);padding:24px}.empty-icon{font-size:28px;margin-bottom:8px}.empty h2{margin:0 0 6px;font-size:18px}.empty p{margin:0;color:var(--muted);max-width:380px;font-size:13px}
     .table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.table-meta{min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.legend{display:flex;gap:10px;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;background:var(--score-pos,var(--brand))}.legend .draft i{background:var(--score-draft,var(--amber))}.table-scroll{max-height:calc(100vh - 210px);min-height:260px;overflow:auto;position:relative;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}.score-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.score-table th,.score-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--table-bg)}.score-table th{height:42px;background:var(--table-head-bg);font-size:11px;color:var(--table-head-color);text-align:center;font-weight:850;position:sticky;top:0;z-index:10;padding:0!important}.th-sort-btn{width:100%;height:100%;min-height:100%;border:0;background:transparent;padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-weight:850;color:inherit;cursor:pointer;border-radius:4px;transition:background .15s,color .15s;text-align:center}.th-sort-btn:hover{background:rgba(23,107,97,.12);color:var(--brand-dark)}.th-sort-btn.is-sorted{background:rgba(23,107,97,.18);color:var(--brand-dark)}.th-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.th-sort-icon{font-size:10px;font-weight:900;line-height:1;color:var(--muted);flex:0 0 auto;display:inline-flex;align-items:center}.th-sort-btn.is-sorted .th-sort-icon{color:var(--brand);font-weight:900}.score-table tr:last-child td{border-bottom:0}.score-table th:last-child,.score-table td:last-child{border-right:0}.name-head,.name-cell{position:sticky!important;left:0;z-index:20!important;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width)}.name-head{z-index:25!important}.name-cell{padding:5px 7px!important;background:var(--name-cell-bg)!important}.name-main{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-chip{display:inline-flex;margin-top:2px;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:9px;font-weight:800}.group-chip.none{background:var(--paper);color:var(--muted)}.project-head{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);padding:0!important}.total-head,.total-cell{position:sticky!important;right:0;z-index:20!important;width:var(--total-width);min-width:var(--total-width);max-width:var(--total-width);background:var(--total-cell-bg)!important}.total-head{z-index:25!important;padding:0!important}.total-cell{text-align:center;font-weight:900;color:var(--brand-dark);font-size:15px}.total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head,.group-total-cell{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);text-align:center;background:var(--group-total-bg)!important;font-weight:850;color:var(--group-total-color)}.group-total-head{padding:0!important}.score-button{border:0;width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);min-height:56px;background:var(--table-bg);padding:4px 6px;text-align:center;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}.score-button:hover{background:var(--hover-bg)}.score-button.active-cell{box-shadow:inset 0 0 0 2px var(--brand)}.score-button.draft-cell{background:var(--score-draft-bg,var(--amber-soft))}.score-button.draft-cell:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--score-draft,var(--amber))}.score-button.has-neg-bg{background:var(--score-neg-soft,var(--danger-soft))!important}.cell-text{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cell-text.placeholder{color:var(--muted);opacity:.7}.cell-score{font-size:11px;font-weight:900;color:var(--score-pos,var(--brand));display:flex;align-items:center;gap:3px}.cell-score.negative{color:var(--score-neg,var(--danger))}.cell-warning{color:var(--amber);font-size:9px}
     .editor{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center}.editor.open{pointer-events:auto}.editor-backdrop{position:absolute;inset:0;background:var(--dialog-backdrop);opacity:0;transition:.18s}.editor.open .editor-backdrop{opacity:1}.editor-panel{position:relative;width:min(440px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);padding:20px;opacity:0;transform:scale(.95);transition:.2s cubic-bezier(.16,1,.3,1)}.editor.open .editor-panel{opacity:1;transform:scale(1)}.editor-title{display:flex;justify-content:space-between;gap:10px;align-items:start}.editor-title h2{font-size:18px;margin:0 0 2px}.editor-title p{margin:0;color:var(--muted);font-size:12px}.editor textarea{width:100%;min-height:120px;margin:12px 0 8px;padding:11px;border:1px solid var(--line);border-radius:11px;resize:vertical;line-height:1.5;background:var(--control-bg);color:var(--ink);font-size:13px}.editor textarea:focus{outline:3px solid rgba(23,107,97,.18);border-color:var(--brand)}.preview-card{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--preview-card-bg);border-radius:10px;padding:9px 11px;margin-bottom:12px}.preview-card small{color:var(--muted);font-size:11px}.preview-score{font-size:22px;font-weight:900;color:var(--score-pos,var(--brand))}.preview-score.negative{color:var(--score-neg,var(--danger))}.editor-nav,.editor-actions{display:flex;gap:7px}.editor-actions{justify-content:flex-end;margin-top:10px}.editor-nav .btn{flex:1}.close-btn{border:0;background:var(--paper);border-radius:9px;width:34px;height:34px;color:var(--muted)}
@@ -147,10 +152,10 @@
     .backup-btn-text-short{display:none}
     @media(max-width:1120px){.topbar-repo-url{display:none}}
     @media(max-width:980px){.workspace-head{align-items:center}.revision-card{display:none}.topbar-opensource{display:none}}
-    @media(max-width:768px){:root{--name-width:58px;--total-width:38px;--project-width:46px}.topbar{height:44px;padding:0 8px}.topbar-opensource{display:none!important}.mobile-opensource{display:flex;align-items:center;justify-content:center;padding:2px 4px 6px;margin-bottom:2px}.mobile-opensource a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--brand);text-decoration:none;font-size:11px;font-weight:750;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-opensource svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto}.brand{gap:5px;font-size:13px}.brand-mark{width:24px;height:24px;border-radius:7px;font-size:12px}.brand small{display:none}.user-cluster{gap:4px;align-items:center}.user-pill{padding:2px 5px;font-size:11px;max-width:65px;overflow:hidden;text-overflow:ellipsis}.topbar .btn{min-height:28px;height:28px;padding:0 5px;font-size:11px;border-radius:8px;white-space:nowrap;flex-shrink:0}.ann-btn-text-full{display:none}.ann-btn-text-short{display:inline}#announcementBtn{min-width:28px;padding:0 5px;position:relative}.pwd-btn-text-full{display:none}.pwd-btn-text-short{display:inline}.logout-btn-text-full{display:none}.logout-btn-text-short{display:inline}.lock-btn-text-full{display:none}.lock-btn-text-short{display:inline}main{padding:8px 6px 20px}.workspace-head{display:none}.toolbar{position:sticky;top:48px;padding:6px 8px;gap:6px;border-radius:12px;margin-bottom:8px;flex-direction:column;align-items:stretch}.toolbar-main{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:wrap}.toolbar-main .field-inline{flex:1;min-width:68px}.toolbar-main .field-inline label{display:none}.toolbar-main .select{height:32px;min-height:32px;padding:0 18px 0 6px;font-size:12px;font-weight:800;border-radius:8px}.toolbar-main #periodSelect{max-width:130px;font-size:11px;padding:0 16px 0 6px}.toolbar-main #newPeriodBtn,.toolbar-main #periodLockBtn{height:32px;min-height:32px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #periodSettingsBtn{height:32px;min-height:32px;width:30px;min-width:30px;padding:0;border-radius:8px}.toolbar-main .segmented{height:32px;padding:2px;border-radius:8px;gap:2px}.toolbar-main .segmented button{height:28px;min-height:28px;padding:0 6px;font-size:11px;font-weight:800;border-radius:6px}.toolbar-main #structureBtn{height:32px;min-height:32px;padding:0 7px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #classBackupBtn{height:32px;min-height:32px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #saveButton{height:32px;min-height:32px;padding:0 9px;font-size:12px;font-weight:900;white-space:nowrap;border-radius:8px}.toolbar-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}.toolbar-status{flex:1;min-width:0;font-size:10px;gap:4px}.status-dot{width:6px;height:6px}.toolbar-status #statusText{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toolbar-sub-actions{display:flex;align-items:center;gap:6px}.toolbar-sub-actions .toggle{font-size:10px;gap:3px}.toolbar-sub-actions .toggle input{width:13px;height:13px}.toolbar-sub-actions #refreshButton{height:24px;min-height:24px;padding:0 6px;font-size:10px;border-radius:6px}.table-meta{min-height:28px;height:auto;padding:4px 8px;font-size:10px;flex-wrap:wrap;gap:4px 8px}.table-meta-left{width:100%;justify-content:space-between;gap:6px}.sort-badge{font-size:10px;padding:2px 6px 2px 8px;max-width:100%}.sort-badge-desc{max-width:180px}.adv-sort-modal{padding:14px 12px}.adv-sort-row{flex-wrap:wrap;gap:6px;padding:8px}.adv-sort-priority{width:100%;font-size:11px;color:var(--muted)}.adv-sort-field-select{flex:1 1 54%;min-width:100px;height:32px;min-height:32px;font-size:11px}.adv-sort-dir-select{flex:1 1 36%;min-width:85px;height:32px;min-height:32px;font-size:11px}.adv-sort-row-actions{width:100%;justify-content:flex-end;gap:6px}.adv-sort-add-bar{flex-direction:column;align-items:flex-start;gap:6px}.adv-sort-footer{flex-direction:column-reverse;gap:8px}.adv-sort-footer .btn{width:100%}.adv-sort-footer-right{width:100%;display:flex;gap:6px}.adv-sort-footer-right .btn{flex:1}.legend{gap:6px}.legend i{width:6px;height:6px}.table-scroll{max-height:calc(100vh - 150px);min-height:200px;-webkit-overflow-scrolling:touch}.score-table th{height:34px!important;padding:0!important}.th-sort-btn{padding:1px;gap:1px;flex-direction:column;justify-content:center;line-height:1}.th-label{font-size:10px;line-height:1.1;max-width:44px;text-align:center}.th-sort-icon{font-size:8px;line-height:1}.th-sort-btn:not(.is-sorted) .th-sort-icon{opacity:.35;font-size:7px}.name-cell{padding:3px 2px!important}.name-main{font-size:11px;font-weight:850;text-align:center;line-height:1.2}.group-chip{font-size:8px;padding:1px 3px;margin:1px auto 0;max-width:52px;display:block;text-align:center}.score-button{height:38px;min-height:38px;padding:2px 1px;gap:1px}.score-button.draft-cell:after{top:2px;right:2px;width:4px;height:4px}.cell-text{font-size:9px;line-height:1.1;max-width:44px;text-align:center}.cell-text.placeholder{font-size:8px;opacity:.5}.cell-score{font-size:10px;font-weight:850;line-height:1.1;justify-content:center;gap:0}.cell-warning{font-size:7px}.total-cell{font-size:11px!important;font-weight:900;padding:2px!important}.group-total-cell{font-size:10px!important;font-weight:850;padding:2px!important}.editor{display:block}.editor-panel{position:absolute;top:12px;left:50%;right:auto;bottom:auto;width:calc(100vw - 20px);max-width:390px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:14px 12px;opacity:0;transform:translate(-50%,-12px);transition:.2s ease}.editor.open .editor-panel{opacity:1;transform:translate(-50%,0)}.editor textarea{min-height:72px;height:76px;margin:8px 0 6px;padding:8px 10px;font-size:13px}.preview-card{padding:6px 9px;margin-bottom:8px}.preview-score{font-size:18px}.editor-nav,.editor-actions{gap:6px}.editor-actions{margin-top:8px}.editor-nav .btn,.editor-actions .btn{min-height:32px;height:32px;font-size:12px}.editor-title h2{font-size:16px}.editor-title p{font-size:11px}.conflict-values{grid-template-columns:1fr}.entity-row{grid-template-columns:36px 1fr;padding:6px 8px}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start}.ann-modal-body{padding:14px 12px;max-height:85vh}.ann-modal-scroll{max-height:calc(85vh - 120px);margin:10px 0 12px;gap:10px}.ann-dialog-footer{flex-direction:column;align-items:stretch;gap:10px}.ann-dialog-footer .btn{width:100%}.ann-notice-card{padding:10px 12px}.ann-notice-text{font-size:12px}.ann-log-item{padding:10px 12px}.tutorial-btn-text-full{display:none}.tutorial-btn-text-short{display:inline}#tutorialBtn{padding:0 5px}.tutorial-modal-body{padding:14px 12px;max-height:85vh}.tutorial-scroll{max-height:calc(85vh - 140px);margin:8px 0 12px;gap:10px}.tutorial-card{padding:10px 12px;border-radius:12px}.tutorial-card-title{font-size:13px}.tutorial-nav-pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 8px;margin-bottom:8px}.tutorial-pill-btn{padding:0 9px;font-size:11px;height:27px;min-height:27px}.tutorial-list{font-size:11px;padding-left:16px;line-height:1.55}.tutorial-dialog-footer .btn{width:100%}.a11y-preset-grid{grid-template-columns:1fr}.a11y-modal-body{padding:12px 10px;max-height:90vh}.a11y-scroll-content{max-height:calc(90vh - 210px)}.a11y-btn-text-full{display:none}.a11y-btn-text-short{display:inline}#a11yBtn{padding:0 5px}.backup-btn-text-full{display:none}.backup-btn-text-short{display:inline}}
+    @media(max-width:768px){:root{--name-width:58px;--total-width:38px;--project-width:46px}.topbar{height:44px;padding:0 8px}.topbar-opensource{display:none!important}.mobile-opensource{display:flex;align-items:center;justify-content:center;padding:2px 4px 6px;margin-bottom:2px}.mobile-opensource a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--brand);text-decoration:none;font-size:11px;font-weight:750;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-opensource svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto}.brand{gap:5px;font-size:13px}.brand-mark{width:24px;height:24px;border-radius:7px;font-size:12px}.brand small{display:none}.user-cluster{gap:4px;align-items:center}.user-pill{padding:2px 5px;font-size:11px;max-width:65px;overflow:hidden;text-overflow:ellipsis}.topbar .btn{min-height:28px;height:28px;padding:0 5px;font-size:11px;border-radius:8px;white-space:nowrap;flex-shrink:0}.ann-btn-text-full{display:none}.ann-btn-text-short{display:inline}#announcementBtn{min-width:28px;padding:0 5px;position:relative}.pwd-btn-text-full{display:none}.pwd-btn-text-short{display:inline}.logout-btn-text-full{display:none}.logout-btn-text-short{display:inline}.lock-btn-text-full{display:none}.lock-btn-text-short{display:inline}main{padding:8px 6px 20px}.workspace-head{display:none}.toolbar{position:sticky;top:48px;padding:6px 8px;gap:6px;border-radius:12px;margin-bottom:8px;flex-direction:column;align-items:stretch}.toolbar-main{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:wrap}.toolbar-main .field-inline{flex:1;min-width:68px}.toolbar-main .field-inline label{display:none}.toolbar-main .select{height:32px;min-height:32px;padding:0 18px 0 6px;font-size:12px;font-weight:800;border-radius:8px}.toolbar-main #periodSelect{max-width:130px;font-size:11px;padding:0 16px 0 6px}.toolbar-main #newPeriodBtn,.toolbar-main #periodLockBtn{height:32px;min-height:32px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #periodSettingsBtn{height:32px;min-height:32px;width:30px;min-width:30px;padding:0;border-radius:8px}.toolbar-main .segmented{height:32px;padding:2px;border-radius:8px;gap:2px}.toolbar-main .segmented button{height:28px;min-height:28px;padding:0 6px;font-size:11px;font-weight:800;border-radius:6px}.toolbar-main #structureBtn{height:32px;min-height:32px;padding:0 7px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #classBackupBtn{height:32px;min-height:32px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #saveButton{height:32px;min-height:32px;padding:0 9px;font-size:12px;font-weight:900;white-space:nowrap;border-radius:8px}.toolbar-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}.toolbar-status{flex:1;min-width:0;font-size:10px;gap:4px}.status-dot{width:6px;height:6px}.toolbar-status #statusText{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toolbar-sub-actions{display:flex;align-items:center;gap:6px}.toolbar-sub-actions .toggle{font-size:10px;gap:3px}.toolbar-sub-actions .toggle input{width:13px;height:13px}.toolbar-sub-actions #refreshButton{height:24px;min-height:24px;padding:0 6px;font-size:10px;border-radius:6px}.table-meta{min-height:28px;height:auto;padding:4px 8px;font-size:10px;flex-wrap:wrap;gap:4px 8px}.table-meta-left{width:100%;justify-content:space-between;gap:6px}.sort-badge{font-size:10px;padding:2px 6px 2px 8px;max-width:100%}.sort-badge-desc{max-width:180px}.adv-sort-modal{padding:14px 12px}.adv-sort-row{flex-wrap:wrap;gap:6px;padding:8px}.adv-sort-priority{width:100%;font-size:11px;color:var(--muted)}.adv-sort-field-select{flex:1 1 54%;min-width:100px;height:32px;min-height:32px;font-size:11px}.adv-sort-dir-select{flex:1 1 36%;min-width:85px;height:32px;min-height:32px;font-size:11px}.adv-sort-row-actions{width:100%;justify-content:flex-end;gap:6px}.adv-sort-add-bar{flex-direction:column;align-items:flex-start;gap:6px}.adv-sort-footer{flex-direction:column-reverse;gap:8px}.adv-sort-footer .btn{width:100%}.adv-sort-footer-right{width:100%;display:flex;gap:6px}.adv-sort-footer-right .btn{flex:1}.legend{gap:6px}.legend i{width:6px;height:6px}.table-scroll{max-height:calc(100vh - 150px);min-height:200px;-webkit-overflow-scrolling:touch}.score-table th{height:34px!important;padding:0!important}.th-sort-btn{padding:1px;gap:1px;flex-direction:column;justify-content:center;line-height:1}.th-label{font-size:10px;line-height:1.1;max-width:44px;text-align:center}.th-sort-icon{font-size:8px;line-height:1}.th-sort-btn:not(.is-sorted) .th-sort-icon{opacity:.35;font-size:7px}.name-cell{padding:3px 2px!important}.name-main{font-size:11px;font-weight:850;text-align:center;line-height:1.2}.group-chip{font-size:8px;padding:1px 3px;margin:1px auto 0;max-width:52px;display:block;text-align:center}.score-button{height:38px;min-height:38px;padding:2px 1px;gap:1px}.score-button.draft-cell:after{top:2px;right:2px;width:4px;height:4px}.cell-text{font-size:9px;line-height:1.1;max-width:44px;text-align:center}.cell-text.placeholder{font-size:8px;opacity:.5}.cell-score{font-size:10px;font-weight:850;line-height:1.1;justify-content:center;gap:0}.cell-warning{font-size:7px}.total-cell{font-size:11px!important;font-weight:900;padding:2px!important}.group-total-cell{font-size:10px!important;font-weight:850;padding:2px!important}.editor{display:block}.editor-panel{position:absolute;top:12px;left:50%;right:auto;bottom:auto;width:calc(100vw - 20px);max-width:390px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:14px 12px;opacity:0;transform:translate(-50%,-12px);transition:.2s ease}.editor.open .editor-panel{opacity:1;transform:translate(-50%,0)}.editor textarea{min-height:72px;height:76px;margin:8px 0 6px;padding:8px 10px;font-size:13px}.preview-card{padding:6px 9px;margin-bottom:8px}.preview-score{font-size:18px}.editor-nav,.editor-actions{gap:6px}.editor-actions{margin-top:8px}.editor-nav .btn,.editor-actions .btn{min-height:32px;height:32px;font-size:12px}.editor-title h2{font-size:16px}.editor-title p{font-size:11px}.conflict-values{grid-template-columns:1fr}.entity-row{grid-template-columns:36px 1fr;padding:6px 8px}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start}.ann-modal-body{padding:14px 12px;max-height:85vh}.ann-modal-scroll{max-height:calc(85vh - 120px);margin:10px 0 12px;gap:10px}.ann-dialog-footer{flex-direction:column;align-items:stretch;gap:10px}.ann-dialog-footer .btn{width:100%}.ann-notice-card{padding:10px 12px}.ann-notice-text{font-size:12px}.ann-log-item{padding:10px 12px}.tutorial-btn-text-full{display:none}.tutorial-btn-text-short{display:inline}#tutorialBtn{padding:0 5px}.tutorial-modal-body{padding:14px 12px;max-height:85vh}.tutorial-scroll{max-height:calc(85vh - 140px);margin:8px 0 12px;gap:10px}.tutorial-card{padding:10px 12px;border-radius:12px}.tutorial-card-title{font-size:13px}.tutorial-nav-pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 8px;margin-bottom:8px}.tutorial-pill-btn{padding:0 9px;font-size:11px;height:27px;min-height:27px}.tutorial-list{font-size:11px;padding-left:16px;line-height:1.55}.tutorial-dialog-footer .btn{width:100%}.a11y-preset-grid{grid-template-columns:1fr}.a11y-modal-body{padding:12px 10px;max-height:90vh}.a11y-scroll-content{max-height:calc(90vh - 210px)}.a11y-btn-text-full{display:none}.a11y-btn-text-short{display:inline}#a11yBtn{padding:0 5px}.backup-btn-text-full{display:none}.backup-btn-text-short{display:inline}.unsaved-full{display:none}.unsaved-short{display:inline}.alert-pill{padding:1px 6px;font-size:10px}}
     @media(max-width:480px){.user-pill{display:none}.brand span{font-size:12px}}
     @media(max-width:390px){.user-cluster{gap:3px}.topbar .btn{padding:0 4px;font-size:10px}#announcementBtn{padding:0 4px}#tutorialBtn{padding:0 4px;font-size:10px}#a11yBtn{padding:0 4px;font-size:10px}#classBackupBtn{padding:0 4px;font-size:10px}}
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.alert-pill,.btn.primary.has-unsaved{animation-duration:2.5s!important}}
   </style>
 </head>
 <body>
@@ -816,6 +821,39 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="cloudDraftDialog" aria-labelledby="cloudDraftTitle">
+    <div class="dialog-body" style="max-width:480px">
+      <div class="editor-title">
+        <div>
+          <h2 id="cloudDraftTitle" style="color:var(--brand);margin:0 0 4px">☁️ 发现云端暂存草稿</h2>
+          <p id="cloudDraftSubTitle" style="margin:0;color:var(--muted);font-size:12px">系统检测到该班级有上次未保存的云端草稿记录。</p>
+        </div>
+        <button class="close-btn" id="cloudDraftCloseBtn" type="button" aria-label="关闭">×</button>
+      </div>
+      <div style="margin:14px 0;padding:14px;background:var(--brand-soft);border:1px solid var(--brand);border-radius:12px;font-size:13px;line-height:1.6">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="color:var(--muted)">暂存时间：</span>
+          <strong id="cloudDraftTimeText">—</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="color:var(--muted)">草稿内容：</span>
+          <strong id="cloudDraftCountText">0 个单元格修改</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--muted)">有效期限：</span>
+          <span style="color:var(--muted);font-size:12px">7 天内有效（逾期自动清理）</span>
+        </div>
+      </div>
+      <div class="dialog-footer" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button class="btn danger" id="discardCloudDraftBtn" type="button">放弃并清空此草稿</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="cancelCloudDraftBtn" type="button">暂不恢复</button>
+          <button class="btn primary" id="restoreCloudDraftBtn" type="button">一键恢复到表格</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -825,20 +863,46 @@
     const state = { session:null, classData:null, etag:"", scope:"student", drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", unlockedPeriods:new Set(), a11yConfig:null, snapshotsList:[], snapshotsCurrent:null };
     const isLocalDemo = ["localhost","127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
     const pinyinCollator = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
-    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), scoreTable:$("scoreTable"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), toast:$("toast") };
+    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), scoreTable:$("scoreTable"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), toast:$("toast") };
     let entitySubmitCallback = null;
     let modalDraftRules = [];
     let activeEditingSnapshotId = null;
     let pendingClassRestoreData = null;
     let classRestoreCountdownTimer = null;
     let classRestoreMathAnswer = 0;
+    let pendingCloudDraft = null;
+    let cloudDraftDebounceTimer = null;
+    let cloudDraftThrottleTimer = null;
+    let lastCloudDraftSentTime = 0;
+    let lastCloudDraftFingerprint = "";
+    let cloudDraftAbortController = null;
+    let cloudDraftLocked = false;
 
     function node(tag, className, text) { const element=document.createElement(tag); if(className) element.className=className; if(text!==undefined) element.textContent=String(text); return element; }
     function btn(label, className, action, title="") { const element=node("button", className||"btn small", label); element.type="button"; if(title) element.title=title; element.addEventListener("click", action); return element; }
     function formatTime(value) { if(!value) return "—"; const date=new Date(value); return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).format(date); }
     function formatScore(value) { const number=Number(value)||0; return Number.isInteger(number)?String(number):number.toFixed(2).replace(/0+$/,"").replace(/\.$/,""); }
     function parseScore(text) { const raw=String(text||""); if(raw.length>500)return {score:0,warning:false,error:"单元格最多 500 个字符"}; const source=raw.normalize("NFKC").replace(/[−–—﹣]/g,"-").replace(/[﹢]/g,"+"); const pattern=/[+\-]\s*(?:\d+(?:\.\d{1,2})?|\.\d{1,2})(?![\d.])/g; let total=0; let match; while((match=pattern.exec(source))!==null){const value=Number(match[0].replace(/\s+/g,""));const hundredths=Math.round(value*100);if(!Number.isFinite(value)||Math.abs(value)>1000000||!Number.isSafeInteger(hundredths)||!Number.isSafeInteger(total+hundredths)||Math.abs(total+hundredths)>100000000)return {score:0,warning:false,error:"单元格合计绝对值不能超过 1000000"};total+=hundredths;} const rest=source.replace(pattern," "); return { score:Number((total/100).toFixed(2)), warning:/(?:^|[^+\-\d.])\d+(?:\.\d+)?/.test(rest), error:null }; }
-    function setStatus(kind,text){ els.statusDot.className=`status-dot ${kind||""}`; els.statusText.textContent=text; }
+    function computeDraftFingerprint() {
+      if (!state.drafts.size) return "";
+      const sorted = [...state.drafts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      return JSON.stringify(sorted);
+    }
+    function renderAlertPill(count) {
+      const pill = node("span", "alert-pill");
+      const full = node("span", "unsaved-full", `⚠️ ${count} 个单元格尚未保存`);
+      const short = node("span", "unsaved-short", `⚠️ ${count} 项待保存`);
+      pill.append(full, short);
+      return pill;
+    }
+    function setStatus(kind, text, unsavedCount = 0) {
+      els.statusDot.className = `status-dot ${kind || ""}`;
+      if (kind === "dirty" && unsavedCount > 0) {
+        els.statusText.replaceChildren(renderAlertPill(unsavedCount));
+      } else {
+        els.statusText.textContent = text;
+      }
+    }
     let toastTimer=0; function toast(text){ clearTimeout(toastTimer); els.toast.textContent=text; els.toast.classList.add("show"); toastTimer=setTimeout(()=>els.toast.classList.remove("show"),2200); }
     function apiError(data,status){ const error=new Error(data?.error?.message||`请求失败（${status}）`); error.status=status; error.code=data?.error?.code; error.details=data?.error?.details; return error; }
     async function api(path,options={}) { const headers={Accept:"application/json",...(options.headers||{})}; if(options.body!==undefined){headers["Content-Type"]="application/json"; options.body=JSON.stringify(options.body);} const response=await fetch(path,{credentials:"same-origin",...options,headers}); let data; try{data=await response.json();}catch{data={ok:false,error:{message:"服务器返回了无法识别的响应。"}};} if(!response.ok){if(response.status===401 && !isLocalDemo) location.replace("/login.html"); throw apiError(data,response.status);} return {body:data,etag:response.headers.get("ETag")||data.etag||""}; }
@@ -1016,7 +1080,7 @@
     }
     function persistDrafts(){if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; if(state.drafts.size){sessionStorage.setItem(key,JSON.stringify({revision:state.classData.revision,structureRevision:state.draftStructureRevision??state.classData.structureRevision,items:[...state.drafts]}));}else{state.draftStructureRevision=null;sessionStorage.removeItem(key);}}
     function restoreDrafts(){state.drafts.clear();state.draftStructureRevision=null;if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; try{const saved=JSON.parse(sessionStorage.getItem(key)||"null"); if(Array.isArray(saved?.items)&&saved.items.length){state.drafts=new Map(saved.items);state.draftStructureRevision=Number.isInteger(saved.structureRevision)?saved.structureRevision:state.classData.structureRevision;toast(`已恢复 ${state.drafts.size} 项未保存草稿`);if(state.draftStructureRevision!==state.classData.structureRevision){els.notice.textContent="草稿创建后班级结构曾发生变化。草稿已保留，请核对后保存；系统会先要求确认最新结构。";els.notice.classList.remove("hidden");}}}catch{sessionStorage.removeItem(key);}}
-    function updateDirtyStatus(){els.dirtyCount.textContent=String(state.drafts.size); els.saveButton.disabled=state.saving||state.drafts.size===0||!navigator.onLine||isSummaryView(); if(state.saving)setStatus("dirty","正在批量保存…"); else if(!navigator.onLine)setStatus("error",state.drafts.size?`当前离线 · ${state.drafts.size} 个单元格尚未保存`:"当前离线"); else if(state.drafts.size)setStatus("dirty",`${state.drafts.size} 个单元格尚未保存`); else setStatus("saved",isSummaryView()?"期末总评汇总（只读点评）":"所有修改均已保存");}
+    function updateDirtyStatus(){const count=state.drafts.size; els.dirtyCount.textContent=String(count); els.saveButton.disabled=state.saving||count===0||!navigator.onLine||isSummaryView(); if(state.saving){els.saveButton.classList.remove("has-unsaved");setStatus("dirty","正在批量保存…");} else if(!navigator.onLine){els.saveButton.classList.remove("has-unsaved");setStatus("error",count?`当前离线 · ${count} 个单元格尚未保存`:"当前离线");} else if(count>0){els.saveButton.classList.add("has-unsaved");setStatus("dirty","",count);} else {els.saveButton.classList.remove("has-unsaved");setStatus("saved",isSummaryView()?"期末总评汇总（只读点评）":"所有修改均已保存");}}
     function showEmpty(title,description){els.emptyState.classList.remove("hidden");els.tableCard.classList.add("hidden");const heading=els.emptyState.querySelector("h2");const paragraph=els.emptyState.querySelector("p");heading.textContent=title;paragraph.textContent=description;}
     function advSortStorageKey(scope = state.scope) {
       const username = state.session?.username || "anonymous";
@@ -1655,7 +1719,7 @@
     function openEditor(position){state.editor=position;const subject=(position.scope==="student"?state.classData.students:state.classData.groups).find(item=>item.id===position.subjectId);const project=state.classData.projects.find(item=>item.id===position.projectId);els.editorHeading.textContent=`编辑${position.scope==="student"?"个人":"小组"}积分`;els.editorContext.textContent=`${subject?.name||"—"} · ${project?.name||"—"}`;els.scoreInput.value=displayCell(position.scope,position.subjectId,position.projectId).raw||"";updatePreview();els.cellEditor.classList.add("open");els.cellEditor.setAttribute("aria-hidden","false");setTimeout(()=>els.scoreInput.focus(),40);}
     function closeEditor(focus=true){els.cellEditor.classList.remove("open");els.cellEditor.setAttribute("aria-hidden","true");if(focus)state.positions[state.activeIndex]?.button.focus();state.editor=null;}
     function updatePreview(){const parsed=parseScore(els.scoreInput.value);els.scorePreview.textContent=`${parsed.score>0?"+":""}${formatScore(parsed.score)}`;els.scorePreview.classList.toggle("negative",parsed.score<0);els.parserHint.textContent=parsed.error|| (parsed.warning?"发现无符号数字，已忽略":"只统计带有 + 或 - 的数字");els.parserHint.style.color=parsed.error?"#b3473d":parsed.warning?"#a36213":"";$("editorApply").disabled=Boolean(parsed.error);}
-    function applyEditor(){if(!state.editor)return;const parsed=parseScore(els.scoreInput.value);if(parsed.error){toast(parsed.error);return;}const {scope,subjectId,projectId}=state.editor;const key=draftKey(scope,subjectId,projectId);const original=serverCell(scope,subjectId,projectId);const text=els.scoreInput.value;if(text===original.raw)state.drafts.delete(key);else{if(!state.drafts.size)state.draftStructureRevision=state.classData.structureRevision;state.drafts.set(key,{text,baseCellRevision:Number(original.revision||0)});}persistDrafts();closeEditor(false);renderTable();state.positions[state.activeIndex]?.button.focus();}
+    function applyEditor(){if(!state.editor)return;const parsed=parseScore(els.scoreInput.value);if(parsed.error){toast(parsed.error);return;}const {scope,subjectId,projectId}=state.editor;const key=draftKey(scope,subjectId,projectId);const original=serverCell(scope,subjectId,projectId);const text=els.scoreInput.value;if(text===original.raw)state.drafts.delete(key);else{if(!state.drafts.size)state.draftStructureRevision=state.classData.structureRevision;state.drafts.set(key,{text,baseCellRevision:Number(original.revision||0)});}persistDrafts();scheduleCloudDraft();closeEditor(false);renderTable();state.positions[state.activeIndex]?.button.focus();}
     function moveEditor(delta){if(!state.editor)return;applyEditor();const next=Math.min(state.positions.length-1,Math.max(0,state.activeIndex+delta));state.activeIndex=next;renderTable();if(state.positions[next])openEditor(state.positions[next]);}
     async function loadClass(classId,{discard=false}={}){
       if(state.drafts.size&&!discard&&!confirm("当前有未保存修改。刷新或切换班级会先保留草稿，但可能产生冲突，是否继续？"))return false;
@@ -1676,6 +1740,7 @@
         restoreDrafts();
         restoreAdvSort();
         renderTable();
+        checkCloudDraft(classId);
         return true;
       }catch(error){
         showEmpty("无法加载班级",error.message);
@@ -1683,10 +1748,112 @@
         return false;
       }
     }
+    async function syncCloudDraft(isEmergency = false) {
+      if (isLocalDemo || !state.classData || !state.session || state.saving || cloudDraftLocked) return;
+      if (!navigator.onLine) return;
+      const now = Date.now();
+      if (!isEmergency && (now - lastCloudDraftSentTime < 5000)) return;
+      const currentFp = computeDraftFingerprint();
+      if (currentFp === lastCloudDraftFingerprint) return;
+
+      const items = [...state.drafts.entries()];
+      const payload = {
+        classId: state.classData.classId,
+        periodId: activePeriodId() || state.classData.currentPeriodId,
+        revision: state.classData.revision,
+        structureRevision: state.draftStructureRevision ?? state.classData.structureRevision,
+        items,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (cloudDraftAbortController) {
+        try { cloudDraftAbortController.abort(); } catch {}
+        cloudDraftAbortController = null;
+      }
+      cloudDraftAbortController = new AbortController();
+      const timeoutId = setTimeout(() => {
+        try { cloudDraftAbortController?.abort(); } catch {}
+      }, 10000);
+
+      try {
+        const url = `/api/classes/${encodeURIComponent(state.classData.classId)}/draft`;
+        const resp = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRF-Token": state.session.csrf || ""
+          },
+          body: JSON.stringify(payload),
+          credentials: "same-origin",
+          signal: cloudDraftAbortController.signal,
+          keepalive: Boolean(isEmergency)
+        });
+        clearTimeout(timeoutId);
+        if (resp.ok) {
+          lastCloudDraftSentTime = Date.now();
+          lastCloudDraftFingerprint = currentFp;
+        }
+      } catch {
+        clearTimeout(timeoutId);
+      } finally {
+        cloudDraftAbortController = null;
+      }
+    }
+
+    function scheduleCloudDraft() {
+      if (isLocalDemo || !state.classData || state.saving || cloudDraftLocked) return;
+      clearTimeout(cloudDraftDebounceTimer);
+      cloudDraftDebounceTimer = setTimeout(() => {
+        clearTimeout(cloudDraftThrottleTimer);
+        cloudDraftThrottleTimer = null;
+        syncCloudDraft(false);
+      }, 2500);
+
+      if (!cloudDraftThrottleTimer) {
+        cloudDraftThrottleTimer = setTimeout(() => {
+          clearTimeout(cloudDraftDebounceTimer);
+          cloudDraftThrottleTimer = null;
+          syncCloudDraft(false);
+        }, 30000);
+      }
+    }
+
+    async function checkCloudDraft(classId) {
+      if (isLocalDemo || !classId || !state.session) return;
+      try {
+        const res = await api(`/api/classes/${encodeURIComponent(classId)}/draft`);
+        const data = res.body?.data;
+        if (data?.exists && data.draft && Array.isArray(data.draft.items) && data.draft.items.length > 0) {
+          const currentFp = computeDraftFingerprint();
+          const cloudDraftSorted = [...data.draft.items].sort((a, b) => a[0].localeCompare(b[0]));
+          const cloudFp = JSON.stringify(cloudDraftSorted);
+          if (currentFp === cloudFp && state.drafts.size > 0) {
+            lastCloudDraftFingerprint = cloudFp;
+            return;
+          }
+          pendingCloudDraft = data.draft;
+          els.cloudDraftTimeText.textContent = formatTime(data.draft.updatedAt);
+          els.cloudDraftCountText.textContent = `${data.draft.items.length} 个单元格修改`;
+          els.cloudDraftDialog.showModal();
+        }
+      } catch {
+        // Non-blocking
+      }
+    }
     function mutationId(){const uuid=crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,"0")).join("");return `m_${Date.now()}_${uuid}`;}
     async function saveScores(){
       if(!state.classData||!state.drafts.size||state.saving)return;
-      state.saving=true;
+      clearTimeout(cloudDraftDebounceTimer);
+      clearTimeout(cloudDraftThrottleTimer);
+      cloudDraftThrottleTimer = null;
+      if (cloudDraftAbortController) {
+        try { cloudDraftAbortController.abort(); } catch {}
+        cloudDraftAbortController = null;
+      }
+      cloudDraftLocked = true;
+      state.saving = true;
+      els.saveButton.classList.remove("has-unsaved");
       updateDirtyStatus();
       const pending=[...state.drafts];
       let savedCount=0;
@@ -1778,7 +1945,7 @@
           if(invalidDrafts.length)showConflicts(invalidDrafts,"structure");
         }
         else{finalStatus={kind:"error",text:error.message};els.notice.textContent=error.message;els.notice.classList.remove("hidden");}
-      }finally{state.saving=false;updateDirtyStatus();if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);}
+      }finally{state.saving=false;cloudDraftLocked=false;if(state.drafts.size===0)lastCloudDraftFingerprint="";updateDirtyStatus();if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);}
     }
     function findStructureInvalidDrafts(){
       const projects=new Map((state.classData?.projects||[]).map(item=>[item.id,item]));
@@ -2350,6 +2517,16 @@
         rootStyle.setProperty("--score-draft", draft);
         rootStyle.setProperty("--score-draft-bg", draftBg);
         rootStyle.setProperty("--score-neg-soft", negSoft);
+      }
+
+      const unsavedAlert = neg;
+      const unsavedAlertBg = hexToRgba(unsavedAlert, isDark ? 0.25 : 0.12);
+      if (cfg.preset === "default") {
+        rootStyle.removeProperty("--unsaved-alert");
+        rootStyle.removeProperty("--unsaved-alert-bg");
+      } else {
+        rootStyle.setProperty("--unsaved-alert", unsavedAlert);
+        rootStyle.setProperty("--unsaved-alert-bg", unsavedAlertBg);
       }
 
       if (els.a11yPreviewPos) els.a11yPreviewPos.style.color = pos;
@@ -3590,6 +3767,7 @@
           // 清理当前操作教师在本地的草稿
           state.drafts.clear();
           state.draftStructureRevision = null;
+          lastCloudDraftFingerprint = "";
           if (state.session && state.classData) {
             sessionStorage.removeItem(`cloud-score:draft:${state.session.username}:${state.classData.classId}`);
           }
@@ -3607,6 +3785,55 @@
         }
       });
     }
+    if (els.cloudDraftCloseBtn) els.cloudDraftCloseBtn.addEventListener("click", () => els.cloudDraftDialog.close());
+    if (els.cancelCloudDraftBtn) els.cancelCloudDraftBtn.addEventListener("click", () => els.cloudDraftDialog.close());
+    if (els.restoreCloudDraftBtn) {
+      els.restoreCloudDraftBtn.addEventListener("click", () => {
+        if (!pendingCloudDraft || !Array.isArray(pendingCloudDraft.items)) return;
+        state.drafts = new Map(pendingCloudDraft.items);
+        state.draftStructureRevision = Number.isInteger(pendingCloudDraft.structureRevision) ? pendingCloudDraft.structureRevision : state.classData.structureRevision;
+        persistDrafts();
+        lastCloudDraftFingerprint = computeDraftFingerprint();
+        updateDirtyStatus();
+        renderTable();
+        els.cloudDraftDialog.close();
+        toast(`已成功恢复 ${state.drafts.size} 项云端草稿`);
+      });
+    }
+    if (els.discardCloudDraftBtn) {
+      els.discardCloudDraftBtn.addEventListener("click", async () => {
+        if (!confirm("确定要放弃并清空此云端草稿吗？此操作无法撤销。")) return;
+        try {
+          await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/draft`, {
+            method: "DELETE",
+            headers: { "X-CSRF-Token": state.session.csrf }
+          });
+          pendingCloudDraft = null;
+          lastCloudDraftFingerprint = "";
+          els.cloudDraftDialog.close();
+          toast("已清空云端草稿");
+        } catch (err) {
+          toast("清空云端草稿失败：" + err.message);
+        }
+      });
+    }
+
+    function handleEmergencyDraftSync() {
+      if (state.drafts.size > 0 && !state.saving && !cloudDraftLocked) {
+        clearTimeout(cloudDraftDebounceTimer);
+        clearTimeout(cloudDraftThrottleTimer);
+        cloudDraftThrottleTimer = null;
+        syncCloudDraft(true);
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        handleEmergencyDraftSync();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      handleEmergencyDraftSync();
+    });
     $("useServerAll").addEventListener("click",()=>{state.conflicts.forEach(conflict=>{if(!conflict.resolved)resolveConflict(conflict,false);});renderConflicts();});
     $("keepLocalAll").addEventListener("click",()=>{state.conflicts.forEach(conflict=>{if(!conflict.resolved)resolveConflict(conflict,true);});renderConflicts();});
     $("conflictDone").addEventListener("click",()=>{if(state.conflicts.some(item=>!item.resolved)){toast("请先处理所有冲突");return;}els.conflictDialog.close();renderTable();});

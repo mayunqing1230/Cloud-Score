@@ -562,6 +562,12 @@ function classKey(classId) {
   return `classes/${classId}.json`;
 }
 
+const DRAFT_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
+
+function draftKey(classId, username) {
+  return `drafts/${classId}_${username}.json`;
+}
+
 async function loadClass(bucket, classId, fallbackName = classId) {
   const record = await readJsonObject(bucket, classKey(classId));
   if (!record) throw new ApiError(404, "CLASS_NOT_FOUND", "班级不存在。" );
@@ -1146,6 +1152,10 @@ async function applyCatalogOperations(env, source, operations) {
             await env.R2.delete(classSnapshotsKey(classId));
             const snapsListing = await env.R2.list({ prefix: `classes/snapshots/${classId}_`, limit: 50 });
             for (const obj of snapsListing.objects || []) {
+              try { await env.R2.delete(obj.key); } catch {}
+            }
+            const draftListing = await env.R2.list({ prefix: `drafts/${classId}_`, limit: 50 });
+            for (const obj of draftListing.objects || []) {
               try { await env.R2.delete(obj.key); } catch {}
             }
           }
@@ -2082,6 +2092,10 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
         for (const obj of snapsListing.objects || []) {
           try { await env.R2.delete(obj.key); } catch {}
         }
+        const draftListing = await env.R2.list({ prefix: `drafts/${classId}_`, limit: 50 });
+        for (const obj of draftListing.objects || []) {
+          try { await env.R2.delete(obj.key); } catch {}
+        }
       } catch {}
     })
   );
@@ -2843,7 +2857,10 @@ async function handleClassScoresPatch(context, classId) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const current = await loadClass(context.env.R2, classId, access.classMeta.name);
     const receipt = checkReceipt(current.data, mutationId, payloadHash, auth.session.username);
-    if (receipt) return okResponse({ class: publicClassData({ ...current.data, name: access.classMeta.name }), replayed: true, merged }, { revision: current.data.revision, etag: current.httpEtag }, 200, { ETag: current.httpEtag });
+    if (receipt) {
+      try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+      return okResponse({ class: publicClassData({ ...current.data, name: access.classMeta.name }), replayed: true, merged }, { revision: current.data.revision, etag: current.httpEtag }, 200, { ETag: current.httpEtag });
+    }
     if (baseStructureRevision !== Number(current.data.structureRevision || 0)) {
       throw new ApiError(409, "STRUCTURE_CONFLICT", "班级结构已变化，请核对本地草稿后重试。", {
         class: publicClassData({ ...current.data, name: access.classMeta.name }),
@@ -2875,6 +2892,7 @@ async function handleClassScoresPatch(context, classId) {
     try {
       const written = await putJsonObject(context.env.R2, classKey(classId), next, { etagMatches: current.etag });
       if (written) {
+        try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
         return okResponse({ class: publicClassData(next), replayed: false, merged }, { revision: next.revision, etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
       }
     } catch (error) {
@@ -2883,6 +2901,61 @@ async function handleClassScoresPatch(context, classId) {
     if (attempt < 2) await wait(1100 + secureRandomInt(300));
   }
   throw new ApiError(503, "WRITE_CONTENTION", "多人同时保存较频繁，请稍后重试。", { retryAfter: 1 });
+}
+
+async function handleClassDraftGet(context, classId) {
+  const auth = await authenticate(context.env, context.request, "teacher");
+  await assertClassAccess(context.env, auth, classId, "teacher");
+  const key = draftKey(classId, auth.session.username);
+  const record = await readJsonObject(context.env.R2, key);
+  if (!record || !record.data) {
+    return okResponse({ draft: null, exists: false });
+  }
+  const updatedAtMs = record.data.updatedAt ? new Date(record.data.updatedAt).getTime() : 0;
+  if (!updatedAtMs || (Date.now() - updatedAtMs > DRAFT_EXPIRY_MS)) {
+    try { await context.env.R2.delete(key); } catch {}
+    return okResponse({ draft: null, exists: false });
+  }
+  return okResponse({ draft: record.data, exists: true });
+}
+
+async function handleClassDraftPut(context, classId) {
+  const auth = await authenticate(context.env, context.request, "teacher");
+  assertCsrf(context.request, auth.session);
+  await assertClassAccess(context.env, auth, classId, "teacher");
+  const body = await readRequestJson(context.request);
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (items.length > 500) {
+    throw new ApiError(400, "INVALID_DRAFT_ITEMS", "草稿修改项不能超过 500 项。");
+  }
+  const key = draftKey(classId, auth.session.username);
+  if (items.length === 0) {
+    try { await context.env.R2.delete(key); } catch {}
+    return okResponse({ message: "草稿已清空", exists: false });
+  }
+  const now = new Date().toISOString();
+  const draftData = {
+    classId,
+    username: auth.session.username,
+    periodId: body.periodId ? String(body.periodId) : null,
+    revision: Number(body.revision || 0),
+    structureRevision: Number(body.structureRevision || 0),
+    items,
+    updatedAt: now,
+  };
+  await putJsonObject(context.env.R2, key, draftData);
+  return okResponse({ message: "草稿已保存", updatedAt: now, exists: true });
+}
+
+async function handleClassDraftDelete(context, classId) {
+  const auth = await authenticate(context.env, context.request, "teacher");
+  assertCsrf(context.request, auth.session);
+  await assertClassAccess(context.env, auth, classId, "teacher");
+  const key = draftKey(classId, auth.session.username);
+  try {
+    await context.env.R2.delete(key);
+  } catch {}
+  return okResponse({ message: "草稿已清空", exists: false });
 }
 
 function methodNotAllowed(allowed) {
@@ -2968,6 +3041,12 @@ export async function onRequest(context) {
         if (method === "PATCH") return await handleClassScoresPatch(context, classId);
         return methodNotAllowed(["PATCH"]);
       }
+      if (subPath === "draft") {
+        if (method === "GET") return await handleClassDraftGet(context, classId);
+        if (method === "PUT") return await handleClassDraftPut(context, classId);
+        if (method === "DELETE") return await handleClassDraftDelete(context, classId);
+        return methodNotAllowed(["GET", "PUT", "DELETE"]);
+      }
       if (subPath === "snapshots") {
         if (method === "GET") return await handleClassSnapshotsGet(context, classId);
         if (method === "POST") return await handleClassSnapshotsPost(context, classId);
@@ -3031,6 +3110,8 @@ export const __test = Object.freeze({
   restoreClassPayload,
   createClassBackupPayload,
   formatClassBackupFilename,
+  draftKey,
+  DRAFT_EXPIRY_MS,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.
