@@ -37,7 +37,7 @@
   - Decoupled alert and glow colors (`--unsaved-alert` / `--unsaved-alert-bg`) deeply integrated with all accessibility palettes (Okabe-Ito vermilion `#d55e00`, Tritan reddish-purple `#cc79a7`, high-contrast monochrome, and custom picks);
   - Honors `@media (prefers-reduced-motion: reduce)` by smoothly relaxing the breathing frequency to a gentle 2.5s sine wave rather than abruptly cutting off animations, balancing comfort and critical visibility; responsive short text on mobile (e.g. `⚠️ 3 Pending`) prevents toolbar line-wrapping;
   - Clicking Save immediately stops both animations and smoothly transitions into loading state.
-- **Silent Cloud Draft Engine with Weak Network Mutual Exclusion (Plan C)**:
+- **Silent Cloud Draft Engine with Weak Network Mutual Exclusion**:
   - Smart scheduling with **2.5s debounce + 30s throttle + 5s minimum interval + 10s timeout + Diff Guard fingerprinting**, completely zero-toast, zero-modal silent cloud backup;
   - Mutual exclusion on school networks: clicking Save immediately aborts in-flight cloud draft requests via `AbortController.abort()`; locks draft engine while `state.saving = true` to prevent stale drafts overwriting new scores;
   - Page unload rescue: listens to `visibilitychange` and `pagehide` using `keepalive: true` to ensure drafts reach the cloud when switching tabs or closing browsers;
