@@ -318,6 +318,10 @@ guards/{ipHash}.json           # Login failure count sliding window & temporary 
 - **Graduating Cohort Departure (Graduation Purge)**: In Class Settings, tap **[Class Graduation Purge]**. After a 10-second mandatory calm delay and arithmetic challenge verification, all student names and historical scores across all periods are wiped cleanly, while all scoring projects and periods remain intact for the next class.
 - **Class Deletion**: Administrators can tap **[Delete Class]** at the top of the Class Details panel in `/admin.html`. All teacher assignments are cleanly unlinked and the cloud R2 storage object is permanently deleted.
 
+### Q5: What should I do if the platform loads slowly on school networks or specific regional ISPs?
+- **Cause**: Some campus network exits or local ISPs may experience routing latency or QoS traffic throttling towards Cloudflare's default Anycast edge IPs.
+- **Solution**: If access is slow on campus networks, you can optimize Cloudflare ingress IPs and map the fastest IP to your system `hosts` file. You can use the companion tool [cf-ip-picker](https://github.com/mayunqing1230/cf-ip-picker) to benchmark and select the lowest-latency, zero-packet-loss Cloudflare ingress IP and bind it to your Pages domain or custom domain in `hosts` for a noticeable speed boost.
+
 ---
 
 ## 📄 License
