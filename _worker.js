@@ -36,6 +36,7 @@ const RESERVED_OBJECT_KEYS = new Set([
   "__definesetter__", "__lookupgetter__", "__lookupsetter__",
 ]);
 const encoder = new TextEncoder();
+const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
 
 class ApiError extends Error {
   constructor(status, code, message, details) {
@@ -68,6 +69,16 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
 
 function okResponse(data, meta = {}, status = 200, headers = {}) {
   return jsonResponse({ ok: true, data, ...meta }, status, headers);
+}
+
+function binaryResponse(bytes, status = 200, extraHeaders = {}) {
+  return new Response(bytes, {
+    status,
+    headers: apiHeaders({
+      "Content-Type": "application/octet-stream",
+      ...extraHeaders,
+    }),
+  });
 }
 
 function errorResponse(error) {
@@ -517,12 +528,16 @@ async function readJsonObject(bucket, key) {
   }
 }
 
-async function putJsonObject(bucket, key, data, condition) {
+async function putRawJsonBytes(bucket, key, body, condition) {
   const options = {
     httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" },
   };
   if (condition) options.onlyIf = condition;
-  return bucket.put(key, JSON.stringify(data), options);
+  return bucket.put(key, body, options);
+}
+
+async function putJsonObject(bucket, key, data, condition) {
+  return putRawJsonBytes(bucket, key, JSON.stringify(data), condition);
 }
 
 function isRetryableR2Error(error) {
@@ -574,10 +589,10 @@ async function loadClass(bucket, classId, fallbackName = classId) {
   return { ...record, data: migrateClass(record.data, classId, fallbackName) };
 }
 
-async function readRequestJson(request, maxBytes = MAX_BODY_BYTES) {
+async function readBoundedBodyBytes(request, expectedContentType, unsupportedMessage, maxBytes = MAX_BODY_BYTES) {
   const contentType = request.headers.get("content-type") || "";
-  if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
-    throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "请求必须使用 application/json。" );
+  if (contentType.split(";", 1)[0].trim().toLowerCase() !== expectedContentType) {
+    throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", unsupportedMessage);
   }
   const declaredHeader = request.headers.get("content-length");
   if (declaredHeader !== null) {
@@ -588,24 +603,35 @@ async function readRequestJson(request, maxBytes = MAX_BODY_BYTES) {
     if (Number(normalizedLength) > maxBytes) throw new ApiError(413, "PAYLOAD_TOO_LARGE", "请求内容过大。" );
   }
   const reader = request.body?.getReader();
-  if (!reader) return {};
-  const decoder = new TextDecoder("utf-8", { fatal: true });
+  if (!reader) return null;
+  const chunks = [];
   let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      try { await reader.cancel(); } catch { /* The size rejection is authoritative. */ }
+      throw new ApiError(413, "PAYLOAD_TOO_LARGE", "请求内容过大。" );
+    }
+    chunks.push(value);
+  }
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return merged;
+}
+
+async function readRequestJson(request, maxBytes = MAX_BODY_BYTES) {
+  const bytes = await readBoundedBodyBytes(request, "application/json", "请求必须使用 application/json。", maxBytes);
+  if (!bytes || bytes.byteLength === 0) return {};
   let text = "";
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        try { await reader.cancel(); } catch { /* The size rejection is authoritative. */ }
-        throw new ApiError(413, "PAYLOAD_TOO_LARGE", "请求内容过大。" );
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    text += decoder.decode();
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
+    text = utf8Decoder.decode(bytes);
+  } catch {
     throw new ApiError(400, "INVALID_JSON", "请求 JSON 格式无效。" );
   }
   try {
@@ -613,6 +639,11 @@ async function readRequestJson(request, maxBytes = MAX_BODY_BYTES) {
   } catch {
     throw new ApiError(400, "INVALID_JSON", "请求 JSON 格式无效。" );
   }
+}
+
+async function readRequestBinary(request, maxBytes = MAX_BACKUP_BODY_BYTES) {
+  const bytes = await readBoundedBodyBytes(request, "application/octet-stream", "二进制批处理请求必须使用 application/octet-stream。", maxBytes);
+  return bytes || new Uint8Array(0);
 }
 
 function assertSameOrigin(request) {
@@ -2252,6 +2283,758 @@ async function handleAdminBackupImport(context) {
   return okResponse(result);
 }
 
+// --- Full-Site Cross-Account Migration Engine ---
+
+const MIGRATION_EXPORT_BATCH_LIMIT = 8;
+const MIGRATION_IMPORT_BATCH_LIMIT = 8;
+const MIGRATION_EXPORT_BATCH_MAX = 15;
+const MIGRATION_IMPORT_BATCH_MAX = 15;
+const MIGRATION_PURGE_BATCH_LIMIT = 50;
+const MIGRATION_INLINE_PARSE_MAX_BYTES = 512 * 1024;
+const MIGRATION_DELETE_CHUNK_SIZE = 100;
+const PORTABLE_MIGRATION_PREFIXES = ["system/", "snapshots/", "classes/", "drafts/"];
+
+function classifyPortableMigrationKey(key) {
+  if (typeof key !== "string" || !key || key.length > 180 || key.includes("..") || key.includes("\\") || key.startsWith("/")) {
+    return null;
+  }
+  if (key === CATALOG_KEY) return { kind: "catalog" };
+  if (key === ANNOUNCEMENT_KEY) return { kind: "announcement" };
+  if (key === SNAPSHOTS_KEY) return { kind: "admin_snapshots_index" };
+  let match = /^snapshots\/([A-Za-z0-9_-]{3,80})\.json$/.exec(key);
+  if (match) return { kind: "admin_snapshot", snapshotId: match[1] };
+  match = /^classes\/snapshots\/([a-z0-9][a-z0-9_-]{0,31})_([A-Za-z0-9_-]{3,80})\.json$/.exec(key);
+  if (match && !RESERVED_OBJECT_KEYS.has(match[1])) {
+    return { kind: "class_snapshot", classId: match[1], snapshotId: match[2] };
+  }
+  match = /^classes\/([a-z0-9][a-z0-9_-]{0,31})_snapshots\.json$/.exec(key);
+  if (match && !RESERVED_OBJECT_KEYS.has(match[1])) {
+    return { kind: "class_snapshots_index", classId: match[1] };
+  }
+  match = /^classes\/([a-z0-9][a-z0-9_-]{0,31})\.json$/.exec(key);
+  if (match && !RESERVED_OBJECT_KEYS.has(match[1]) && !key.endsWith("_snapshots.json")) {
+    return { kind: "class", classId: match[1] };
+  }
+  match = /^drafts\/([a-z0-9][a-z0-9_-]{0,31})_([a-z0-9][a-z0-9_-]{0,31})\.json$/.exec(key);
+  if (match && !RESERVED_OBJECT_KEYS.has(match[1]) && !RESERVED_OBJECT_KEYS.has(match[2])) {
+    return { kind: "draft", classId: match[1], username: match[2] };
+  }
+  return null;
+}
+
+function isPortableMigrationKey(key) {
+  return classifyPortableMigrationKey(key) !== null;
+}
+
+function isEphemeralRuntimeKey(key) {
+  return typeof key === "string" && /^(?:sessions|captchas|guards)\/[A-Za-z0-9_-]{3,128}\.json$/.test(key);
+}
+
+function isPurgeableMigrationKey(key, selfTokenHash) {
+  if (key === CATALOG_KEY) return false;
+  if (isPortableMigrationKey(key)) return true;
+  if (!isEphemeralRuntimeKey(key)) return false;
+  if (selfTokenHash && key === `sessions/${selfTokenHash}.json`) return false;
+  return true;
+}
+
+async function listAllR2Objects(bucket, prefix = "") {
+  const collected = [];
+  let cursor;
+  do {
+    const listing = await bucket.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+    for (const item of (listing?.objects || [])) {
+      collected.push(item);
+    }
+    cursor = listing?.truncated ? listing.cursor : undefined;
+  } while (cursor);
+  return collected;
+}
+
+async function listPortableR2Objects(bucket) {
+  const groups = await Promise.all(PORTABLE_MIGRATION_PREFIXES.map((prefix) => listAllR2Objects(bucket, prefix)));
+  const deduped = new Map();
+  for (const group of groups) {
+    for (const item of group) {
+      if (item && typeof item.key === "string") deduped.set(item.key, item);
+    }
+  }
+  return [...deduped.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+
+async function deleteR2KeysBatch(bucket, keys) {
+  const unique = [...new Set((keys || []).filter((k) => typeof k === "string" && k))];
+  for (let i = 0; i < unique.length; i += MIGRATION_DELETE_CHUNK_SIZE) {
+    const chunk = unique.slice(i, i + MIGRATION_DELETE_CHUNK_SIZE);
+    if (chunk.length === 1) {
+      try { await bucket.delete(chunk[0]); } catch {}
+      continue;
+    }
+    try {
+      await bucket.delete(chunk);
+    } catch {
+      for (const key of chunk) {
+        try { await bucket.delete(key); } catch {}
+      }
+    }
+  }
+  return unique;
+}
+
+function encodeMigrationFrames(entries) {
+  const parts = [];
+  let totalLength = 0;
+  for (const entry of entries) {
+    const payload = entry.bytes instanceof Uint8Array ? entry.bytes : new Uint8Array(0);
+    const headerObj = {
+      type: entry.type || "object",
+      key: entry.key,
+      ...(entry.sha256 ? { sha256: entry.sha256 } : {}),
+      byteLength: payload.byteLength,
+    };
+    const headerBytes = encoder.encode(`${JSON.stringify(headerObj)}\n`);
+    parts.push(headerBytes);
+    totalLength += headerBytes.byteLength;
+    if (payload.byteLength > 0) {
+      parts.push(payload);
+      totalLength += payload.byteLength;
+    }
+  }
+  const out = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.byteLength;
+  }
+  return out;
+}
+
+function decodeMigrationFrames(bytes, maxFrames = MIGRATION_IMPORT_BATCH_MAX) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
+    throw new ApiError(400, "INVALID_MIGRATION_BATCH", "二进制迁移批次内容为空。");
+  }
+  const frames = [];
+  const seenKeys = new Set();
+  let offset = 0;
+  while (offset < bytes.byteLength) {
+    if (frames.length >= maxFrames) {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", `单批写入对象数量须为 1–${maxFrames}。`);
+    }
+    const nlIndex = bytes.indexOf(0x0a, offset);
+    if (nlIndex === -1) {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", "迁移帧头缺少分隔符。");
+    }
+    let meta;
+    try {
+      meta = JSON.parse(utf8Decoder.decode(bytes.subarray(offset, nlIndex)));
+    } catch {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", "迁移帧头 JSON 无效。");
+    }
+    offset = nlIndex + 1;
+    const byteLength = Number(meta?.byteLength);
+    if (!meta || typeof meta.key !== "string" || !Number.isInteger(byteLength) || byteLength < 0 || offset + byteLength > bytes.byteLength) {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", `迁移帧长度无效（${meta?.key || "unknown"}）。`);
+    }
+    if (seenKeys.has(meta.key)) {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", `同一批次包含重复对象键：${meta.key}`);
+    }
+    seenKeys.add(meta.key);
+    const payloadBytes = bytes.subarray(offset, offset + byteLength);
+    offset += byteLength;
+    frames.push({ meta, payloadBytes });
+  }
+  if (frames.length === 0) {
+    throw new ApiError(400, "INVALID_MIGRATION_BATCH", `单批写入对象数量须为 1–${maxFrames}。`);
+  }
+  return frames;
+}
+
+function isJsonWhitespaceByte(byte) {
+  return byte === 0x20 || byte === 0x09 || byte === 0x0a || byte === 0x0d;
+}
+
+function assertLooksLikeJsonObjectBytes(bytes, key) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 2) {
+    throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
+  }
+  let start = 0;
+  while (start < bytes.byteLength && isJsonWhitespaceByte(bytes[start])) start += 1;
+  let end = bytes.byteLength - 1;
+  while (end >= start && isJsonWhitespaceByte(bytes[end])) end -= 1;
+  if (start >= end || bytes[start] !== 0x7b || bytes[end] !== 0x7d) {
+    throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 不是有效 JSON 对象。`);
+  }
+}
+
+function canonicalJsonString(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return "[" + value.map((item) => (item === undefined ? "null" : canonicalJsonString(item))).join(",") + "]";
+  }
+  const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();
+  return "{" + keys.map((key) => JSON.stringify(key) + ":" + canonicalJsonString(value[key])).join(",") + "}";
+}
+
+async function sha256Hex(value) {
+  return bytesToHex(await sha256Bytes(value));
+}
+
+async function getMasterKeyFingerprint(keyHex) {
+  if (typeof keyHex !== "string" || !/^[0-9a-fA-F]{64}$/.test(keyHex)) return null;
+  return (await sha256Hex(keyHex.toLowerCase())).slice(0, 8);
+}
+
+function summarizeSiteObjects(objects, catalogData, announcementData) {
+  const catalog = catalogData ? migrateCatalog(catalogData) : null;
+  const classEntries = Object.values(catalog?.classes || {});
+  const teacherEntries = Object.values(catalog?.teachers || {});
+  const classesCount = classEntries.filter((item) => item?.active !== false).length;
+  const archivedClassesCount = classEntries.filter((item) => item?.active === false).length;
+  const teachersCount = teacherEntries.length;
+  const activeTeachersCount = teacherEntries.filter((item) => item?.active !== false).length;
+
+  let adminSnapshotsCount = 0;
+  let classSnapshotsCount = 0;
+  let draftsCount = 0;
+  let classFilesCount = 0;
+  let portableObjectsCount = 0;
+  let totalBytes = 0;
+
+  for (const obj of objects) {
+    const classified = classifyPortableMigrationKey(obj.key);
+    if (!classified) continue;
+    portableObjectsCount += 1;
+    totalBytes += Number(obj.size || 0);
+    if (classified.kind === "admin_snapshot") adminSnapshotsCount += 1;
+    else if (classified.kind === "class_snapshot") classSnapshotsCount += 1;
+    else if (classified.kind === "draft") draftsCount += 1;
+    else if (classified.kind === "class") classFilesCount += 1;
+  }
+
+  const backupMasterKey = catalog?.security?.backupMasterKey || "";
+  const hasBackupMasterKey = /^[0-9a-fA-F]{64}$/.test(backupMasterKey);
+  const hasAnnouncementContent = Boolean(
+    announcementData && (announcementData.enabled || announcementData.notice || (announcementData.changelog || []).length > 0)
+  );
+  const isEmpty =
+    classEntries.length === 0 &&
+    classFilesCount === 0 &&
+    teachersCount === 0 &&
+    adminSnapshotsCount === 0 &&
+    classSnapshotsCount === 0 &&
+    draftsCount === 0 &&
+    !hasBackupMasterKey &&
+    !hasAnnouncementContent;
+
+  return {
+    isEmpty,
+    classesCount,
+    archivedClassesCount,
+    classFilesCount,
+    teachersCount,
+    activeTeachersCount,
+    adminSnapshotsCount,
+    classSnapshotsCount,
+    draftsCount,
+    hasBackupMasterKey,
+    hasAnnouncementContent,
+    portableObjectsCount,
+    totalBytes,
+    catalogRevision: Number(catalog?.revision || 0),
+    updatedAt: catalog?.updatedAt || "",
+  };
+}
+
+function validatePortableObjectForImport(key, classified, rawData) {
+  if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+    throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
+  }
+  if (classified.kind === "announcement") {
+    return sanitizeAnnouncement(rawData);
+  }
+  if (classified.kind === "admin_snapshots_index") {
+    if (!Array.isArray(rawData.snapshots)) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `全局快照索引 ${key} 格式无效。`);
+    }
+    return {
+      schemaVersion: 1,
+      updatedAt: typeof rawData.updatedAt === "string" ? rawData.updatedAt : nowIso(),
+      snapshots: rawData.snapshots,
+    };
+  }
+  if (classified.kind === "admin_snapshot") {
+    if (rawData.meta?.app !== "Cloud-Score" || !rawData.catalog || !rawData.classes) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `全局快照文件 ${key} 格式无效。`);
+    }
+    return rawData;
+  }
+  if (classified.kind === "class") {
+    const classId = normalizeIdentifier(classified.classId, "班级号");
+    if (rawData.classId && normalizeIdentifier(rawData.classId, "班级号") !== classId) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `班级对象 ${key} 的 classId 不匹配。`);
+    }
+    return migrateClass(rawData, classId, rawData.name || classId);
+  }
+  if (classified.kind === "class_snapshots_index") {
+    const classId = normalizeIdentifier(classified.classId, "班级号");
+    if (!Array.isArray(rawData.snapshots)) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `班级快照索引 ${key} 格式无效。`);
+    }
+    return {
+      schemaVersion: 1,
+      classId,
+      updatedAt: typeof rawData.updatedAt === "string" ? rawData.updatedAt : nowIso(),
+      snapshots: rawData.snapshots,
+    };
+  }
+  if (classified.kind === "class_snapshot") {
+    if (rawData.meta?.app !== "Cloud-Score" || !rawData.class) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `班级快照文件 ${key} 格式无效。`);
+    }
+    return rawData;
+  }
+  if (classified.kind === "draft") {
+    if (!Array.isArray(rawData.items) || !rawData.classId || !rawData.username) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `草稿对象 ${key} 格式无效。`);
+    }
+    const normClassId = normalizeIdentifier(rawData.classId, "班级号");
+    const normUsername = normalizeIdentifier(rawData.username, "账号");
+    if (draftKey(normClassId, normUsername) !== key) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `草稿对象 ${key} 与内部归属标识不匹配。`);
+    }
+    return rawData;
+  }
+  throw new ApiError(400, "INVALID_MIGRATION_KEY", `不支持导入的迁移键：${key}`);
+}
+
+function validateAndBuildMigrationCatalog(rawCatalog, targetWasEmpty, expectedTargetRevision) {
+  if (!rawCatalog || typeof rawCatalog !== "object" || Array.isArray(rawCatalog)) {
+    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包中的 system/catalog.json 格式无效。");
+  }
+  if (Number(rawCatalog.schemaVersion || 1) > APP_SCHEMA_VERSION) {
+    throw new ApiError(503, "SCHEMA_TOO_NEW", "迁移包数据版本高于当前程序支持版本。");
+  }
+  if (rawCatalog.security !== undefined && (!rawCatalog.security || typeof rawCatalog.security !== "object" || Array.isArray(rawCatalog.security))) {
+    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包安全配置段格式无效。");
+  }
+  const security = rawCatalog.security ? { ...rawCatalog.security } : {};
+  if (security.backupMasterKey !== undefined) {
+    if (typeof security.backupMasterKey !== "string" || !/^[0-9a-fA-F]{64}$/.test(security.backupMasterKey)) {
+      throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包中的加密根密钥 (backupMasterKey) 格式无效。");
+    }
+    security.backupMasterKey = security.backupMasterKey.toLowerCase();
+  }
+
+  const normalizedTeachers = {};
+  if (rawCatalog.teachers && typeof rawCatalog.teachers === "object" && !Array.isArray(rawCatalog.teachers)) {
+    for (const [key, teacher] of Object.entries(rawCatalog.teachers)) {
+      const username = normalizeIdentifier(key, "教师账号");
+      if (!teacher || typeof teacher !== "object" || !teacher.password || typeof teacher.password.hash !== "string" || !teacher.password.hash) {
+        throw new ApiError(400, "INVALID_MIGRATION_CATALOG", `迁移包中教师 ${username} 的密码哈希记录无效。`);
+      }
+      normalizedTeachers[username] = {
+        ...teacher,
+        username,
+      };
+    }
+  } else if (rawCatalog.teachers !== undefined) {
+    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包教师目录格式无效。");
+  }
+
+  const normalizedClasses = {};
+  if (rawCatalog.classes && typeof rawCatalog.classes === "object" && !Array.isArray(rawCatalog.classes)) {
+    for (const [key, item] of Object.entries(rawCatalog.classes)) {
+      const classId = normalizeIdentifier(key, "班级号");
+      if (!item || typeof item !== "object") {
+        throw new ApiError(400, "INVALID_MIGRATION_CATALOG", `迁移包班级 ${classId} 元数据无效。`);
+      }
+      normalizedClasses[classId] = {
+        ...item,
+        id: classId,
+      };
+    }
+  } else if (rawCatalog.classes !== undefined) {
+    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包班级目录格式无效。");
+  }
+
+  const migrated = migrateCatalog({
+    ...rawCatalog,
+    security,
+    teachers: normalizedTeachers,
+    classes: normalizedClasses,
+  });
+  const incomingRevision = Number.isInteger(Number(rawCatalog.revision)) && Number(rawCatalog.revision) >= 0 ? Number(rawCatalog.revision) : 0;
+  migrated.revision = targetWasEmpty ? incomingRevision : Math.max(incomingRevision, Number(expectedTargetRevision || 0) + 1);
+  migrated.lastWriteAtMs = Date.now();
+  migrated.updatedAt = rawCatalog.updatedAt || nowIso();
+  return migrated;
+}
+
+async function handleAdminMigrationStatusGet(context) {
+  await authenticate(context.env, context.request, "admin");
+  const [objects, catalogRec, announcementRec] = await Promise.all([
+    listPortableR2Objects(context.env.R2),
+    readJsonObject(context.env.R2, CATALOG_KEY),
+    readJsonObject(context.env.R2, ANNOUNCEMENT_KEY),
+  ]);
+  const summary = summarizeSiteObjects(objects, catalogRec?.data || null, announcementRec?.data || null);
+  const masterKeyFingerprint = await getMasterKeyFingerprint(catalogRec?.data?.security?.backupMasterKey);
+  return okResponse({
+    status: {
+      ...summary,
+      masterKeyFingerprint,
+    },
+  });
+}
+
+async function handleAdminMigrationExportInit(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+
+  const { keyHex, catalogRecord } = await getOrInitBackupMasterKey(context.env);
+  const [objects, announcementRec] = await Promise.all([
+    listPortableR2Objects(context.env.R2),
+    readJsonObject(context.env.R2, ANNOUNCEMENT_KEY),
+  ]);
+
+  const manifestItems = [];
+  for (const obj of objects) {
+    if (!isPortableMigrationKey(obj.key)) continue;
+    manifestItems.push({
+      key: obj.key,
+      sizeBytes: Number(obj.size || 0),
+    });
+  }
+  if (!manifestItems.some((item) => item.key === CATALOG_KEY)) {
+    const catalogBytes = encoder.encode(JSON.stringify(catalogRecord.data)).byteLength;
+    manifestItems.push({ key: CATALOG_KEY, sizeBytes: catalogBytes });
+  }
+  manifestItems.sort((a, b) => a.key.localeCompare(b.key));
+
+  const summary = summarizeSiteObjects(objects, catalogRecord.data, announcementRec?.data || null);
+  const masterKeyFingerprint = await getMasterKeyFingerprint(keyHex);
+  return okResponse({
+    summary,
+    masterKeyFingerprint,
+    manifest: manifestItems,
+    batchLimit: MIGRATION_EXPORT_BATCH_LIMIT,
+  });
+}
+
+async function handleAdminMigrationExportBatch(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request);
+  const keys = Array.isArray(body.keys) ? [...new Set(body.keys)] : null;
+  if (!keys || keys.length === 0 || keys.length > MIGRATION_EXPORT_BATCH_MAX) {
+    throw new ApiError(400, "INVALID_MIGRATION_BATCH", `单批拉取键数量须为 1–${MIGRATION_EXPORT_BATCH_MAX}。`);
+  }
+
+  const useFramed = body.format === "framed";
+  const now = Date.now();
+
+  if (useFramed) {
+    const frames = [];
+    for (const key of keys) {
+      const classified = classifyPortableMigrationKey(key);
+      if (!classified) {
+        throw new ApiError(400, "INVALID_MIGRATION_KEY", `非法迁移对象键：${String(key)}`);
+      }
+      const r2Obj = await context.env.R2.get(key);
+      if (!r2Obj) {
+        frames.push({ type: "missing", key });
+        continue;
+      }
+      const rawBytes = typeof r2Obj.arrayBuffer === "function"
+        ? new Uint8Array(await r2Obj.arrayBuffer())
+        : encoder.encode(await r2Obj.text());
+      if (classified.kind === "draft") {
+        let draftObj;
+        try {
+          draftObj = JSON.parse(utf8Decoder.decode(rawBytes));
+        } catch {
+          throw new ApiError(500, "CORRUPT_DATA", `R2 对象 ${key} 不是有效 JSON。`);
+        }
+        const updatedAtMs = draftObj?.updatedAt ? new Date(draftObj.updatedAt).getTime() : 0;
+        if (!updatedAtMs || now - updatedAtMs > DRAFT_EXPIRY_MS) {
+          frames.push({ type: "skipped", key });
+          continue;
+        }
+      }
+      frames.push({
+        type: "object",
+        key,
+        sha256: await sha256Hex(rawBytes),
+        bytes: rawBytes,
+      });
+    }
+    return binaryResponse(encodeMigrationFrames(frames), 200, { "X-Migration-Format": "framed-v1" });
+  }
+
+  const objects = {};
+  const digests = {};
+  const skippedExpiredKeys = [];
+  const missingKeys = [];
+
+  for (const key of keys) {
+    const classified = classifyPortableMigrationKey(key);
+    if (!classified) {
+      throw new ApiError(400, "INVALID_MIGRATION_KEY", `非法迁移对象键：${String(key)}`);
+    }
+    const record = await readJsonObject(context.env.R2, key);
+    if (!record) {
+      missingKeys.push(key);
+      continue;
+    }
+    if (classified.kind === "draft") {
+      const updatedAtMs = record.data?.updatedAt ? new Date(record.data.updatedAt).getTime() : 0;
+      if (!updatedAtMs || now - updatedAtMs > DRAFT_EXPIRY_MS) {
+        skippedExpiredKeys.push(key);
+        continue;
+      }
+    }
+    objects[key] = record.data;
+    digests[key] = {
+      sha256: await sha256Hex(canonicalJsonString(record.data)),
+      sizeBytes: encoder.encode(JSON.stringify(record.data)).byteLength,
+    };
+  }
+
+  return okResponse({
+    objects,
+    digests,
+    skippedExpiredKeys,
+    missingKeys,
+  });
+}
+
+async function handleAdminMigrationImportPrepare(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+  const manifestKeysRaw = Array.isArray(body.manifestKeys) ? [...new Set(body.manifestKeys)] : null;
+  if (!manifestKeysRaw || manifestKeysRaw.length === 0 || !manifestKeysRaw.includes(CATALOG_KEY)) {
+    throw new ApiError(400, "INVALID_MIGRATION_MANIFEST", "迁移清单无效或缺少核心目录 system/catalog.json。");
+  }
+  for (const key of manifestKeysRaw) {
+    if (!isPortableMigrationKey(key)) {
+      throw new ApiError(400, "INVALID_MIGRATION_KEY", `迁移清单包含非法对象键：${String(key)}`);
+    }
+  }
+  const manifestSet = new Set(manifestKeysRaw);
+  const allowOverwriteNonEmpty = Boolean(body.allowOverwriteNonEmpty);
+
+  const [existingObjects, catalogRec, announcementRec] = await Promise.all([
+    listAllR2Objects(context.env.R2, ""),
+    readJsonObject(context.env.R2, CATALOG_KEY),
+    readJsonObject(context.env.R2, ANNOUNCEMENT_KEY),
+  ]);
+
+  const targetSummary = summarizeSiteObjects(existingObjects, catalogRec?.data || null, announcementRec?.data || null);
+  if (!targetSummary.isEmpty && !allowOverwriteNonEmpty) {
+    throw new ApiError(409, "TARGET_NOT_EMPTY", "目标 R2 桶已有站点数据，需要显式确认镜像覆盖。", { targetSummary });
+  }
+
+  const ephemeralKeys = [];
+  const orphanKeys = [];
+  for (const obj of existingObjects) {
+    if (isEphemeralRuntimeKey(obj.key)) {
+      if (obj.key !== `sessions/${auth.tokenHash}.json`) ephemeralKeys.push(obj.key);
+    } else if (isPortableMigrationKey(obj.key) && obj.key !== CATALOG_KEY && !manifestSet.has(obj.key)) {
+      orphanKeys.push(obj.key);
+    }
+  }
+
+  const inlinePurgeCount = Math.min(MIGRATION_PURGE_BATCH_LIMIT, ephemeralKeys.length);
+  await deleteR2KeysBatch(context.env.R2, ephemeralKeys.slice(0, inlinePurgeCount));
+
+  return okResponse({
+    targetWasEmpty: targetSummary.isEmpty,
+    targetSummary,
+    expectedTargetRevision: Number(catalogRec?.data?.revision || 0),
+    prePurgeKeys: ephemeralKeys.slice(inlinePurgeCount),
+    postPurgeKeys: orphanKeys,
+    purgeBatchLimit: MIGRATION_PURGE_BATCH_LIMIT,
+    importBatchLimit: MIGRATION_IMPORT_BATCH_LIMIT,
+  });
+}
+
+async function handleAdminMigrationImportBatch(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const contentType = (context.request.headers.get("content-type") || "").split(";", 1)[0].trim().toLowerCase();
+
+  if (contentType === "application/octet-stream") {
+    const rawBody = await readRequestBinary(context.request, MAX_BACKUP_BODY_BYTES);
+    const frames = decodeMigrationFrames(rawBody, MIGRATION_IMPORT_BATCH_MAX);
+    const writtenKeys = [];
+
+    for (const { meta, payloadBytes } of frames) {
+      if (meta.type !== undefined && meta.type !== "object") {
+        throw new ApiError(400, "INVALID_MIGRATION_BATCH", `不支持的迁移帧类型：${String(meta.type)}`);
+      }
+      const key = meta.key;
+      if (key === CATALOG_KEY) {
+        throw new ApiError(400, "INVALID_MIGRATION_BATCH", "system/catalog.json 必须留待最终原子提交阶段写入。");
+      }
+      const classified = classifyPortableMigrationKey(key);
+      if (!classified) {
+        throw new ApiError(400, "INVALID_MIGRATION_KEY", `不允许写入迁移键：${String(key)}`);
+      }
+      const actualSha = await sha256Hex(payloadBytes);
+      if (typeof meta.sha256 !== "string" || meta.sha256.toLowerCase() !== actualSha) {
+        throw new ApiError(400, "INVALID_MIGRATION_CHECKSUM", `对象 ${key} 传输 SHA-256 校验失败。`);
+      }
+
+      const allowRawSingle = (
+        frames.length === 1 &&
+        payloadBytes.byteLength > MIGRATION_INLINE_PARSE_MAX_BYTES &&
+        (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot" || classified.kind === "class")
+      );
+      if (allowRawSingle) {
+        assertLooksLikeJsonObjectBytes(payloadBytes, key);
+        await putRawJsonBytes(context.env.R2, key, payloadBytes);
+        writtenKeys.push(key);
+        continue;
+      }
+
+      let rawData;
+      try {
+        rawData = JSON.parse(utf8Decoder.decode(payloadBytes));
+      } catch {
+        throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
+      }
+      const normalized = validatePortableObjectForImport(key, classified, rawData);
+      if (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot" || classified.kind === "draft") {
+        await putRawJsonBytes(context.env.R2, key, payloadBytes);
+      } else {
+        await putJsonObject(context.env.R2, key, normalized);
+      }
+      writtenKeys.push(key);
+    }
+
+    return okResponse({ writtenKeys });
+  }
+
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+  const entries = body.objects && typeof body.objects === "object" && !Array.isArray(body.objects)
+    ? Object.entries(body.objects)
+    : null;
+  if (!entries || entries.length === 0 || entries.length > MIGRATION_IMPORT_BATCH_MAX) {
+    throw new ApiError(400, "INVALID_MIGRATION_BATCH", `单批写入对象数量须为 1–${MIGRATION_IMPORT_BATCH_MAX}。`);
+  }
+
+  const writtenKeys = [];
+  for (const [key, rawData] of entries) {
+    if (key === CATALOG_KEY) {
+      throw new ApiError(400, "INVALID_MIGRATION_BATCH", "system/catalog.json 必须留待最终原子提交阶段写入。");
+    }
+    const classified = classifyPortableMigrationKey(key);
+    if (!classified) {
+      throw new ApiError(400, "INVALID_MIGRATION_KEY", `不允许写入迁移键：${String(key)}`);
+    }
+    const normalized = validatePortableObjectForImport(key, classified, rawData);
+    await putJsonObject(context.env.R2, key, normalized);
+    writtenKeys.push(key);
+  }
+
+  return okResponse({ writtenKeys });
+}
+
+async function handleAdminMigrationImportPurge(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+  const keys = Array.isArray(body.keys) ? [...new Set(body.keys)] : null;
+  if (!keys || keys.length === 0 || keys.length > MIGRATION_PURGE_BATCH_LIMIT) {
+    throw new ApiError(400, "INVALID_MIGRATION_BATCH", `单批清理键数量须为 1–${MIGRATION_PURGE_BATCH_LIMIT}。`);
+  }
+
+  for (const key of keys) {
+    if (!isPurgeableMigrationKey(key, auth.tokenHash)) {
+      throw new ApiError(400, "INVALID_MIGRATION_KEY", `不允许在清理阶段删除键：${String(key)}`);
+    }
+  }
+  const deletedKeys = await deleteR2KeysBatch(context.env.R2, keys);
+  return okResponse({ deletedKeys });
+}
+
+async function handleAdminMigrationImportCommit(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+  const manifestKeys = Array.isArray(body.manifestKeys) ? [...new Set(body.manifestKeys)] : null;
+  if (!manifestKeys || manifestKeys.length === 0 || !manifestKeys.includes(CATALOG_KEY)) {
+    throw new ApiError(400, "INVALID_MIGRATION_MANIFEST", "提交参数缺少有效迁移清单。");
+  }
+  for (const key of manifestKeys) {
+    if (!isPortableMigrationKey(key)) {
+      throw new ApiError(400, "INVALID_MIGRATION_KEY", `提交清单包含非法对象键：${String(key)}`);
+    }
+  }
+
+  const [existingObjects, currentCatalogRec] = await Promise.all([
+    listAllR2Objects(context.env.R2, ""),
+    readJsonObject(context.env.R2, CATALOG_KEY),
+  ]);
+  const currentRevision = Number(currentCatalogRec?.data?.revision || 0);
+  if (body.expectedTargetRevision !== undefined && Number(body.expectedTargetRevision) !== currentRevision) {
+    throw new ApiError(409, "MIGRATION_CONFLICT", "导入期间目标站点目录发生并发变更，请重新验证后提交。");
+  }
+
+  const existingSet = new Set(existingObjects.map((obj) => obj.key));
+  for (const key of manifestKeys) {
+    if (key !== CATALOG_KEY && !existingSet.has(key)) {
+      throw new ApiError(409, "MIGRATION_INCOMPLETE", `目标 R2 尚缺少声明对象，无法原子提交：${key}`);
+    }
+  }
+
+  const curCat = currentCatalogRec?.data;
+  const targetCatalogWasEmpty = !curCat || (
+    Object.keys(curCat.classes || {}).length === 0 &&
+    Object.keys(curCat.teachers || {}).length === 0 &&
+    !/^[0-9a-fA-F]{64}$/.test(curCat.security?.backupMasterKey || "")
+  );
+  const committedCatalog = validateAndBuildMigrationCatalog(body.catalog, targetCatalogWasEmpty, currentRevision);
+  const committedCatalogBytes = encoder.encode(JSON.stringify(committedCatalog));
+  await putRawJsonBytes(context.env.R2, CATALOG_KEY, committedCatalogBytes);
+
+  const strayKeys = [];
+  for (const obj of existingObjects) {
+    if (strayKeys.length >= MIGRATION_PURGE_BATCH_LIMIT) break;
+    if (isEphemeralRuntimeKey(obj.key) && obj.key !== `sessions/${auth.tokenHash}.json`) {
+      strayKeys.push(obj.key);
+    }
+  }
+  if (strayKeys.length > 0) {
+    await deleteR2KeysBatch(context.env.R2, strayKeys);
+  }
+  const deletedStraySet = new Set(strayKeys);
+
+  const announcementRec = await readJsonObject(context.env.R2, ANNOUNCEMENT_KEY);
+  const finalObjects = [
+    ...existingObjects.filter((obj) => obj.key !== CATALOG_KEY && !deletedStraySet.has(obj.key)),
+    { key: CATALOG_KEY, size: committedCatalogBytes.byteLength },
+  ];
+  const finalStatus = summarizeSiteObjects(finalObjects, committedCatalog, announcementRec?.data || null);
+  const masterKeyFingerprint = await getMasterKeyFingerprint(committedCatalog.security?.backupMasterKey);
+
+  return okResponse({
+    committed: true,
+    status: {
+      ...finalStatus,
+      masterKeyFingerprint,
+    },
+    message: "全站迁移数据已原子提交完成。",
+  });
+}
+
 // --- Class-Level Encrypted Backup & Snapshots Engine (v1.12.0) ---
 
 function hexToBytes(hex) {
@@ -3025,6 +3808,34 @@ export async function onRequest(context) {
       if (method === "POST") return await handleAdminBackupImport(context);
       return methodNotAllowed(["POST"]);
     }
+    if (path === "/api/admin/migration/status") {
+      if (method === "GET") return await handleAdminMigrationStatusGet(context);
+      return methodNotAllowed(["GET"]);
+    }
+    if (path === "/api/admin/migration/export-init") {
+      if (method === "POST") return await handleAdminMigrationExportInit(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/migration/export-batch") {
+      if (method === "POST") return await handleAdminMigrationExportBatch(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/migration/import-prepare") {
+      if (method === "POST") return await handleAdminMigrationImportPrepare(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/migration/import-batch") {
+      if (method === "POST") return await handleAdminMigrationImportBatch(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/migration/import-purge") {
+      if (method === "POST") return await handleAdminMigrationImportPurge(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/migration/import-commit") {
+      if (method === "POST") return await handleAdminMigrationImportCommit(context);
+      return methodNotAllowed(["POST"]);
+    }
     const classRoute = /^\/api\/classes\/([a-zA-Z0-9_-]+)(?:\/(.*))?$/.exec(path);
     if (classRoute) {
       const classId = normalizeIdentifier(classRoute[1], "班级号");
@@ -3112,6 +3923,21 @@ export const __test = Object.freeze({
   formatClassBackupFilename,
   draftKey,
   DRAFT_EXPIRY_MS,
+  classifyPortableMigrationKey,
+  isPortableMigrationKey,
+  isPurgeableMigrationKey,
+  PORTABLE_MIGRATION_PREFIXES,
+  listAllR2Objects,
+  listPortableR2Objects,
+  deleteR2KeysBatch,
+  encodeMigrationFrames,
+  decodeMigrationFrames,
+  MIGRATION_EXPORT_BATCH_LIMIT,
+  MIGRATION_IMPORT_BATCH_LIMIT,
+  MIGRATION_PURGE_BATCH_LIMIT,
+  canonicalJsonString,
+  getMasterKeyFingerprint,
+  validateAndBuildMigrationCatalog,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.

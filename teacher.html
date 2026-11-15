@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-HrryKvRfC3vkidJLoVMghL+OibJ97E8qh7tmnY/sMOY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-iUPl8MNgoA/YCvEJ8ShQeBIpUKSHEbXdN/Vm6D74zH0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>教师积分台 · Cloud Score</title>
   <style>
     :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
@@ -21,7 +21,7 @@
     @keyframes save-pulse{0%,100%{background-color:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 0 transparent}50%{background-color:var(--unsaved-alert);border-color:var(--unsaved-alert);color:#fff;box-shadow:0 0 16px var(--unsaved-alert),0 0 0 3px var(--unsaved-alert-bg)}}
     .unsaved-full{display:inline}.unsaved-short{display:none}
     .notice{padding:10px 12px;border-radius:11px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);font-size:12px;margin-bottom:10px}.empty{min-height:280px;display:grid;place-items:center;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);background:var(--empty-bg);padding:24px}.empty-icon{font-size:28px;margin-bottom:8px}.empty h2{margin:0 0 6px;font-size:18px}.empty p{margin:0;color:var(--muted);max-width:380px;font-size:13px}
-    .table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.table-meta{min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.legend{display:flex;gap:10px;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;background:var(--score-pos,var(--brand))}.legend .draft i{background:var(--score-draft,var(--amber))}.table-scroll{max-height:calc(100vh - 210px);min-height:260px;overflow:auto;position:relative;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}.score-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.score-table th,.score-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--table-bg)}.score-table th{height:42px;background:var(--table-head-bg);font-size:11px;color:var(--table-head-color);text-align:center;font-weight:850;position:sticky;top:0;z-index:10;padding:0!important}.th-sort-btn{width:100%;height:100%;min-height:100%;border:0;background:transparent;padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-weight:850;color:inherit;cursor:pointer;border-radius:4px;transition:background .15s,color .15s;text-align:center}.th-sort-btn:hover{background:rgba(23,107,97,.12);color:var(--brand-dark)}.th-sort-btn.is-sorted{background:rgba(23,107,97,.18);color:var(--brand-dark)}.th-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.th-sort-icon{font-size:10px;font-weight:900;line-height:1;color:var(--muted);flex:0 0 auto;display:inline-flex;align-items:center}.th-sort-btn.is-sorted .th-sort-icon{color:var(--brand);font-weight:900}.score-table tr:last-child td{border-bottom:0}.score-table th:last-child,.score-table td:last-child{border-right:0}.name-head,.name-cell{position:sticky!important;left:0;z-index:20!important;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width)}.name-head{z-index:25!important}.name-cell{padding:5px 7px!important;background:var(--name-cell-bg)!important}.name-main{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-chip{display:inline-flex;margin-top:2px;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:9px;font-weight:800}.group-chip.none{background:var(--paper);color:var(--muted)}.project-head{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);padding:0!important}.total-head,.total-cell{position:sticky!important;right:0;z-index:20!important;width:var(--total-width);min-width:var(--total-width);max-width:var(--total-width);background:var(--total-cell-bg)!important}.total-head{z-index:25!important;padding:0!important}.total-cell{text-align:center;font-weight:900;color:var(--brand-dark);font-size:15px}.total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head,.group-total-cell{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);text-align:center;background:var(--group-total-bg)!important;font-weight:850;color:var(--group-total-color)}.group-total-head{padding:0!important}.score-button{border:0;width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);min-height:56px;background:var(--table-bg);padding:4px 6px;text-align:center;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}.score-button:hover{background:var(--hover-bg)}.score-button.active-cell{box-shadow:inset 0 0 0 2px var(--brand)}.score-button.draft-cell{background:var(--score-draft-bg,var(--amber-soft))}.score-button.draft-cell:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--score-draft,var(--amber))}.score-button.has-neg-bg{background:var(--score-neg-soft,var(--danger-soft))!important}.cell-text{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cell-text.placeholder{color:var(--muted);opacity:.7}.cell-score{font-size:11px;font-weight:900;color:var(--score-pos,var(--brand));display:flex;align-items:center;gap:3px}.cell-score.negative{color:var(--score-neg,var(--danger))}.cell-warning{color:var(--amber);font-size:9px}
+    .table-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.table-meta{min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.legend{display:flex;gap:10px;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;background:var(--score-pos,var(--brand))}.legend .draft i{background:var(--score-draft,var(--amber))}.table-scroll{max-height:calc(100vh - 210px);min-height:260px;overflow:auto;position:relative;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}.score-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.score-table th,.score-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--table-bg)}.score-table th{height:42px;background:var(--table-head-bg);font-size:11px;color:var(--table-head-color);text-align:center;font-weight:850;position:sticky;top:0;z-index:10;padding:0!important}.th-sort-btn{width:100%;height:100%;min-height:100%;min-width:0;overflow:hidden;border:0;background:transparent;padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-weight:850;color:inherit;cursor:pointer;border-radius:4px;transition:background .15s,color .15s;text-align:center}.th-sort-btn:hover{background:rgba(23,107,97,.12);color:var(--brand-dark)}.th-sort-btn.is-sorted{background:rgba(23,107,97,.18);color:var(--brand-dark)}.th-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;min-width:0;max-width:100%}.th-sort-icon{font-size:10px;font-weight:900;line-height:1;color:var(--muted);flex:0 0 auto;display:inline-flex;align-items:center}.th-sort-btn.is-sorted .th-sort-icon{color:var(--brand);font-weight:900}.score-table tr:last-child td{border-bottom:0}.score-table th:last-child,.score-table td:last-child{border-right:0}.name-head,.name-cell{position:sticky!important;left:0;z-index:20!important;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width)}.name-head{z-index:25!important}.name-cell{padding:5px 7px!important;background:var(--name-cell-bg)!important;overflow:hidden}.name-main{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-chip{display:inline-flex;margin-top:2px;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:9px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.group-chip.none{background:var(--paper);color:var(--muted)}.project-head{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);padding:0!important}.total-head,.total-cell{position:sticky!important;right:0;z-index:20!important;width:var(--total-width);min-width:var(--total-width);max-width:var(--total-width);background:var(--total-cell-bg)!important}.total-head{z-index:25!important;padding:0!important}.total-cell{text-align:center;font-weight:900;color:var(--brand-dark);font-size:15px}.total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head,.group-total-cell{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);text-align:center;background:var(--group-total-bg)!important;font-weight:850;color:var(--group-total-color)}.group-total-head{padding:0!important}.score-button{border:0;width:100%;min-width:0;max-width:100%;overflow:hidden;min-height:56px;background:var(--table-bg);padding:4px 6px;text-align:center;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}.score-button:hover{background:var(--hover-bg)}.score-button.active-cell{box-shadow:inset 0 0 0 2px var(--brand)}.score-button.draft-cell{background:var(--score-draft-bg,var(--amber-soft))}.score-button.draft-cell:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--score-draft,var(--amber))}.score-button.has-neg-bg{background:var(--score-neg-soft,var(--danger-soft))!important}.cell-text{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}.cell-text.placeholder{color:var(--muted);opacity:.7}.cell-score{font-size:11px;font-weight:900;color:var(--score-pos,var(--brand));display:flex;align-items:center;gap:3px}.cell-score.negative{color:var(--score-neg,var(--danger))}.cell-warning{color:var(--amber);font-size:9px}
     .editor{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center}.editor.open{pointer-events:auto}.editor-backdrop{position:absolute;inset:0;background:var(--dialog-backdrop);opacity:0;transition:.18s}.editor.open .editor-backdrop{opacity:1}.editor-panel{position:relative;width:min(440px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);padding:20px;opacity:0;transform:scale(.95);transition:.2s cubic-bezier(.16,1,.3,1)}.editor.open .editor-panel{opacity:1;transform:scale(1)}.editor-title{display:flex;justify-content:space-between;gap:10px;align-items:start}.editor-title h2{font-size:18px;margin:0 0 2px}.editor-title p{margin:0;color:var(--muted);font-size:12px}.editor textarea{width:100%;min-height:120px;margin:12px 0 8px;padding:11px;border:1px solid var(--line);border-radius:11px;resize:vertical;line-height:1.5;background:var(--control-bg);color:var(--ink);font-size:13px}.editor textarea:focus{outline:3px solid rgba(23,107,97,.18);border-color:var(--brand)}.preview-card{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--preview-card-bg);border-radius:10px;padding:9px 11px;margin-bottom:12px}.preview-card small{color:var(--muted);font-size:11px}.preview-score{font-size:22px;font-weight:900;color:var(--score-pos,var(--brand))}.preview-score.negative{color:var(--score-neg,var(--danger))}.editor-nav,.editor-actions{display:flex;gap:7px}.editor-actions{justify-content:flex-end;margin-top:10px}.editor-nav .btn{flex:1}.close-btn{border:0;background:var(--paper);border-radius:9px;width:34px;height:34px;color:var(--muted)}
     dialog{border:0;padding:0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);max-width:min(660px,calc(100vw - 24px));width:100%;color:var(--ink);background:var(--surface)}dialog::backdrop{background:var(--dialog-backdrop)}.dialog-body{padding:18px}.dialog-body h2{margin:0 0 6px;font-size:18px}.dialog-body>p{margin:0 0 14px;color:var(--muted);font-size:12px}.conflict-list{display:grid;gap:8px;max-height:48vh;overflow:auto}.conflict-item{border:1px solid var(--line);border-radius:11px;padding:10px}.conflict-context{font-weight:850;margin-bottom:6px;font-size:12px}.conflict-values{display:grid;grid-template-columns:1fr 1fr;gap:6px}.conflict-value{background:var(--preview-card-bg);border-radius:8px;padding:7px;min-width:0}.conflict-value small{display:block;color:var(--muted);margin-bottom:3px;font-size:10px}.conflict-value div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.conflict-actions{display:flex;gap:6px;margin-top:8px}.dialog-footer{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--brand-dark);color:#fff;padding:9px 13px;border-radius:9px;box-shadow:var(--shadow);z-index:100;opacity:0;pointer-events:none;transition:.2s;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}
     .modal{padding:20px;background:var(--surface)}.modal h2{margin:0 0 5px;font-size:18px}.modal>p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.5}.modal-fields{display:grid;gap:10px}.modal-field label,.field-label{display:block;font-size:11px;font-weight:850;margin-bottom:4px}.modal-field label span{color:var(--muted);font-weight:600;font-size:10px}.modal-field input,.modal-field select{width:100%;min-height:38px;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--control-bg);color:var(--ink);font-size:13px}.modal-field input:focus,.modal-field select:focus{outline:3px solid rgba(23,107,97,.16);border-color:var(--brand)}.modal-error{margin-top:8px;padding:8px 10px;background:var(--danger-soft);color:var(--danger);border-radius:8px;font-size:11px}.modal-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
@@ -156,6 +156,48 @@
     @media(max-width:480px){.user-pill{display:none}.brand span{font-size:12px}}
     @media(max-width:390px){.user-cluster{gap:3px}.topbar .btn{padding:0 4px;font-size:10px}#announcementBtn{padding:0 4px}#tutorialBtn{padding:0 4px;font-size:10px}#a11yBtn{padding:0 4px;font-size:10px}#classBackupBtn{padding:0 4px;font-size:10px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.alert-pill,.btn.primary.has-unsaved{animation-duration:2.5s!important}}
+    .score-table.has-custom-widths{min-width:0}
+    .score-table.has-custom-widths th:last-child,.score-table.has-custom-widths td:last-child{border-right:1px solid var(--line)}
+    .score-table.has-custom-widths .name-head,.score-table.has-custom-widths .name-cell,.score-table.has-custom-widths .project-head,.score-table.has-custom-widths .total-head,.score-table.has-custom-widths .total-cell,.score-table.has-custom-widths .group-total-head,.score-table.has-custom-widths .group-total-cell{width:auto;min-width:0;max-width:none}
+    .score-table.has-custom-widths .th-label,.score-table.has-custom-widths .cell-text,.score-table.has-custom-widths .group-chip{max-width:100%}
+    .summary-cell{text-align:center;padding:6px 4px}
+    .summary-cell .cell-score{justify-content:center;font-variant-numeric:tabular-nums}
+    .col-resizer{position:absolute;top:0;right:0;bottom:0;width:7px;cursor:col-resize;touch-action:none;z-index:4;display:flex;justify-content:flex-end}
+    .col-resizer::after{content:"";width:2px;height:100%;background:transparent;transition:background .12s ease}
+    .col-resizer:hover::after,.col-resizer.is-active::after{background:var(--brand)}
+    .col-resize-guide{position:absolute;top:0;bottom:0;width:2px;background:var(--brand);pointer-events:none;z-index:45;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+    .col-resize-badge{position:absolute;top:8px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:var(--brand-dark);color:#fff;font-size:10px;font-weight:850;pointer-events:none;z-index:46;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+    body.is-col-resizing,body.is-col-resizing *{cursor:col-resize!important;user-select:none!important}
+    .col-reset-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 8px;min-height:22px;height:22px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;cursor:pointer;transition:all .15s;white-space:nowrap}
+    .col-reset-btn:hover{border-color:var(--brand);color:var(--brand-dark);background:var(--brand-soft)}
+    .cell-dot{display:none;font-size:15px;font-weight:900;line-height:.65;color:var(--ink);opacity:.82}
+    .warn-short{display:none}
+    td.col-tier-compact .cell-text.placeholder{display:none}
+    td.col-tier-compact .score-prefix,td.col-tier-mini .score-prefix{display:none}
+    td.col-tier-compact .cell-score,td.col-tier-mini .cell-score{font-size:12px;font-variant-numeric:tabular-nums;justify-content:center;gap:0}
+    td.col-tier-mini .cell-score{font-size:11px}
+    td.col-tier-compact .score-button{padding:3px 3px;gap:2px}
+    td.col-tier-mini .score-button{padding:2px 2px;gap:2px}
+    td.col-tier-compact .warn-full,td.col-tier-mini .warn-full{display:none}
+    td.col-tier-compact .warn-short,td.col-tier-mini .warn-short{display:inline}
+    td.col-tier-mini .cell-text{display:none}
+    td.col-tier-mini .score-button.has-content .cell-dot{display:block}
+    td.col-tier-mini .score-button.draft-cell .cell-dot{color:var(--score-draft,var(--amber));opacity:1}
+    td.col-tier-compact .score-button.is-empty-zero .cell-score:not(.negative),td.col-tier-mini .score-button.is-empty-zero .cell-score:not(.negative){opacity:.36;color:var(--muted);font-weight:700}
+    td.col-tier-mini .cell-warning{position:absolute;left:2px;top:2px;font-size:8px;line-height:1}
+    td.col-tier-mini.summary-cell{padding:4px 2px!important}
+    td.col-tier-mini.total-cell,td.col-tier-mini.group-total-cell{font-size:12px!important;padding:2px!important}
+    td.col-tier-compact.name-cell{padding:4px 4px!important}
+    td.col-tier-compact .name-main{font-size:12px}
+    th.col-tier-compact .th-sort-btn,th.col-tier-mini .th-sort-btn{flex-direction:column;gap:1px;padding:2px 2px}
+    th.col-tier-compact .th-label,th.col-tier-mini .th-label{font-size:10px;line-height:1.15}
+    th.col-tier-compact .th-sort-icon{font-size:8px}
+    th.col-tier-mini .th-sort-btn:not(.is-sorted) .th-sort-icon{display:none}
+    th.col-tier-mini .th-sort-icon{font-size:8px}
+    .score-table.has-custom-widths th.col-tier-wide .th-sort-btn{flex-direction:row;gap:3px;padding:2px 4px}
+    .score-table.has-custom-widths th.col-tier-wide .th-label{font-size:11px;line-height:1.2}
+    .score-table.has-custom-widths td.col-tier-wide .cell-text{font-size:11px;line-height:1.25}
+    .score-table.has-custom-widths td.col-tier-wide.total-cell{font-size:15px!important}
   </style>
 </head>
 <body>
@@ -214,10 +256,13 @@
         <div class="table-meta-left">
           <span id="tableSummary">—</span>
           <div class="sort-badge-wrap" id="sortBadgeWrap"></div>
+          <button class="col-reset-btn hidden" id="resetColWidthsBtn" type="button" title="清除本班自定义列宽，恢复默认宽度">↺ 恢复默认列宽</button>
         </div>
         <div class="legend"><span><i></i>已保存</span><span class="draft"><i></i>未保存</span></div>
       </div>
       <div class="table-scroll" id="tableScroll"><table class="score-table" id="scoreTable"><caption class="hidden">班级积分表</caption></table></div>
+      <div class="col-resize-guide hidden" id="colResizeGuide" aria-hidden="true"></div>
+      <div class="col-resize-badge hidden" id="colResizeBadge" aria-hidden="true"></div>
     </section>
   </main>
 
@@ -285,6 +330,7 @@
           <ul class="tutorial-list">
             <li><strong>负责班级与期次</strong>：在顶部左侧随时切换您任课的班级，期次下拉菜单可自由选择当前记分单或历史期次。</li>
             <li><strong>状态小圆点</strong>：顶栏右侧圆点实时提示状态 —— <strong>灰色</strong>表示已同步或暂无变动；<strong>橙色闪烁</strong>表示本地有刚修改的分数尚未提交云端；<strong>绿色</strong>表示刚刚安全保存完毕。</li>
+            <li><strong>自由调节列宽</strong>：鼠标拖动表头右侧竖线即可像 Excel 一样调整列宽（按住 <code>Shift</code> 拖动可同步调整全部评分项目，双击竖线自动贴合内容）；列窄时自动精简只显小计数字，有详细备注时显示英文句号 <code>.</code>（悬停看全文），仅保存在本机浏览器。</li>
             <li><strong>护眼模式</strong>：点击右上角 <strong>🌓</strong> 按钮，可在浅色白纸底、深色护眼黑夜底或跟随手机/电脑系统之间随心切换。</li>
           </ul>
           <div class="tutorial-tip">💡 <strong>温馨提示</strong>：每次打分后，请记得点击右上角醒目的【💾 保存修改】按钮，分数将永久安全存入云端。</div>
@@ -860,10 +906,10 @@
   (() => {
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const state = { session:null, classData:null, etag:"", scope:"student", drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", unlockedPeriods:new Set(), a11yConfig:null, snapshotsList:[], snapshotsCurrent:null };
+    const state = { session:null, classData:null, etag:"", scope:"student", drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", unlockedPeriods:new Set(), a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
     const isLocalDemo = ["localhost","127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
     const pinyinCollator = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
-    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), scoreTable:$("scoreTable"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), toast:$("toast") };
+    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), toast:$("toast") };
     let entitySubmitCallback = null;
     let modalDraftRules = [];
     let activeEditingSnapshotId = null;
@@ -1121,6 +1167,316 @@
           }
         }
       } catch {}
+    }
+
+    const COL_RESIZE_LIMITS = {
+      name: { min: 52, max: 320, defDesktop: 140, defMobile: 58 },
+      total: { min: 36, max: 240, defDesktop: 80, defMobile: 38 },
+      groupTotal: { min: 36, max: 240, defDesktop: 120, defMobile: 46 },
+      summary_grand_total: { min: 36, max: 240, defDesktop: 80, defMobile: 38 },
+      project: { min: 34, max: 380, defDesktop: 120, defMobile: 46 }
+    };
+    let colResizeSuppressClickUntil = 0;
+    let colMeasureCtx = null;
+    let lastViewportBucket = window.innerWidth <= 768 ? "mobile" : "desktop";
+
+    function colWidthBucket() {
+      return window.innerWidth <= 768 ? "mobile" : "desktop";
+    }
+    function colWidthLimits(colKey) {
+      return COL_RESIZE_LIMITS[colKey] || COL_RESIZE_LIMITS.project;
+    }
+    function defaultColWidth(colKey) {
+      const lim = colWidthLimits(colKey);
+      return colWidthBucket() === "mobile" ? lim.defMobile : lim.defDesktop;
+    }
+    function clampColWidth(colKey, width) {
+      const { min, max } = colWidthLimits(colKey);
+      const num = Number(width);
+      if (!Number.isFinite(num)) return defaultColWidth(colKey);
+      return Math.max(min, Math.min(max, Math.round(num)));
+    }
+    function colWidthsStorageKey() {
+      const username = state.session?.username || "anonymous";
+      const classId = state.classData?.classId || "none";
+      return `cloud-score:col-widths:${username}:${classId}`;
+    }
+    function activeColWidthsMap() {
+      const bucket = colWidthBucket();
+      if (!state.colWidths || typeof state.colWidths !== "object") {
+        state.colWidths = { desktop: {}, mobile: {} };
+      }
+      if (!state.colWidths[bucket] || typeof state.colWidths[bucket] !== "object") {
+        state.colWidths[bucket] = {};
+      }
+      return state.colWidths[bucket];
+    }
+    function hasCustomColWidths() {
+      return Object.keys(activeColWidthsMap()).length > 0;
+    }
+    function isBatchResizableColKey(colKey) {
+      return Boolean(colKey) && colKey !== "name" && colKey !== "total" && colKey !== "groupTotal" && colKey !== "summary_grand_total";
+    }
+    function saveColWidthsToStorage() {
+      if (!state.classData) return;
+      try {
+        const d = state.colWidths?.desktop || {};
+        const m = state.colWidths?.mobile || {};
+        if (Object.keys(d).length > 0 || Object.keys(m).length > 0) {
+          localStorage.setItem(colWidthsStorageKey(), JSON.stringify({ desktop: d, mobile: m }));
+        } else {
+          localStorage.removeItem(colWidthsStorageKey());
+        }
+      } catch {}
+    }
+    function restoreColWidths() {
+      state.colWidths = { desktop: {}, mobile: {} };
+      if (!state.classData) return;
+      try {
+        const raw = localStorage.getItem(colWidthsStorageKey());
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        for (const bucket of ["desktop", "mobile"]) {
+          const src = parsed[bucket];
+          if (!src || typeof src !== "object" || Array.isArray(src)) continue;
+          for (const [k, v] of Object.entries(src)) {
+            if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+            if (typeof v === "number" && Number.isFinite(v)) {
+              state.colWidths[bucket][k] = clampColWidth(k, v);
+            }
+          }
+        }
+      } catch {}
+    }
+    function resolveColTier(colKey, width) {
+      if (colKey === "name") return width < 76 ? "compact" : "wide";
+      if (width >= 88) return "wide";
+      if (width >= 56) return "compact";
+      return "mini";
+    }
+    function setElementColTier(el, tier) {
+      if (!el) return;
+      el.classList.remove("col-tier-wide", "col-tier-compact", "col-tier-mini");
+      el.classList.add(`col-tier-${tier}`);
+    }
+    function effectiveColWidth(colKey) {
+      const map = activeColWidthsMap();
+      if (Object.prototype.hasOwnProperty.call(map, colKey)) {
+        return clampColWidth(colKey, map[colKey]);
+      }
+      return defaultColWidth(colKey);
+    }
+    function updateResetColWidthsButton() {
+      if (!els.resetColWidthsBtn) return;
+      els.resetColWidthsBtn.classList.toggle("hidden", !hasCustomColWidths());
+    }
+    function attachTableColumn(colgroup, colKey, th) {
+      const col = node("col");
+      col.dataset.colKey = colKey;
+      colgroup.append(col);
+      th.dataset.colKey = colKey;
+      const tier = resolveColTier(colKey, effectiveColWidth(colKey));
+      col.dataset.tier = tier;
+      setElementColTier(th, tier);
+      const entry = { col, th, cells: [], tier };
+      state.colNodesMap.set(colKey, entry);
+      return entry;
+    }
+    function registerColCell(colKey, td) {
+      td.dataset.colKey = colKey;
+      const entry = state.colNodesMap.get(colKey);
+      if (entry) {
+        entry.cells.push(td);
+        setElementColTier(td, entry.tier);
+      }
+    }
+    function applyTableColWidths() {
+      const table = els.scoreTable;
+      if (!table || !state.colNodesMap) return;
+      const custom = hasCustomColWidths();
+      table.classList.toggle("has-custom-widths", custom);
+      let totalWidth = 0;
+      for (const [colKey, entry] of state.colNodesMap.entries()) {
+        const w = effectiveColWidth(colKey);
+        if (custom) {
+          entry.col.style.width = `${w}px`;
+          totalWidth += w;
+        } else {
+          entry.col.style.width = "";
+        }
+        const tier = resolveColTier(colKey, w);
+        if (entry.tier !== tier) {
+          entry.tier = tier;
+          entry.col.dataset.tier = tier;
+          setElementColTier(entry.th, tier);
+          for (const td of entry.cells) setElementColTier(td, tier);
+        }
+      }
+      table.style.width = custom && totalWidth > 0 ? `${totalWidth}px` : "";
+      updateResetColWidthsButton();
+    }
+    function ensureBaselineColWidths() {
+      if (hasCustomColWidths()) return;
+      const map = activeColWidthsMap();
+      for (const [colKey, entry] of state.colNodesMap.entries()) {
+        const rectW = entry.th?.getBoundingClientRect().width;
+        map[colKey] = clampColWidth(colKey, rectW || defaultColWidth(colKey));
+      }
+      applyTableColWidths();
+    }
+    function measureTextPx(text, font) {
+      if (!colMeasureCtx) {
+        const canvas = document.createElement("canvas");
+        colMeasureCtx = canvas.getContext("2d");
+      }
+      if (!colMeasureCtx) return String(text || "").length * 10;
+      colMeasureCtx.font = font;
+      return colMeasureCtx.measureText(String(text || "")).width;
+    }
+    function computeAutoFitWidth(colKey) {
+      const entry = state.colNodesMap.get(colKey);
+      const lim = colWidthLimits(colKey);
+      if (!entry) return defaultColWidth(colKey);
+      const fontFamily = 'Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif';
+      const labelText = entry.th?.querySelector(".th-label")?.textContent || "";
+      let needed = measureTextPx(labelText, `800 11px ${fontFamily}`) + 28;
+      for (const td of entry.cells) {
+        if (colKey === "name") {
+          const nameTxt = td.querySelector(".name-main")?.textContent || "";
+          const chipTxt = td.querySelector(".group-chip")?.textContent || "";
+          needed = Math.max(needed, measureTextPx(nameTxt, `800 14px ${fontFamily}`) + 18);
+          if (chipTxt) needed = Math.max(needed, measureTextPx(chipTxt, `800 9px ${fontFamily}`) + 28);
+        } else if (td.classList.contains("total-cell") || td.classList.contains("group-total-cell") || td.classList.contains("summary-cell")) {
+          const valTxt = td.textContent || "";
+          needed = Math.max(needed, measureTextPx(valTxt, `900 15px ${fontFamily}`) + 18);
+        } else {
+          const rawEl = td.querySelector(".cell-text:not(.placeholder)");
+          if (rawEl) {
+            needed = Math.max(needed, measureTextPx(rawEl.textContent, `400 11px ${fontFamily}`) + 16);
+          }
+          const scoreEl = td.querySelector(".score-num");
+          const scoreTxt = scoreEl ? scoreEl.textContent : "";
+          const prefixLen = measureTextPx("小计 ", `900 11px ${fontFamily}`);
+          const scoreW = measureTextPx(scoreTxt, `900 11px ${fontFamily}`) + 16;
+          needed = Math.max(needed, rawEl ? scoreW + prefixLen : scoreW);
+        }
+      }
+      return Math.max(lim.min, Math.min(lim.max, Math.ceil(needed)));
+    }
+    function autoFitColumn(colKey, batchAll = false) {
+      ensureBaselineColWidths();
+      const map = activeColWidthsMap();
+      const keys = batchAll && isBatchResizableColKey(colKey)
+        ? [...state.colNodesMap.keys()].filter(isBatchResizableColKey)
+        : [colKey];
+      const currentW = map[colKey] ?? defaultColWidth(colKey);
+      const fitPrimary = computeAutoFitWidth(colKey);
+      const toggleToDefault = !batchAll && Math.abs(currentW - fitPrimary) <= 2 && Math.abs(fitPrimary - defaultColWidth(colKey)) > 2;
+      for (const k of keys) {
+        map[k] = toggleToDefault ? defaultColWidth(k) : computeAutoFitWidth(k);
+      }
+      applyTableColWidths();
+      saveColWidthsToStorage();
+    }
+    function resetColWidths() {
+      const bucket = colWidthBucket();
+      if (state.colWidths && state.colWidths[bucket]) {
+        state.colWidths[bucket] = {};
+      }
+      saveColWidthsToStorage();
+      applyTableColWidths();
+      toast("已恢复默认列宽");
+    }
+    function bindColumnResizer(resizer, colKey) {
+      resizer.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      resizer.addEventListener("dblclick", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        colResizeSuppressClickUntil = Date.now() + 200;
+        autoFitColumn(colKey, event.shiftKey);
+      });
+      resizer.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const entry = state.colNodesMap.get(colKey);
+        if (!entry) return;
+        const startX = event.clientX;
+        const startWidth = entry.th.getBoundingClientRect().width || effectiveColWidth(colKey);
+        let didMove = false;
+        let baselineSnapshot = null;
+
+        try { resizer.setPointerCapture(event.pointerId); } catch {}
+
+        const onPointerMove = moveEvent => {
+          const deltaX = moveEvent.clientX - startX;
+          if (!didMove) {
+            if (Math.abs(deltaX) < 3) return;
+            didMove = true;
+            ensureBaselineColWidths();
+            baselineSnapshot = { ...activeColWidthsMap() };
+            document.body.classList.add("is-col-resizing");
+            resizer.classList.add("is-active");
+          }
+          const map = activeColWidthsMap();
+          const nextWidth = clampColWidth(colKey, startWidth + deltaX);
+          const batchMode = Boolean(moveEvent.shiftKey) && isBatchResizableColKey(colKey);
+          if (batchMode) {
+            for (const k of state.colNodesMap.keys()) {
+              if (isBatchResizableColKey(k)) map[k] = clampColWidth(k, nextWidth);
+            }
+          } else {
+            if (baselineSnapshot) {
+              for (const k of state.colNodesMap.keys()) {
+                if (k !== colKey && Object.prototype.hasOwnProperty.call(baselineSnapshot, k)) {
+                  map[k] = baselineSnapshot[k];
+                }
+              }
+            }
+            map[colKey] = nextWidth;
+          }
+          applyTableColWidths();
+          if (els.tableCard && els.colResizeGuide && els.colResizeBadge) {
+            const thRect = entry.th.getBoundingClientRect();
+            const cardRect = els.tableCard.getBoundingClientRect();
+            const topOffset = els.tableScroll ? els.tableScroll.offsetTop : 0;
+            const guideX = Math.max(0, Math.min(cardRect.width - 2, thRect.right - cardRect.left - 1));
+            els.colResizeGuide.style.top = `${topOffset}px`;
+            els.colResizeGuide.style.left = `${guideX}px`;
+            els.colResizeGuide.classList.remove("hidden");
+            const badgeX = Math.max(40, Math.min(cardRect.width - 40, guideX));
+            els.colResizeBadge.style.top = `${topOffset + 6}px`;
+            els.colResizeBadge.style.left = `${badgeX}px`;
+            els.colResizeBadge.textContent = batchMode ? `全部项目 ${nextWidth}px` : `${nextWidth}px`;
+            els.colResizeBadge.classList.remove("hidden");
+          }
+        };
+
+        const finishResize = endEvent => {
+          window.removeEventListener("pointermove", onPointerMove);
+          window.removeEventListener("pointerup", finishResize);
+          window.removeEventListener("pointercancel", finishResize);
+          try {
+            if (endEvent && typeof endEvent.pointerId === "number") {
+              resizer.releasePointerCapture(endEvent.pointerId);
+            }
+          } catch {}
+          document.body.classList.remove("is-col-resizing");
+          resizer.classList.remove("is-active");
+          els.colResizeGuide?.classList.add("hidden");
+          els.colResizeBadge?.classList.add("hidden");
+          colResizeSuppressClickUntil = Date.now() + 200;
+          if (didMove) saveColWidthsToStorage();
+        };
+
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", finishResize);
+        window.addEventListener("pointercancel", finishResize);
+      });
     }
     function getAvailableSortFields() {
       if (isSummaryView()) {
@@ -1468,7 +1824,7 @@
       const project=state.classData?.projects.find(p=>p.id===state.sort.column);
       return ` · 按${project?.name||"项目"} ${dirText}`;
     }
-    function createHeaderCell(columnId,labelText,className,isName=false){
+    function createHeaderCell(columnId,labelText,className,isName=false,colWidthKey=columnId){
       const th=node("th",className);
       th.scope="col";
       const isCurrent=!state.advSort?.active && state.sort.column===columnId;
@@ -1489,8 +1845,17 @@
       }
       const iconSpan=node("span","th-sort-icon",iconText);
       btn.append(titleSpan,iconSpan);
-      btn.addEventListener("click",()=>toggleSort(columnId,isName));
-      th.append(btn);
+      btn.addEventListener("click",()=>{
+        if(Date.now()<colResizeSuppressClickUntil)return;
+        toggleSort(columnId,isName);
+      });
+      const resizer=node("span","col-resizer");
+      resizer.title=isBatchResizableColKey(colWidthKey)
+        ?"拖动竖线调节列宽（按住 Shift 拖动可同步调节全部评分项目，双击自动贴合内容）"
+        :"拖动竖线调节列宽（双击自动贴合内容）";
+      resizer.setAttribute("aria-hidden","true");
+      bindColumnResizer(resizer,colWidthKey);
+      th.append(btn,resizer);
       return th;
     }
     function createScoreButton(subject,project,rowIndex,colIndex){
@@ -1502,13 +1867,40 @@
       button.dataset.row=String(rowIndex);
       button.dataset.col=String(colIndex);
       button.tabIndex=state.positions.length===state.activeIndex?0:-1;
+      const signedScore=`${Number(cell.score)>0?"+":""}${formatScore(cell.score)}`;
       button.setAttribute("aria-label",`${subject.name}，${project.name}，${cell.raw||"无记录"}，小计 ${formatScore(cell.score)}`);
+      const tipLines=[
+        `${subject.name} · ${project.name}`,
+        `记录：${cell.raw||"无记录（点击记分）"}`,
+        `小计：${signedScore}`
+      ];
+      if(cell.hasUnsignedNumber)tipLines.push("⚠ 含无符号数字，未计入");
+      button.title=tipLines.join("\n");
+      const hasContent=Boolean(cell.raw);
+      const isEmptyZero=!hasContent&&Number(cell.score)===0;
+      if(hasContent)button.classList.add("has-content");
+      else button.classList.add("is-empty");
+      if(isEmptyZero)button.classList.add("is-empty-zero");
       if(state.drafts.has(key))button.classList.add("draft-cell");
       if(state.a11yConfig?.highlightNegativeBg && Number(cell.score)<0)button.classList.add("has-neg-bg");
-      const text=node("span",`cell-text${cell.raw?"":" placeholder"}`,cell.raw||"点击记分");
-      const score=node("span",`cell-score${Number(cell.score)<0?" negative":""}`,`小计 ${Number(cell.score)>0?"+":""}${formatScore(cell.score)}`);
-      button.append(text,score);
-      if(cell.hasUnsignedNumber)button.append(node("span","cell-warning","含无符号数字，未计入"));
+      const text=node("span",`cell-text${hasContent?"":" placeholder"}`,cell.raw||"点击记分");
+      button.append(text);
+      if(hasContent){
+        const dot=node("span","cell-dot",".");
+        dot.setAttribute("aria-hidden","true");
+        button.append(dot);
+      }
+      const score=node("span",`cell-score${Number(cell.score)<0?" negative":""}`);
+      score.append(node("span","score-prefix","小计 "),node("span","score-num",signedScore));
+      button.append(score);
+      if(cell.hasUnsignedNumber){
+        const warn=node("span","cell-warning");
+        const warnFull=node("span","warn-full","含无符号数字，未计入");
+        const warnShort=node("span","warn-short","⚠");
+        warnShort.setAttribute("aria-hidden","true");
+        warn.append(warnFull,warnShort);
+        button.append(warn);
+      }
       const position={key,scope:state.scope,subjectId:subject.id,projectId:project.id,row:rowIndex,col:colIndex,button};
       state.positions.push(position);
       button.addEventListener("click",()=>{
@@ -1604,21 +1996,32 @@
       els.tableCard.classList.remove("hidden");
       els.scoreTable.replaceChildren();
       state.positions=[];
+      state.colNodesMap=new Map();
+      const colgroup=node("colgroup");
       const thead=node("thead");
       const headerRow=node("tr");
-      headerRow.append(createHeaderCell("name","学生姓名","name-head",true));
+      const nameTh=createHeaderCell("name","学生姓名","name-head",true,"name");
+      headerRow.append(nameTh);
+      attachTableColumn(colgroup,"name",nameTh);
       if(state.summaryMode==="period"){
         const periods=state.classData.periods||[];
         periods.forEach(p=>{
-          headerRow.append(createHeaderCell(`period_${p.id}`,p.name,"project-head",false));
+          const pKey=`period_${p.id}`;
+          const th=createHeaderCell(pKey,p.name,"project-head",false,pKey);
+          headerRow.append(th);
+          attachTableColumn(colgroup,pKey,th);
         });
       }else{
         const projects=active(state.classData.projects);
         projects.forEach(proj=>{
-          headerRow.append(createHeaderCell(`project_${proj.id}`,proj.name,"project-head",false));
+          const th=createHeaderCell(`project_${proj.id}`,proj.name,"project-head",false,proj.id);
+          headerRow.append(th);
+          attachTableColumn(colgroup,proj.id,th);
         });
       }
-      headerRow.append(createHeaderCell("summary_grand_total","全期总分","total-head",false));
+      const grandTh=createHeaderCell("summary_grand_total","全期总分","total-head",false,"summary_grand_total");
+      headerRow.append(grandTh);
+      attachTableColumn(colgroup,"summary_grand_total",grandTh);
       thead.append(headerRow);
 
       const tbody=node("tbody");
@@ -1629,38 +2032,44 @@
         const studentGroup=currentGroup(student.groupId);
         const chip=node("span",`group-chip${studentGroup?"":" none"}`,groupName(student.groupId));
         nameCell.append(chip);
+        nameCell.title=studentGroup?`${student.name}（${studentGroup.name}）`:student.name;
+        registerColCell("name",nameCell);
         row.append(nameCell);
 
         if(state.summaryMode==="period"){
           const periods=state.classData.periods||[];
           periods.forEach(p=>{
             const score=studentPeriodTotal(student.id,p.id);
-            const td=node("td","project-head");
-            td.style.textAlign="center";
-            td.style.padding="6px 4px";
-            const scoreSpan=node("span",`cell-score${score<0?" negative":""}`,`${score>0?"+":""}${formatScore(score)}`);
-            scoreSpan.style.justifyContent="center";
+            const td=node("td","project-head summary-cell");
+            const scoreText=`${score>0?"+":""}${formatScore(score)}`;
+            const scoreSpan=node("span",`cell-score${score<0?" negative":""}`,scoreText);
+            td.title=`${student.name} · ${p.name}\n得分：${scoreText}`;
             td.append(scoreSpan);
+            registerColCell(`period_${p.id}`,td);
             row.append(td);
           });
         }else{
           const projects=active(state.classData.projects);
           projects.forEach(proj=>{
             const score=studentProjectGrandTotal(student.id,proj.id);
-            const td=node("td","project-head");
-            td.style.textAlign="center";
-            td.style.padding="6px 4px";
-            const scoreSpan=node("span",`cell-score${score<0?" negative":""}`,`${score>0?"+":""}${formatScore(score)}`);
-            scoreSpan.style.justifyContent="center";
+            const td=node("td","project-head summary-cell");
+            const scoreText=`${score>0?"+":""}${formatScore(score)}`;
+            const scoreSpan=node("span",`cell-score${score<0?" negative":""}`,scoreText);
+            td.title=`${student.name} · ${proj.name}\n累计：${scoreText}`;
             td.append(scoreSpan);
+            registerColCell(proj.id,td);
             row.append(td);
           });
         }
         const grandTotal=studentGrandTotal(student.id);
-        row.append(node("td",`total-cell${grandTotal<0?" negative":""}`,formatScore(grandTotal)));
+        const grandTd=node("td",`total-cell${grandTotal<0?" negative":""}`,formatScore(grandTotal));
+        grandTd.title=`${student.name} · 全期总分：${formatScore(grandTotal)}`;
+        registerColCell("summary_grand_total",grandTd);
+        row.append(grandTd);
         tbody.append(row);
       });
-      els.scoreTable.append(thead,tbody);
+      els.scoreTable.append(colgroup,thead,tbody);
+      applyTableColWidths();
       renderSortBadge();
       const countDesc=state.summaryMode==="period"?`${(state.classData.periods||[]).length} 个期次`:`${active(state.classData.projects).length} 个评分项目`;
       els.tableSummary.textContent=`${students.length} 名学生 · ${countDesc} · 个人全期汇总（只读点评）`;
@@ -1683,12 +2092,26 @@
       els.tableCard.classList.remove("hidden");
       els.scoreTable.replaceChildren();
       state.positions=[];
+      state.colNodesMap=new Map();
+      const colgroup=node("colgroup");
       const thead=node("thead");
       const headerRow=node("tr");
-      headerRow.append(createHeaderCell("name",state.scope==="student"?"学生姓名":"小组名称","name-head",true));
-      for(const project of projects){headerRow.append(createHeaderCell(project.id,project.name,"project-head",false));}
-      if(state.scope==="student"&&els.groupTotalToggle.checked){headerRow.append(createHeaderCell("groupTotal","小组总分","group-total-head",false));}
-      headerRow.append(createHeaderCell("total",state.scope==="student"?"个人总分":"小组总分","total-head",false));
+      const nameTh=createHeaderCell("name",state.scope==="student"?"学生姓名":"小组名称","name-head",true,"name");
+      headerRow.append(nameTh);
+      attachTableColumn(colgroup,"name",nameTh);
+      for(const project of projects){
+        const th=createHeaderCell(project.id,project.name,"project-head",false,project.id);
+        headerRow.append(th);
+        attachTableColumn(colgroup,project.id,th);
+      }
+      if(state.scope==="student"&&els.groupTotalToggle.checked){
+        const groupTh=createHeaderCell("groupTotal","小组总分","group-total-head",false,"groupTotal");
+        headerRow.append(groupTh);
+        attachTableColumn(colgroup,"groupTotal",groupTh);
+      }
+      const totalTh=createHeaderCell("total",state.scope==="student"?"个人总分":"小组总分","total-head",false,"total");
+      headerRow.append(totalTh);
+      attachTableColumn(colgroup,"total",totalTh);
       thead.append(headerRow);
       const tbody=node("tbody");
       subjects.forEach((subject,rowIndex)=>{
@@ -1697,18 +2120,31 @@
         nameCell.append(node("div","name-main",subject.name));
         const studentGroup=state.scope==="student"?currentGroup(subject.groupId):null;
         if(state.scope==="student"){const chip=node("span",`group-chip${studentGroup?"":" none"}`,groupName(subject.groupId));nameCell.append(chip);}
+        nameCell.title=state.scope==="student"&&studentGroup?`${subject.name}（${studentGroup.name}）`:subject.name;
+        registerColCell("name",nameCell);
         row.append(nameCell);
         projects.forEach((project,colIndex)=>{
           const td=node("td");
           td.append(createScoreButton(subject,project,rowIndex,colIndex));
+          registerColCell(project.id,td);
           row.append(td);
         });
-        if(state.scope==="student"&&els.groupTotalToggle.checked){const groupTotal=studentGroup?totalFor("group",studentGroup.id):0;row.append(node("td","group-total-cell",formatScore(groupTotal)));}
+        if(state.scope==="student"&&els.groupTotalToggle.checked){
+          const groupTotal=studentGroup?totalFor("group",studentGroup.id):0;
+          const groupTd=node("td","group-total-cell",formatScore(groupTotal));
+          if(studentGroup)groupTd.title=`${studentGroup.name} · 小组总分：${formatScore(groupTotal)}`;
+          registerColCell("groupTotal",groupTd);
+          row.append(groupTd);
+        }
         const subTotal=totalFor(state.scope,subject.id);
-        row.append(node("td",`total-cell${subTotal<0?" negative":""}`,formatScore(subTotal)));
+        const totalTd=node("td",`total-cell${subTotal<0?" negative":""}`,formatScore(subTotal));
+        totalTd.title=`${subject.name} · ${state.scope==="student"?"个人总分":"小组总分"}：${formatScore(subTotal)}`;
+        registerColCell("total",totalTd);
+        row.append(totalTd);
         tbody.append(row);
       });
-      els.scoreTable.append(thead,tbody);
+      els.scoreTable.append(colgroup,thead,tbody);
+      applyTableColWidths();
       renderSortBadge();
       els.tableSummary.textContent=`${subjects.length} ${state.scope==="student"?"名学生":"个小组"} · ${projects.length} 个项目 · 第 ${state.classData.revision} 版${curP?` · ${curP.name}`:""}`;
       if(state.activeIndex>=state.positions.length)state.activeIndex=Math.max(0,state.positions.length-1);
@@ -1739,6 +2175,7 @@
         localStorage.setItem("cloud-score:last-class",classId);
         restoreDrafts();
         restoreAdvSort();
+        restoreColWidths();
         renderTable();
         checkCloudDraft(classId);
         return true;
@@ -3870,6 +4307,14 @@
       if (getStoredTheme() === "auto") applyTheme("auto");
     });
 
+    if (els.resetColWidthsBtn) els.resetColWidthsBtn.addEventListener("click", resetColWidths);
+    window.addEventListener("resize", () => {
+      const nextBucket = colWidthBucket();
+      if (nextBucket !== lastViewportBucket) {
+        lastViewportBucket = nextBucket;
+        applyTableColWidths();
+      }
+    });
     window.addEventListener("online",()=>updateDirtyStatus());
     window.addEventListener("offline",()=>updateDirtyStatus());
     initialize();

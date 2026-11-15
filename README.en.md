@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="https://github.com/mayunqing1230/Cloud-Score"><img src="https://img.shields.io/badge/GitHub-mayunqing1230%2FCloud--Score-blue?logo=github" alt="GitHub Repo"></a>
-  <img src="https://img.shields.io/badge/Version-v1.13.0-brightgreen.svg" alt="Version: v1.13.0">
+  <img src="https://img.shields.io/badge/Version-v1.15.1-brightgreen.svg" alt="Version: v1.15.1">
   <img src="https://img.shields.io/badge/Architecture-Serverless%20%7C%204--Files-orange.svg" alt="Serverless">
-  <img src="https://img.shields.io/badge/Tests-46%2F46%20Pass-success.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-55%2F55%20Pass-success.svg" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
 </p>
 
@@ -30,7 +30,37 @@
 - **Teacher**: Supports self-service password changes. Manages students, scoring projects, groups, and periods within authorized classes (add, edit, reorder, soft-archive, delete permanently, and whole-class graduation purge).
 - **Strict Path Whitelist & Mutual Isolation**: Only `/login`, `/admin`, `/teacher`, and `/api/*` are accessible. All unauthorized probes, hidden files, and root path requests are strictly 302 redirected to `/login.html`. Teachers cannot access the admin console; admins cannot access the teacher ledger; unauthenticated requests are strictly blocked.
 
-### 3. Teacher Cloud Draft & Dual Breathing Pulse Unsaved Alert System (v1.13.0 New)
+### 3. Administrator Full-Site Migration Export & Cross-Account / Cross-R2 Rebuild (v1.15.1 Free-Tier Optimized)
+- **Built for Cloudflare Account Migration, Fresh Pages Deployments & New R2 Buckets**:
+  - Adds a dedicated **[🌐 Full-Site Migration]** navigation tab in `/admin.html` (strictly separate from daily **[💾 Data Backup & Snapshots]**), allowing administrators to package and rebuild an entire school deployment onto a brand-new Cloudflare account, Pages project, and R2 bucket.
+- **Complete Portable Site Asset Coverage (Including Master Key Entropy)**:
+  - Exports and restores `system/catalog.json` (including the `security.backupMasterKey` root entropy, all teacher accounts with original PBKDF2 password hashes, active & archived class catalogs, and global password policies), `system/announcement.json`, admin snapshots (`system/snapshots.json` & `snapshots/{snapshotId}.json`), all `classes/{classId}.json` (including archived classes), class snapshot indexes/payloads (`classes/{classId}_snapshots.json` & `classes/snapshots/{classId}_{snapshotId}.json`), and non-expired teacher cloud drafts (`drafts/{classId}_{username}.json` within 7 days);
+  - Locks or initializes `backupMasterKey` before scanning the manifest so existing `.csbak` class backups remain decryptable on the new R2 bucket and teachers can keep logging in with their original passwords seamlessly.
+- **Passphrase-Encrypted `.csmigrate` Package & Strict Secret Isolation**:
+  - Exports by default as a compact, passphrase-encrypted single file **`.csmigrate`** (`CompressionStream("gzip")` + 200,000-iteration `PBKDF2-SHA-256` + `AES-256-GCM` authenticated encryption with per-object canonical SHA-256 verification), with an optional advanced toggle for plaintext `.json` (`cloud-score-site-migration-v1`);
+  - Cloudflare's `ADMIN` environment Secret is never exported, and ephemeral runtime state (`sessions/*`, `captchas/*`, `guards/*`) is excluded from export and isolated across deployments.
+- **Cloudflare Free-Tier Optimization + Empty & Non-Empty Bucket Compatibility**:
+  - Transfers payloads across 7 migration endpoints (`/api/admin/migration/*`) using a symmetric binary framing protocol (`framed-v1`, recommended safe limits of `8` objects / `512 KB` per batch) that offloads canonical JSON hashing to the browser, bypasses redundant Worker serialization on exports and oversized `> 512 KB` snapshot writes (`raw-single` SHA-256-verified passthrough), and pairs exponential backoff retries with recursive binary-split recovery — keeping Workers Free CPU safely within `10ms` and subrequests well below `50`;
+  - Prefix-scoped discovery (`system/`, `snapshots/`, `classes/`, `drafts/`) insulates status checks and exports from transient `guards/` or `captchas/` keys, while `R2Bucket.delete(keys[])` clears up to `50` keys in a single R2 subrequest and skips redundant post-commit `list` scans;
+  - Supports both **brand-new empty R2 initialization** and **strict mirror overwrite on non-empty R2 buckets** (purging orphan classes, snapshots, stale drafts, and other sessions/guards while keeping the operating administrator's own session alive), writing and verifying object checksums before atomically committing `system/catalog.json` last, guarded by a diff table, explicit overwrite checkbox, 10-second calm countdown, math challenge, and native dialog confirmation.
+
+### 4. Teacher Ledger Excel-like Column Drag Resizing & Adaptive Narrow-Cell Display (v1.14.0 New, Pure Frontend)
+- **Excel-Style Border Dragging Without Sibling Column Stretching**:
+  - Drag the right vertical border handle of any supported column header directly with a mouse or stylus; shows a live vertical guide line and pixel-width pill during dragging, followed by a `200ms` post-drag click guard that prevents accidental column sorting;
+  - Combines `<colgroup>` with `.has-custom-widths` to lift `min-width: 100%` constraints once customized, so shrinking one column narrows the total table width just like Excel instead of stretching neighboring columns;
+  - Covers regular ledger views (Student/Group Name, Group Total, Evaluation Projects, Personal/Group Total) as well as **[📊 Term-End Grand Summary]** (both By-Period mode and By-Project mode, sharing persisted `project.id` widths).
+- **Productivity Shortcuts & Content Auto-Fit**:
+  - Hold **`Shift + Drag`** on any project/period divider to batch-resize all scoring project/period columns to the exact same width;
+  - **Double-click** any column divider to auto-fit column width to its widest header or cell text via Canvas measurement; double-click a second time to toggle straight back to default width;
+  - One-click **`↺ Restore Default Widths`** button in the table meta bar resets custom widths for the active viewport bucket.
+- **Three-Tier Narrow-Cell Adaptation (`wide` / `compact` / `mini`)**:
+  - **`>= 88px` (Wide)**: Displays full multi-line feedback text and `小计 +N` as usual;
+  - **`56px–87px` (Compact)**: Allows wrapped header text, hides verbose notes and `"小计 "` prefix while keeping compact `⚠` warning badges;
+  - **`< 56px` (Mini)**: Populated cells show a crisp English period **`.`** on line 1 (amber-highlighted for unsaved drafts) and bold signed subtotal on line 2 (`+2`, `0`, `-1`), while completely empty cells leave line 1 blank and dim `0` so scored cells immediately stand out; full notes and subtotals remain intact via native `title` hover tooltips.
+- **Per-Viewport Local Persistence (Zero R2 Writes)**:
+  - Strictly client-side inside `teacher.html` with zero backend API/R2 changes; persisted separately per teacher account, class, and breakpoint bucket (`desktop >= 768px` / `mobile < 768px`) in browser `localStorage` (`cloud-score:col-widths:${username}:${classId}`).
+
+### 5. Teacher Cloud Draft & Dual Breathing Pulse Unsaved Alert System (v1.13.0)
 - **Visual Dual Breathing Pulse Alert**:
   - The status indicator is upgraded to an eye-catching 【⚠️ N Unsaved Cells】 alert pill, synchronized with the primary 【Save (N)】 button in an 1.5s sine-wave dual breathing pulse animation (`pill-pulse` & `save-pulse`) to continually prompt teachers to save unsaved score inputs;
   - **Whole-Button Dynamic Color Breathing**: The Save button undergoes a comprehensive color breathing cycle across its entire background, border, and radiant glow between the default brand palette and the unsaved alert tone; the alert pill synchronously pulses between a subtle background and a solid high-contrast warning state (with white `#fff` text) to ensure prominent visibility across both light and dark themes;
@@ -51,7 +81,7 @@
 - **Atomic Cloud Draft Deletion on Official Save**:
   - Upon successful official score save, the backend atomically deletes the corresponding cloud draft in R2, preventing stale draft rebound.
 
-### 4. Teacher Tutorial Center & Mobile Anti-Line-Break Adaptation (v1.9.0 New, v1.12.1 Enhanced)
+### 6. Teacher Tutorial Center & Mobile Anti-Line-Break Adaptation (v1.9.0 New, v1.12.1 Enhanced)
 - **Zero Backend Changes & Pure Frontend**: 100% natively implemented in `teacher.html` with zero external dependencies, zero additional network round-trips, and zero R2 storage overhead.
 - **Teacher-Centric Plain Language (Zero Cryptographic Jargon)**: Eliminates confusing terms like AES-256-GCM, explaining backups and snapshots through an intuitive "Safe & Time Machine" lens: signed number scoring, unsigned number filtering, bi-weekly clean-slate cycles, term-end dual summaries, post-meeting locking & unlocking, roster management with soft archiving, graduation cohort purges, multi-level priority sorting with Pinyin fallback, tamper-proof class backup downloads, restore overwrites, and automatic emergency snapshot undo.
 - **8 Fast Navigation Topic Pills with Responsive Flex-Wrap**: Quick Start, Scoring & Periods, Locking & Anti-Misclick, Class Management, Graduation Purge, Leaderboard & FAQs, Backup & Snapshots, and Visual Accessibility; wrapped seamlessly so no pills are hidden or truncated.
@@ -62,15 +92,15 @@
   - Automatically collapses redundant username pills on $\le 480\text{px}$ viewports to liberate 40px+ horizontal space.
 - **Effortless Instant Exit**: Closeable via top-right `×` button, bottom primary button, keyboard `Esc`, or touching the dark modal backdrop anytime without mandatory multi-step tutorials.
 
-### 5. Visual Accessibility & Custom Color Themes for Teachers (v1.10.0 New)
+### 7. Visual Accessibility & Custom Color Themes for Teachers (v1.10.0 New)
 - **Scientific Color-Blindness-Friendly Palettes (Based on Okabe-Ito / CUD Standards)**:
   Designed to support teachers with red-green blindness/weakness, blue-yellow blindness, or total color blindness/low vision, featuring 4 research-backed presets endorsed by international scientific literature (e.g. *Nature Methods*):
-  - **Classic Default**: Green for positive (`#059669`) / Blue for negative (`#2563eb`), breaking the conflicting red-green paradigm;
-  - **Red-Green Friendly (Protan/Deutan)**: Sky Blue for positive (`#0072b2`) / Vermilion Orange for negative (`#d55e00`), ensuring distinct hue and luminance separation;
-  - **Blue-Yellow Friendly (Tritan)**: Bluish Green for positive (`#009e73`) / Reddish Purple for negative (`#cc79a7`), steering clear of the blue-yellow confusion line;
-  - **High Contrast / Monochrome**: Deep Forest Green (`#0f5132`) / Solid Black (`#000000`), ideal for total color-blindness and bright projection whiteboard environments.
+  - **Classic Default**: Forest Green for positive / Crimson Red for negative (Light: `#176b61` / `#b3473d`; Dark: `#29a091` / `#e06053`);
+  - **Red-Green Friendly (Protan/Deutan, Recommended)**: Okabe-Ito Blue & Vermilion Orange (Light: `#0072b2` / `#d55e00`; Dark: `#56b4e9` / `#e66100`), ensuring distinct hue and luminance separation;
+  - **Blue-Yellow Friendly (Tritan)**: Bluish Green (`#009e73`) / Reddish Purple (`#cc79a7`), steering clear of the blue-yellow confusion line;
+  - **High Contrast / Monochrome**: Maximum luminance separation (Light: `#09090b` / `#b91c1c`; Dark: `#ffffff` / `#f87171`), ideal for total color-blindness and bright projection whiteboard environments.
 - **Fully Customizable Colors & Soft Negative Background Tint**:
-  Includes native color pickers for positive score, negative score, and unsaved draft indicator marks. Teachers can toggle an optional soft 8% low-saturation tint for negative score cells to enhance visual focus.
+  Includes native color pickers for positive score, negative score, and unsaved draft indicator marks. Teachers can toggle an optional soft low-saturation tint for negative score cells (dedicated preset tints, or `12%` light / `28%` dark tint for custom picks) to enhance visual focus.
 - **Dual Real-Time Live Color Feedback & Pinned Top Scoreboard Preview**:
   The modal embeds a high-fidelity miniature scoreboard preview card (displaying headers, positive/negative scores, draft dots, and grand total) permanently pinned directly beneath the title outside the scroll container. This completely eliminates viewport cutoffs and vertical scrolling on desktop, providing instantaneous, zero-obstruction feedback as adjustments are made; tuning colors immediately reflects in both the preview card and the main background scoreboard ledger in real time.
 - **Smart Dark Mode Contrast Boost (HSL Lightness Mapping)**:
@@ -78,7 +108,7 @@
 - **Teacher Account Isolation & Zero Backend Overhead**:
   Color preferences are persisted independently in client `localStorage` via `cloud-score:a11y-theme:${username}`, keeping accounts on shared school laptops completely isolated. Driven purely by CSS variables with zero R2/KV latency and a 1-click reset to default.
 
-### 6. Administrator Data Backup & Snapshot Rollback System (v1.11.0 New)
+### 8. Administrator Data Backup & Snapshot Rollback System (v1.11.0 New)
 - **Cloud Snapshots & Linear Single-Timeline Rollback**:
   - Administrators can capture named snapshots on-demand in the dedicated **[💾 Data Backup & Snapshots]** view; supports snapshot inspection, note editing, and deletion;
   - Atomically captures complete system state (teacher credentials, class rosters, evaluation projects, multi-period scores, password policies, announcements, and audit logs) with class/student/teacher/period counts;
@@ -97,7 +127,7 @@
 - **Cloudflare Free Tier Quota Safety**:
   - Each backup or snapshot operation requires only 1 Class A/B R2 request, and R2 egress is $0 free. Consumes less than 0.1% of free monthly allowances with zero risk of quota exhaustion.
 
-### 7. Teacher Class Data Encrypted Backup & Snapshot Rollback System (v1.12.0 New)
+### 9. Teacher Class Data Encrypted Backup & Snapshot Rollback System (v1.12.0 New)
 - **Class-Scoped Isolation & Anti-Corruption Security**:
   - Teachers operate via the dedicated **[💾 Backup & Snapshots]** button on the top toolbar (placed right beside **[Class Settings]**); operations are strictly confined to authorized classes;
   - Backups and snapshots are strictly bound to `classId`. Transferring, unbinding, or reassigning teachers never corrupts data, and cross-class imports are strictly blocked (backend strictly verifies `classId` match, rejecting unauthorized attempts with 403/400);
@@ -118,7 +148,7 @@
   - Dynamic mental arithmetic calculation challenge;
   - Native browser confirmation dialog.
 
-### 8. Periodic Score Archiving, Bi-directional Locking & Term-End Summary Views (v1.7.1 Upgraded)
+### 10. Periodic Score Archiving, Bi-directional Locking & Term-End Summary Views (v1.7.1 Upgraded)
 - **Bi-Weekly Cycles & Fresh Starts**: Tailored for schools conducting class meetings every two weeks. When reviewing is complete, teachers tap **[+ New Period]**. The previous cycle is automatically locked and archived, all rosters and custom evaluation projects are inherited, and score cells start fresh from zero.
 - **Bi-directional Period Locking & Active Misclick Prevention (v1.7.1 New)**:
   - **Persistent Topbar Lock Button**: Always visible in regular period views, displaying `🔓 Editable (Click to Lock)` when unlocked, and `🔒 Locked (Click to Unlock)` with an amber alert style when locked; 1-click seamless toggle;
@@ -131,7 +161,7 @@
   - **Mode B (By Project Cumulative)**: Columns display semester-long totals grouped by individual evaluation projects (`Name | Chinese Total | Math Total | ... | Grand Total`).
 - **Seamless Backwards Compatibility**: Legacy classes are automatically and non-destructively migrated to "Period 1 (Initial Period)" on first read, guaranteeing zero data loss.
 
-### 9. Full-Entity Physical Deletion & Graduation Purge Security Lock (v1.7.0 New)
+### 11. Full-Entity Physical Deletion & Graduation Purge Security Lock (v1.7.0 New)
 - **Complete Permanent Physical Deletion**:
   - Supports permanent physical deletion of students, evaluation projects, groups, periods, teacher accounts, and class directories for student graduation, transfers, teacher turnover, or test data cleanup;
   - **Direct Deletion Without Archiving**: In active lists, a **[Delete]** button sits directly beside **[Archive]** for immediate cleanup, alongside permanent deletion options in archived views;
@@ -147,7 +177,7 @@
   - Admin class management fully includes a **[Periods]** tab supporting creation, editing, lock toggling, archiving, and deletion;
   - All direct deletion and graduation purge actions are equally accessible in both teacher and admin panels.
 
-### 10. Global Password Security Policy & Initial Password Tracking (v1.5.0 New)
+### 12. Global Password Security Policy & Initial Password Tracking (v1.5.0 New)
 - **Configurable Global Password Strength Policy**: Administrators can enable/disable password complexity requirements on demand with modular rules:
   - Minimum length (customizable between 6–32 characters);
   - Require uppercase letters (A-Z);
@@ -159,23 +189,23 @@
 - **Teacher Login Password Modal & Real-Time Rule Feedback**: Unmodified accounts automatically trigger a password change modal upon login. Supports both **Reminder Mode** (skippable) and **Mandatory Mode** (blocks exit/Esc). Features real-time dynamic checkmarks (✓/○) beneath the input field as criteria are satisfied.
 - **Emergency Bulk Reset Operation**: Provides a protected **[⚠️ Require All Teachers to Reset Password]** action with double confirmation, resetting all active accounts in one click for school-wide security compliance.
 
-### 11. Pure Frontend Multi-Level Custom Sorting & Fallback Pinyin Collation (v1.4.0 New)
+### 13. Pure Frontend Multi-Level Custom Sorting & Fallback Pinyin Collation (v1.4.0 New)
 - **Pure Frontend Execution**: Sorting calculations run 100% in client-side memory and rendering pipelines without extra API requests or backend storage overhead.
 - **Multi-Level Custom Priority Rules**: Teachers can open the **[⚡ Advanced Sort]** modal to configure multiple sorting levels (Personal Total, Group Total, or any custom scoring project) with independent ascending/descending directions, reordering priority via intuitive [↑] and [↓] controls.
 - **Mandatory Chinese Pinyin A-Z Fallback**: When records tie on all specified sorting levels, the system automatically applies an internationalized Chinese Pinyin (`Intl.Collator("zh-Hans-CN")`) ascending collation fallback, guaranteeing deterministic and stable roster ordering.
 - **Visual Status Badge & Mutual Exclusion**: A colorful status badge appears above the table displaying active priority rules with a 1-click `[×]` clear button. Clicking any single column header gracefully takes precedence. Rules are persisted locally per class and automatically reset to default when switching classes.
 
-### 12. System Announcements & Changelog Timeline (v1.3.0 New)
+### 14. System Announcements & Changelog Timeline (v1.3.0 New)
 - **Dual Modules (Notice & Timeline)**: Admins can publish pinned announcements (with formatted text) and release changelog cards (version number, date, detailed change log).
 - **Active Release vs. Silent Update**: Choose between **Publish as New Announcement** (re-triggers popup for all teachers) or **Silent Update** (fixes typos without re-prompting).
 - **Native Modal with Anti-Fatigue Cookies**: Automatically pops up centered on login using native `<dialog>` elements (zero browser popup blocker issues). Supports "Do not show again unless new announcement" remembered via teacher-isolated cookies. A permanent **[📢 Announcements]** topbar button with an unread indicator allows on-demand review anytime.
 
-### 13. Excel-like Intelligent Scoring & Conflict Resolution
+### 15. Excel-like Intelligent Scoring & Conflict Resolution
 - **Natural Language Score Parsing**: Table cells accept mixed Chinese/English text comments and score values (e.g., `[Active in class +2] Late -1` $\rightarrow$ net score `+1`). Only numbers with explicit `+` or `-` signs are summed; unsigned numbers (e.g. dates like `20260901`) are safely ignored with a friendly visual yellow badge.
 - **Local Draft Caching & Anti-Loss Protection**: Unsaved edits are immediately preserved in `sessionStorage`, seamlessly restored after unexpected page reloads or network drops. Active uncommitted drafts trigger standard browser `beforeunload` dialogs to prevent accidental tab closing.
 - **Optimistic Concurrency Conflict Arbitration**: When multiple teachers update the same student cell simultaneously, an interactive conflict resolution panel lets teachers inspect side-by-side differences and choose between server latest vs. local draft values item-by-item.
 
-### 14. Desktop & Mobile Responsive Experience with Dark Mode
+### 16. Desktop & Mobile Responsive Experience with Dark Mode
 - **Universal Dark Mode**: Defaults to system color scheme (`prefers-color-scheme: dark`) with a manual ☀️/🌙/🌓 three-state toggle persisted to `localStorage`. All screens and modals feature hand-tuned eye-protective color palettes.
 - **Desktop (PC)**: Sticky frozen columns (Student Name on left, Total on right, Header on top); keyboard arrow key navigation for rapid grading; centered popup drawers.
 - **Mobile Responsive Layout (v1.5.1 Anti-Anomaly Design)**:
@@ -184,7 +214,7 @@
   - Compact floating toolbar (~68px height) displaying **6+ scoring projects simultaneously** with smooth horizontal swipe;
   - Top-anchored score editing drawer (`top: 12px`) completely avoiding virtual software keyboard occlusion.
 
-### 15. Enterprise-Grade Security (v1.8.0 Upgraded)
+### 17. Enterprise-Grade Security (v1.8.0 Upgraded)
 - **Pure Mathematics Challenge Captcha**: Dynamic arithmetic challenges (addition, subtraction, multiplication) eliminating image rendering and mobile browser compatibility glitches.
 - **Compound Anti-Brute-Force & Campus Network Misblock Prevention**:
   - **`IP + Account` Composite Key Lock**: 8 consecutive password failures for a specific account only lock that account for 2 minutes; other teachers sharing the same campus network outbound IP (NAT) remain completely unaffected, eliminating the "one teacher wrong, whole school locked" misblocking and student DoS vulnerability;
@@ -202,9 +232,9 @@ The entire production system is composed of strictly 4 pure native core files wi
 ```text
 ├── _worker.js         # Cloudflare Pages Advanced Mode backend API router & security engine
 ├── login.html         # Login page with theme toggle & math challenge captcha
-├── admin.html         # Administrator control panel (teachers, classes, period management, password policy, announcements)
-├── teacher.html       # Teacher score ledger, period lock/unlock, tutorial center, graduation purge, advanced sorting & password change
-├── LICENSE            # MIT License text
+├── admin.html         # Administrator control panel (teachers, classes, periods, full-site migration, backup, login security, policy, announcements)
+├── teacher.html       # Teacher score ledger (drag-resizable columns, cloud draft pulse alerts, visual a11y, period lock & summary, sorting)
+├── LICENSE            # MIT License text (root repo only; omitted in GitHub/ minimal sync bundle)
 ├── README.md          # Comprehensive Chinese Documentation
 └── README.en.md       # Comprehensive English Documentation
 ```
@@ -214,14 +244,16 @@ The entire production system is composed of strictly 4 pure native core files wi
 ```text
 system/catalog.json            # Teacher accounts, PBKDF2 hashes, class catalog, password policies, master backup key & initial status
 system/announcement.json       # System announcements, version changelog timeline & release versions
-system/snapshots.json          # Admin cloud snapshot index and snapshot data payloads (linear timeline, stats & metadata)
+system/snapshots.json          # Admin cloud snapshot index and stats metadata (linear timeline)
+snapshots/{snapshotId}.json    # Admin cloud snapshot full payload objects
 classes/{classId}.json         # Class stable structure, periods, personal/group scores, revisions & receipts
 classes/{classId}_snapshots.json # Class snapshot index (quota: 10 manual snapshots, FIFO: 2 auto emergency snapshots)
 classes/snapshots/{classId}_{snapshotId}.json # Class snapshot data payload (structure, periods & score matrix)
 drafts/{classId}_{username}.json # Teacher private cloud draft storage (per-teacher isolation, 7-day auto-expiry)
 sessions/{tokenHash}.json      # Opaque sessions, roles, CSRF tokens & fixed expiration timestamps
 captchas/{id}.json             # Single-use challenge hashes, IP digests & expiration timestamps
-guards/{ipHash}.json           # Login failure count sliding window & temporary IP ban records
+guards/acc_{hash}.json         # Composite IP + account failure count & 2-min cooldown lock records
+guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures in 15 min -> 10-min protection)
 ```
 
 > **Dual-Mode Management (Soft Archive vs. Permanent Deletion)**:
@@ -242,6 +274,7 @@ guards/{ipHash}.json           # Login failure count sliding window & temporary 
 | **Periods per Class** | No strict limit (5–15 per semester typical) | Supports bi-weekly evaluation cycles and term summaries |
 | **Cell Content Limit** | Max 500 characters, score sum max `1,000,000` | Room for detailed feedback notes |
 | **Batch Save Limit** | Max 500 cell updates per API request | Handles full-class bulk submissions |
+| **Backup & Full-Site Migration** | Max 25MB request body; safe 8 objects / 512 KB per export/import batch (`framed-v1` + auto-split retry), 50 keys per single-subrequest purge batch | Fits strictly within Workers Free `10ms` CPU and `50`-subrequest ceilings for `.csmigrate` cross-account rebuilds |
 
 ---
 
@@ -321,6 +354,13 @@ guards/{ipHash}.json           # Login failure count sliding window & temporary 
 ### Q5: What should I do if the platform loads slowly on school networks or specific regional ISPs?
 - **Cause**: Some campus network exits or local ISPs may experience routing latency or QoS traffic throttling towards Cloudflare's default Anycast edge IPs.
 - **Solution**: If access is slow on campus networks, you can optimize Cloudflare ingress IPs and map the fastest IP to your system `hosts` file. You can use the companion tool [cf-ip-picker](https://github.com/mayunqing1230/cf-ip-picker) to benchmark and select the lowest-latency, zero-packet-loss Cloudflare ingress IP and bind it to your Pages domain or custom domain in `hosts` for a noticeable speed boost.
+
+### Q6: How do I migrate all site data when switching Cloudflare accounts, Pages projects, or R2 buckets?
+- **Important Distinction**: **[💾 Data Backup & Snapshots]** is designed for same-site operational rollbacks of classes and teachers, whereas cross-account / cross-Pages / cross-R2 rebuilds must use **[🌐 Full-Site Migration]**.
+- **Recommended Steps**:
+  1. Log in to the **source site's** `/admin.html` $\rightarrow$ **[🌐 Full-Site Migration]**, set a strong migration passphrase, and export the encrypted `.csmigrate` package (includes the `backupMasterKey` entropy, teacher PBKDF2 hashes, active & archived classes, all global & class snapshots, announcements, and valid 7-day drafts; this passphrase is independent of `ADMIN` Secret so store it safely);
+  2. In the **new Cloudflare account**, create a fresh R2 bucket (bound as `R2`) and a new Pages project, set the new `ADMIN` Secret, and upload the 4 core files;
+  3. Log in to the **new site's** `/admin.html` using the new `ADMIN` password $\rightarrow$ **[🌐 Full-Site Migration]**, upload `.csmigrate`, decrypt with your passphrase, review the comparison summary, and complete the import (supports both brand-new empty R2 initialization and non-empty R2 strict mirror overwrites, with free-tier friendly batching, `429/5xx` backoff retries, and automatic binary-split fallback). Teachers can continue logging in with their existing passwords and decrypting previously exported `.csbak` class backups.
 
 ---
 

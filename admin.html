@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ufbJ1yDx7mCtSF0t4XbNfQZlU8iE7MJMHse5TJMzYSs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CRhuee8WnWbCtnHvgW2o4f1Cae56hBqQ36ij2tD/+KU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>系统管理 · Cloud Score</title>
   <style>
     :root{color-scheme:light;--ink:#18332f;--muted:#687a77;--paper:#f4f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#deefea;--amber:#bd7b25;--amber-soft:#fff0d7;--danger:#b3473d;--danger-soft:#fbe8e4;--blue:#365d83;--shadow:0 18px 50px rgba(24,51,47,.1);--radius:17px;--control-bg:#fff;--hover-bg:#f1f5f2;--panel-header-bg:#f4f7f4;--tag-bg:#eef3f0;--tag-color:#455e59;--code-bg:#eef2ef;--dialog-backdrop:rgba(15,33,30,.45)}
@@ -44,10 +44,24 @@
     .trend-badge.equal{background:var(--tag-bg);color:var(--tag-color)}
     .trend-badge.decrease{background:var(--danger-soft);color:var(--danger)}
     .trend-badge.increase{background:var(--brand-soft);color:var(--brand-dark)}
+    .migration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+    .migration-card{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+    .migration-summary-pills{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel-header-bg);align-items:center}
+    .mig-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:750;color:var(--ink)}
+    .mig-pill.empty{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-dark)}
+    .mig-pill.warn{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+    .progress-wrap{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:grid;gap:6px}
+    .progress-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+    .progress-fill{height:100%;width:0;background:var(--brand);transition:width .2s}
+    .mig-warn-box{padding:10px 12px;border-radius:10px;background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger);font-size:12px;line-height:1.55}
+    .mig-ok-box{padding:10px 12px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand);color:var(--brand-dark);font-size:12px;line-height:1.55}
+    .mig-checklist{padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+    .mig-checklist summary{cursor:pointer;font-weight:850;color:var(--ink);font-size:13px}
+    .mig-checklist ol{margin:8px 0 0 18px;padding:0}
     @media(max-width:850px){.snapshot-row{grid-template-columns:1fr auto;gap:8px}.snapshot-row.header{display:none}.snapshot-row>div:nth-child(2){grid-column:1/3}.snapshot-row>div:nth-child(3){grid-column:1/2}.snapshot-row .row-actions{grid-column:2/3}}
     @media(max-width:1050px){.teacher-row{grid-template-columns:minmax(130px,1fr) 90px 1.5fr auto}.teacher-row>div:nth-child(4){display:none}.class-layout{grid-template-columns:240px minmax(0,1fr)}.entity-row{grid-template-columns:48px minmax(130px,1fr) minmax(100px,.7fr) auto}.entity-row>div:nth-child(4){display:none}}
     @media(max-width:1120px){.topbar-repo-url{display:none}}
-    @media(max-width:760px){.topbar{height:60px}.topbar-opensource{display:none!important}.main{padding-top:17px}.page-head{display:block}.overview{margin-top:14px}.metric{flex:1}.nav{width:100%}.nav button{flex:1}.teacher-row.header{display:none}.teacher-row{grid-template-columns:1fr auto;padding:14px}.teacher-row>div:nth-child(3){grid-column:1/3}.teacher-row .row-actions{grid-column:1/3;justify-content:flex-start}.class-layout{display:block}.class-sidebar{position:static;margin-bottom:13px}.class-list{display:flex;overflow:auto;max-height:none}.class-item{min-width:170px}.entity-row{grid-template-columns:42px 1fr}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start;min-width:0}.panel-head{align-items:flex-start}.head-actions{flex-wrap:wrap;justify-content:flex-end}.check-list{grid-template-columns:1fr}.ann-control-row{flex-direction:column;align-items:flex-start;gap:12px}.changelog-card-head{flex-wrap:wrap;gap:6px}}
+    @media(max-width:760px){.topbar{height:60px}.topbar-opensource{display:none!important}.main{padding-top:17px}.page-head{display:block}.overview{margin-top:14px}.metric{flex:1}.nav{width:100%;flex-wrap:wrap}.nav button{flex:1 1 auto}.teacher-row.header{display:none}.teacher-row{grid-template-columns:1fr auto;padding:14px}.teacher-row>div:nth-child(3){grid-column:1/3}.teacher-row .row-actions{grid-column:1/3;justify-content:flex-start}.class-layout{display:block}.class-sidebar{position:static;margin-bottom:13px}.class-list{display:flex;overflow:auto;max-height:none}.class-item{min-width:170px}.entity-row{grid-template-columns:42px 1fr}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start;min-width:0}.panel-head{align-items:flex-start}.head-actions{flex-wrap:wrap;justify-content:flex-end}.check-list{grid-template-columns:1fr}.ann-control-row{flex-direction:column;align-items:flex-start;gap:12px}.changelog-card-head{flex-wrap:wrap;gap:6px}}
     @media(max-width:460px){.user-pill{display:none}.page-head p{display:none}.overview{gap:6px}.metric{min-width:0;padding:8px}.panel-head{display:block}.panel-head .head-actions{justify-content:flex-start;margin-top:10px}.entity-row{padding-inline:11px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
@@ -57,7 +71,7 @@
   <main class="main">
     <div class="page-head"><div><h1>系统管理</h1><p>维护教师权限与班级结构；归档操作可恢复，积分始终按稳定 ID 保留。</p></div><div class="overview"><div class="metric"><span>有效教师</span><strong id="teacherMetric">—</strong></div><div class="metric"><span>有效班级</span><strong id="classMetric">—</strong></div><div class="metric"><span>目录修订</span><strong id="revisionMetric">—</strong></div></div></div>
     <div class="notice hidden" id="notice" role="alert"></div>
-    <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button><button id="backupNav" type="button">💾 数据备份与快照</button></nav>
+    <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button><button id="backupNav" type="button">💾 数据备份与快照</button><button id="migrationNav" type="button">🌐 全站迁移</button></nav>
     <section id="teacherView">
       <div class="panel"><div class="panel-head"><div><h2>教师账号</h2><p>一个教师可绑定多个班级，同一班级也可绑定多名教师。</p></div><div class="head-actions"><span class="status-line"><span class="status-dot" id="catalogDot"></span><span id="catalogStatus">正在加载…</span></span><button class="btn" id="securityGuardsBtn" type="button">🛡️ 登录安全</button><button class="btn" id="passwordPolicyBtn" type="button">🛡️ 密码策略</button><button class="btn primary" id="addTeacher" type="button">新增教师</button></div></div><div class="teacher-list" id="teacherList"></div></div>
     </section>
@@ -150,6 +164,90 @@
             <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">正在加载快照列表…</div>
           </div>
         </div>
+      </div>
+    </section>
+    <section id="migrationView" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>全站迁移与跨账号重建</h2>
+            <p>用于更换 Cloudflare 账号或新建 Pages + R2 存储桶：完整迁移加密根密钥熵源 (.csbak)、教师登录凭据、全量班级（含归档）、公告、全局与班级云端快照及有效草稿；自动剔除临时会话与登录锁。</p>
+          </div>
+          <div class="head-actions">
+            <span class="status-line"><span class="status-dot" id="migrationDot"></span><span id="migrationStatusText">未检查</span></span>
+            <button class="btn small" id="refreshMigrationStatusBtn" type="button">🔄 刷新体检</button>
+          </div>
+        </div>
+        <div class="migration-summary-pills" id="migrationSiteSummary">
+          <span class="mig-pill">正在读取当前站点 R2 分布…</span>
+        </div>
+        <div style="padding:16px 18px">
+          <div class="migration-grid">
+            <div class="migration-card">
+              <div>
+                <strong style="font-size:14px;display:flex;align-items:center;gap:6px">⬇️ 导出全站迁移包</strong>
+                <p style="font-size:12px;color:var(--muted);margin:6px 0 12px;line-height:1.55">
+                  分批从当前 R2 拉取全部可迁移对象并打包为单一文件。如尚未生成 .csbak 加密根密钥，导出前将自动初始化锁定以确保新旧站点互通。
+                </p>
+                <div style="display:grid;gap:10px">
+                  <label class="toggle-label" style="font-size:12px">
+                    <input type="checkbox" id="migEncryptCheck" checked> 🔒 使用迁移口令高强度加密导出 (.csmigrate，推荐)
+                  </label>
+                  <div id="migPassphraseBox" style="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+                    <div class="modal-field" style="margin:0">
+                      <label for="migExportPass1">设置迁移口令（至少 8 位）：</label>
+                      <input type="password" id="migExportPass1" autocomplete="new-password" placeholder="用于本地 AES-256-GCM 加密，请牢记">
+                    </div>
+                    <div class="modal-field" style="margin:0">
+                      <label for="migExportPass2">再次确认迁移口令：</label>
+                      <input type="password" id="migExportPass2" autocomplete="new-password" placeholder="请再次输入迁移口令">
+                    </div>
+                    <span style="font-size:11px;color:var(--muted)">口令仅在浏览器本地参与派生与加密，系统不保存口令，丢失将无法解密。</span>
+                  </div>
+                  <div id="migPlaintextWarn" class="mig-warn-box hidden">
+                    ⚠️ <strong>高敏感明文提醒：</strong>明文 JSON 文件包含 <code>backupMasterKey</code> 加密根密钥及全部教师密码哈希，任何获取该文件者均可解密历史 <code>.csbak</code> 班级备份，请务必离线妥善保管！
+                  </div>
+                  <div id="migExportProgressWrap" class="progress-wrap hidden">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:750">
+                      <span id="migExportProgressText">正在准备导出…</span>
+                      <span id="migExportProgressPct">0%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="migExportProgressFill"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <button class="btn primary" id="exportMigrationBtn" type="button" style="width:100%">生成并下载全站迁移包</button>
+              </div>
+            </div>
+            <div class="migration-card">
+              <div>
+                <strong style="font-size:14px;display:flex;align-items:center;gap:6px;color:var(--danger)">⬆️ 导入全站迁移包</strong>
+                <p style="font-size:12px;color:var(--muted);margin:6px 0 12px;line-height:1.55">
+                  在新建的 Cloudflare Pages + R2 站点（或待覆写的目标站）选择导出的 <code>.csmigrate</code> 或明文 <code>.json</code> 文件执行全站重建。
+                </p>
+                <div style="display:grid;gap:8px;font-size:12px;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+                  <div><strong>迁移将恢复：</strong>.csbak 根密钥、教师原密码、班级与归档、全局/班级快照、7 日内云端草稿、公告、密码策略。</div>
+                  <div style="color:var(--muted)"><strong>不包含：</strong>Cloudflare Pages 环境变量 <code>ADMIN</code>（请在新项目控制台自行设定新/旧管理员密码）及旧登录锁定缓存。</div>
+                </div>
+              </div>
+              <div>
+                <input type="file" id="importMigrationFileInput" accept=".csmigrate,.json,application/json" style="display:none">
+                <button class="btn danger" id="importMigrationBtn" type="button" style="width:100%">选择全站迁移包 (.csmigrate / .json)…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <details class="mig-checklist">
+          <summary>📋 跨 Cloudflare 账号 / 新建 Pages + R2 迁移标准操作清单（点击展开）</summary>
+          <ol>
+            <li>在<strong>原站点管理员控制台 → 🌐 全站迁移</strong>，设置强迁移口令并下载 <code>.csmigrate</code> 迁移包。</li>
+            <li>在<strong>新 Cloudflare 账号</strong>新建空 R2 存储桶与 Pages 项目（部署本仓库代码），绑定 R2 变量名为 <code>R2</code>，并配置管理员密码环境变量 <code>ADMIN</code>。</li>
+            <li>使用新站点设置的 <code>ADMIN</code> 密码登录新 Pages 的管理员控制台，进入 <strong>🌐 全站迁移</strong>。</li>
+            <li>上传 <code>.csmigrate</code> 并输入迁移口令解密，确认目标体检无误后完成导入（支持空 R2 直接初始化，也支持非空 R2 全量镜像覆盖）。</li>
+            <li>导入完成后（管理员自身保持在线），通知教师访问新地址：所有教师<strong>原密码保持不变</strong>，旧 <code>.csbak</code> 班级备份仍可直接解密。</li>
+          </ol>
+        </details>
       </div>
     </section>
   </main>
@@ -309,12 +407,91 @@
       </div>
     </form>
   </dialog>
+  <dialog id="migrationPassphraseDialog" aria-labelledby="migPassModalTitle">
+    <form class="modal" id="migPassModalForm" method="dialog" style="max-width:460px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <h2 id="migPassModalTitle" style="margin:0 0 4px;font-size:20px">🔓 解密全站迁移包</h2>
+          <p id="migPassModalDesc" style="margin:0;color:var(--muted);font-size:12px">检测到加密的 Cloud-Score 全站迁移文件，请输入导出时设置的迁移口令。</p>
+        </div>
+        <button class="btn ghost small icon-btn" id="migPassCloseBtn" type="button" aria-label="关闭" style="border-radius:50%">×</button>
+      </div>
+      <div class="modal-fields" style="margin-top:12px">
+        <div class="modal-field">
+          <label for="migImportPassInput">迁移口令：</label>
+          <input type="password" id="migImportPassInput" autocomplete="current-password" placeholder="请输入导出时设置的迁移口令">
+        </div>
+      </div>
+      <div class="modal-error hidden" id="migDecryptError" role="alert"></div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn" id="migPassCancelBtn" type="button">取消</button>
+        <button class="btn primary" id="migPassSubmitBtn" type="submit">验证并解密预览</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="migrationConfirmDialog" aria-labelledby="migConfirmTitle">
+    <div class="modal" style="max-width:620px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <h2 id="migConfirmTitle" style="color:var(--danger);margin:0 0 4px">🌐 全站迁移导入确认</h2>
+          <p id="migConfirmDesc" style="margin:0;color:var(--muted);font-size:12px">请核对目标站点与迁移包的密钥及数据差异，确认无误后再开始全量迁移。</p>
+        </div>
+        <button class="btn ghost small icon-btn" id="migConfirmCloseBtn" type="button" aria-label="关闭" style="border-radius:50%">×</button>
+      </div>
+      <div id="migConfirmBanner" class="mig-ok-box" style="margin:12px 0"></div>
+      <div style="margin-bottom:12px">
+        <strong style="font-size:12px;display:block;margin-bottom:6px">📊 全站迁移对象与密钥核对表：</strong>
+        <table class="diff-table">
+          <thead>
+            <tr>
+              <th>检查项</th>
+              <th>当前目标站 R2</th>
+              <th>待导入迁移包</th>
+              <th>迁移说明</th>
+            </tr>
+          </thead>
+          <tbody id="migDiffTbody"></tbody>
+        </table>
+      </div>
+      <div id="migOverwriteCheckWrap" class="hidden" style="margin-bottom:12px;padding:10px 12px;background:var(--danger-soft);border:1px solid var(--danger);border-radius:8px">
+        <label class="toggle-label" style="font-size:12px;color:var(--danger)">
+          <input type="checkbox" id="migOverwriteCheck"> 我已确认执行严格镜像覆盖：永久移除目标 R2 中多余的旧班级、快照与草稿（操作不可撤销）
+        </label>
+      </div>
+      <div class="purge-countdown-box" id="migCountdownBox" style="text-align:center;padding:10px;background:var(--panel-header-bg);border-radius:8px;font-weight:850;color:var(--danger);font-size:13px;margin-bottom:12px">
+        🔒 请核对以上迁移信息…
+      </div>
+      <div class="purge-challenge-box" id="migChallengeBox" style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <label style="font-size:12px;font-weight:850" for="migAnswerInput">安全验证计算题：</label>
+          <button class="btn small ghost" id="migRefreshMathBtn" type="button" style="font-size:11px;padding:2px 6px;min-height:auto">🔄 换一题</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="migMathQuestion" style="font-size:16px;font-weight:900;letter-spacing:1px;padding:8px 14px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px"></div>
+          <input id="migAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
+        </div>
+        <div id="migAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">算对后点亮确认导入按钮。</div>
+      </div>
+      <div id="migImportProgressWrap" class="progress-wrap hidden" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:750">
+          <span id="migImportProgressText">正在执行导入…</span>
+          <span id="migImportProgressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="migImportProgressFill"></div></div>
+      </div>
+      <div class="modal-error hidden" id="migImportError" role="alert"></div>
+      <div class="modal-actions">
+        <button class="btn" id="migCancelBtn" type="button">取消</button>
+        <button class="btn danger" id="migConfirmBtn" type="button" disabled>🚀 开始执行全站导入</button>
+      </div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const state = { session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false, snapshots: [], snapshotsCurrent: null, snapshotsLoaded: false };
-    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav") };
+    const state = { session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false, snapshots: [], snapshotsCurrent: null, snapshotsLoaded: false, migrationStatus: null, migrationBusy: false };
+    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav"), migrationNav: $("migrationNav"), migrationDot: $("migrationDot"), migrationStatusText: $("migrationStatusText"), migrationSiteSummary: $("migrationSiteSummary"), refreshMigrationStatusBtn: $("refreshMigrationStatusBtn"), migEncryptCheck: $("migEncryptCheck"), migPassphraseBox: $("migPassphraseBox"), migExportPass1: $("migExportPass1"), migExportPass2: $("migExportPass2"), migPlaintextWarn: $("migPlaintextWarn"), migExportProgressWrap: $("migExportProgressWrap"), migExportProgressText: $("migExportProgressText"), migExportProgressPct: $("migExportProgressPct"), migExportProgressFill: $("migExportProgressFill"), exportMigrationBtn: $("exportMigrationBtn"), importMigrationBtn: $("importMigrationBtn"), importMigrationFileInput: $("importMigrationFileInput"), migrationPassphraseDialog: $("migrationPassphraseDialog"), migPassModalForm: $("migPassModalForm"), migPassModalDesc: $("migPassModalDesc"), migImportPassInput: $("migImportPassInput"), migDecryptError: $("migDecryptError"), migPassCloseBtn: $("migPassCloseBtn"), migPassCancelBtn: $("migPassCancelBtn"), migPassSubmitBtn: $("migPassSubmitBtn"), migrationConfirmDialog: $("migrationConfirmDialog"), migConfirmCloseBtn: $("migConfirmCloseBtn"), migConfirmBanner: $("migConfirmBanner"), migDiffTbody: $("migDiffTbody"), migOverwriteCheckWrap: $("migOverwriteCheckWrap"), migOverwriteCheck: $("migOverwriteCheck"), migCountdownBox: $("migCountdownBox"), migMathQuestion: $("migMathQuestion"), migAnswerInput: $("migAnswerInput"), migAnswerHint: $("migAnswerHint"), migRefreshMathBtn: $("migRefreshMathBtn"), migImportProgressWrap: $("migImportProgressWrap"), migImportProgressText: $("migImportProgressText"), migImportProgressPct: $("migImportProgressPct"), migImportProgressFill: $("migImportProgressFill"), migImportError: $("migImportError"), migCancelBtn: $("migCancelBtn"), migConfirmBtn: $("migConfirmBtn") };
     let dialogSubmit = null;
 
     function element(tag, className, text) {
@@ -1106,19 +1283,25 @@
       const classes = view === "classes";
       const announcement = view === "announcement";
       const backup = view === "backup";
+      const migration = view === "migration";
       $("teacherView").classList.toggle("hidden", !teachers);
       $("classView").classList.toggle("hidden", !classes);
       $("announcementView").classList.toggle("hidden", !announcement);
       $("backupView").classList.toggle("hidden", !backup);
+      $("migrationView").classList.toggle("hidden", !migration);
       $("teacherNav").classList.toggle("active", teachers);
       $("classNav").classList.toggle("active", classes);
       $("announcementNav").classList.toggle("active", announcement);
       $("backupNav").classList.toggle("active", backup);
+      $("migrationNav").classList.toggle("active", migration);
       if (announcement && !state.announcementLoaded) {
         loadAnnouncementData();
       }
       if (backup) {
         loadSnapshotsData();
+      }
+      if (migration) {
+        loadMigrationStatus();
       }
     }
 
@@ -1642,7 +1825,7 @@
       }
     }
 
-    function generateRestoreMathChallenge() {
+    function createSimpleMathChallenge() {
       const ops = ["+", "-", "×"];
       const op = ops[Math.floor(Math.random() * ops.length)];
       let a, b, answer;
@@ -1659,8 +1842,13 @@
         b = Math.floor(Math.random() * 8) + 3;
         answer = a * b;
       }
-      restoreTargetAnswer = answer;
-      if (ui.restoreMathQuestion) ui.restoreMathQuestion.textContent = `${a} ${op} ${b} = ?`;
+      return { question: `${a} ${op} ${b} = ?`, answer };
+    }
+
+    function generateRestoreMathChallenge() {
+      const challenge = createSimpleMathChallenge();
+      restoreTargetAnswer = challenge.answer;
+      if (ui.restoreMathQuestion) ui.restoreMathQuestion.textContent = challenge.question;
       if (ui.restoreAnswerInput) {
         ui.restoreAnswerInput.value = "";
         checkRestoreAnswer();
@@ -1959,6 +2147,981 @@
     });
 
     $("backupNav")?.addEventListener("click", () => switchView("backup"));
+    $("migrationNav")?.addEventListener("click", () => switchView("migration"));
+
+    // --- 全站跨账号迁移前端引擎 ---
+    const MIGRATION_BUNDLE_FORMAT = "cloud-score-site-migration-v1";
+    const MIGRATION_ENC_FORMAT = "cloud-score-site-migration-enc-v1";
+    const MIGRATION_FRAME_FORMAT = "framed-v1";
+    const MIGRATION_SAFE_BATCH_COUNT = 8;
+    const MIGRATION_SAFE_BATCH_BYTES = 512 * 1024;
+    const MIGRATION_TEXT_ENCODER = new TextEncoder();
+    const MIGRATION_TEXT_DECODER = new TextDecoder("utf-8", { fatal: true });
+    let pendingEncryptedEnvelope = null;
+    let pendingImportBundle = null;
+    let migCountdownTimer = null;
+    let migTargetAnswer = null;
+
+    function canonicalJsonString(value) {
+      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (Array.isArray(value)) {
+        return "[" + value.map((item) => (item === undefined ? "null" : canonicalJsonString(item))).join(",") + "]";
+      }
+      const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();
+      return "{" + keys.map((key) => JSON.stringify(key) + ":" + canonicalJsonString(value[key])).join(",") + "}";
+    }
+
+    function bytesToHex(bytes) {
+      let out = "";
+      for (let i = 0; i < bytes.length; i += 1) out += bytes[i].toString(16).padStart(2, "0");
+      return out;
+    }
+
+    async function sha256HexClientBytes(bytes) {
+      if (!window.crypto?.subtle) throw new Error("当前浏览器环境不支持 Web Crypto 安全计算（请使用 HTTPS 或 localhost 访问）。");
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return bytesToHex(new Uint8Array(digest));
+    }
+
+    async function sha256HexClient(text) {
+      return sha256HexClientBytes(MIGRATION_TEXT_ENCODER.encode(String(text)));
+    }
+
+    function encodeMigrationFramesClient(entries) {
+      const parts = [];
+      let totalLength = 0;
+      for (const entry of entries) {
+        const payload = entry.bytes && ArrayBuffer.isView(entry.bytes)
+          ? new Uint8Array(entry.bytes.buffer, entry.bytes.byteOffset, entry.bytes.byteLength)
+          : new Uint8Array(0);
+        const headerBytes = MIGRATION_TEXT_ENCODER.encode(`${JSON.stringify({
+          type: entry.type || "object",
+          key: entry.key,
+          ...(entry.sha256 ? { sha256: entry.sha256 } : {}),
+          byteLength: payload.byteLength,
+        })}\n`);
+        parts.push(headerBytes);
+        totalLength += headerBytes.byteLength;
+        if (payload.byteLength > 0) {
+          parts.push(payload);
+          totalLength += payload.byteLength;
+        }
+      }
+      const out = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const part of parts) {
+        out.set(part, offset);
+        offset += part.byteLength;
+      }
+      return out;
+    }
+
+    function decodeMigrationFramesClient(bytes) {
+      if (!bytes || !ArrayBuffer.isView(bytes) || typeof bytes.subarray !== "function") throw new Error("迁移响应数据格式无效。");
+      const frames = [];
+      let offset = 0;
+      while (offset < bytes.byteLength) {
+        const nlIndex = bytes.indexOf(0x0a, offset);
+        if (nlIndex === -1) throw new Error("迁移帧头不完整，可能发生网络截断。");
+        const meta = JSON.parse(MIGRATION_TEXT_DECODER.decode(bytes.subarray(offset, nlIndex)));
+        offset = nlIndex + 1;
+        const byteLength = Number(meta?.byteLength || 0);
+        if (!meta || typeof meta.key !== "string" || !Number.isInteger(byteLength) || byteLength < 0 || offset + byteLength > bytes.byteLength) {
+          throw new Error(`迁移帧数据长度异常（${meta?.key || "unknown"}）。`);
+        }
+        const payloadBytes = bytes.subarray(offset, offset + byteLength);
+        offset += byteLength;
+        frames.push({ meta, payloadBytes });
+      }
+      return frames;
+    }
+
+    function parseRetryAfterMs(headerVal) {
+      const secs = Number(headerVal);
+      return Number.isFinite(secs) && secs > 0 ? Math.min(15000, secs * 1000) : 0;
+    }
+
+    function isRetryableMigrationError(err) {
+      if (!err || err.code === "CORRUPT_DATA") return false;
+      const status = Number(err.status || 0);
+      if (!status) return true;
+      return status === 429 || status === 500 || status === 502 || status === 503 || status === 504 || status === 520 || status === 522 || status === 524;
+    }
+
+    async function withMigrationRetry(operationFn, maxAttempts = 3) {
+      const backoffs = [500, 1500, 3000];
+      let lastError = null;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        try {
+          return await operationFn();
+        } catch (err) {
+          lastError = err;
+          if (attempt + 1 >= maxAttempts || !isRetryableMigrationError(err)) throw err;
+          const jitter = Math.floor(Math.random() * 200);
+          const delay = Math.max(backoffs[attempt] || 1500, Number(err.retryAfterMs || 0)) + jitter;
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+      }
+      throw lastError;
+    }
+
+    async function migrationRequest(path, options = {}) {
+      return withMigrationRetry(async () => {
+        const headers = new Headers({
+          Accept: options.expectBinary ? "application/octet-stream, application/json" : "application/json",
+          ...(options.headers || {}),
+        });
+        let reqBody;
+        if (options.binaryBody !== undefined) {
+          headers.set("Content-Type", "application/octet-stream");
+          reqBody = options.binaryBody;
+        } else if (options.jsonBody !== undefined) {
+          headers.set("Content-Type", "application/json");
+          reqBody = JSON.stringify(options.jsonBody);
+        }
+        const response = await fetch(path, {
+          method: options.method || "GET",
+          headers,
+          credentials: "same-origin",
+          cache: "no-store",
+          body: reqBody,
+        });
+        if (options.expectBinary && response.ok) {
+          const contentType = response.headers.get("Content-Type") || "";
+          if (!contentType.includes("application/json")) {
+            return { format: response.headers.get("X-Migration-Format") || MIGRATION_FRAME_FORMAT, bytes: new Uint8Array(await response.arrayBuffer()) };
+          }
+        }
+        let parsed = null;
+        try { parsed = await response.json(); } catch { parsed = null; }
+        if (!response.ok || !parsed?.ok) {
+          if (response.status === 401) location.replace("/login.html");
+          const error = new Error(parsed?.error?.message || `请求失败（${response.status}）`);
+          error.status = response.status;
+          error.code = parsed?.error?.code || "REQUEST_FAILED";
+          error.details = parsed?.error?.details || {};
+          error.retryAfterMs = parseRetryAfterMs(response.headers.get("Retry-After"));
+          throw error;
+        }
+        return { body: parsed, etag: response.headers.get("ETag") || parsed.etag || "" };
+      });
+    }
+
+    async function processBatchWithSplit(items, runBatchFn, onDoneCount) {
+      try {
+        await runBatchFn(items);
+        if (typeof onDoneCount === "function") onDoneCount(items.length);
+      } catch (err) {
+        if (err?.code === "CORRUPT_DATA") throw err;
+        const status = Number(err?.status || 0);
+        const canSplit = items.length > 1 && (!status || status === 413 || status === 429 || status >= 500);
+        if (!canSplit) throw err;
+        const mid = Math.ceil(items.length / 2);
+        await processBatchWithSplit(items.slice(0, mid), runBatchFn, onDoneCount);
+        await processBatchWithSplit(items.slice(mid), runBatchFn, onDoneCount);
+      }
+    }
+
+    function validatePortableObjectStructureClient(key, rawData) {
+      if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
+        throw new Error(`迁移包对象 ${key} 不是有效 JSON 对象。`);
+      }
+      if (key.startsWith("snapshots/") && (rawData.meta?.app !== "Cloud-Score" || !rawData.catalog || !rawData.classes)) {
+        throw new Error(`迁移包全局快照 ${key} 结构无效。`);
+      }
+      if (key.startsWith("classes/snapshots/") && (rawData.meta?.app !== "Cloud-Score" || !rawData.class)) {
+        throw new Error(`迁移包班级快照 ${key} 结构无效。`);
+      }
+      if ((key === "system/snapshots.json" || /^classes\/[^/]+_snapshots\.json$/.test(key)) && !Array.isArray(rawData.snapshots)) {
+        throw new Error(`迁移包快照索引 ${key} 结构无效。`);
+      }
+      if (key.startsWith("drafts/") && (!Array.isArray(rawData.items) || !rawData.classId || !rawData.username)) {
+        throw new Error(`迁移包草稿对象 ${key} 结构无效。`);
+      }
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 16384) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 16384));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(value) {
+      const binary = atob(String(value || "").trim());
+      const out = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
+      return out;
+    }
+
+    async function gzipBytes(rawBytes) {
+      if (typeof CompressionStream !== "function") return { compression: "none", bytes: rawBytes };
+      const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream("gzip"));
+      return { compression: "gzip", bytes: new Uint8Array(await new Response(stream).arrayBuffer()) };
+    }
+
+    async function gunzipBytes(compressedBytes) {
+      if (typeof DecompressionStream !== "function") {
+        throw new Error("当前浏览器过旧，不支持解压 gzip 加密包，请升级 Chrome / Edge / Firefox / Safari 后重试。");
+      }
+      const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    async function deriveMigrationAesKey(passphrase, saltBytes, iterations, usage) {
+      if (!window.crypto?.subtle) throw new Error("当前浏览器环境不支持 Web Crypto 加密功能。");
+      const baseKey = await crypto.subtle.importKey("raw", MIGRATION_TEXT_ENCODER.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        [usage]
+      );
+    }
+
+    async function encryptMigrationBundle(bundle, passphrase) {
+      const rawBytes = MIGRATION_TEXT_ENCODER.encode(JSON.stringify(bundle));
+      const { compression, bytes: payloadBytes } = await gzipBytes(rawBytes);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 200000;
+      const key = await deriveMigrationAesKey(passphrase, salt, iterations, "encrypt");
+      const ciphertext = new Uint8Array(
+        await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv, additionalData: MIGRATION_TEXT_ENCODER.encode(MIGRATION_ENC_FORMAT) },
+          key,
+          payloadBytes
+        )
+      );
+      return {
+        app: "Cloud-Score",
+        type: "full_site_migration_encrypted",
+        format: MIGRATION_ENC_FORMAT,
+        exportedAt: bundle.meta.exportedAt,
+        compression,
+        kdf: { name: "PBKDF2", hash: "SHA-256", iterations, salt: bytesToBase64(salt) },
+        cipher: { name: "AES-GCM", iv: bytesToBase64(iv) },
+        ciphertext: bytesToBase64(ciphertext),
+      };
+    }
+
+    async function decryptMigrationEnvelope(envelope, passphrase) {
+      if (envelope?.format !== MIGRATION_ENC_FORMAT || !envelope?.kdf?.salt || !envelope?.cipher?.iv || !envelope?.ciphertext) {
+        throw new Error("加密迁移包文件结构无效或不受支持。");
+      }
+      const iterations = Number(envelope.kdf.iterations);
+      if (!Number.isInteger(iterations) || iterations < 50000 || iterations > 1000000) {
+        throw new Error("加密迁移包 KDF 参数异常。");
+      }
+      const salt = base64ToBytes(envelope.kdf.salt);
+      const iv = base64ToBytes(envelope.cipher.iv);
+      const ciphertext = base64ToBytes(envelope.ciphertext);
+      const key = await deriveMigrationAesKey(passphrase, salt, iterations, "decrypt");
+      let decrypted;
+      try {
+        decrypted = new Uint8Array(
+          await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv, additionalData: MIGRATION_TEXT_ENCODER.encode(MIGRATION_ENC_FORMAT) },
+            key,
+            ciphertext
+          )
+        );
+      } catch {
+        throw new Error("解密失败：迁移口令不正确，或文件已被损坏/篡改。");
+      }
+      const plainBytes = envelope.compression === "gzip" ? await gunzipBytes(decrypted) : decrypted;
+      try {
+        return JSON.parse(MIGRATION_TEXT_DECODER.decode(plainBytes));
+      } catch {
+        throw new Error("解密后数据解析 JSON 失败，文件可能已损坏。");
+      }
+    }
+
+    function chunkByCountAndSize(items, getSize, maxCount, maxBytes) {
+      const batches = [];
+      let current = [];
+      let currentBytes = 0;
+      for (const item of items) {
+        const size = Math.max(1, Number(getSize(item) || 0));
+        if (current.length > 0 && (current.length >= maxCount || currentBytes + size > maxBytes)) {
+          batches.push(current);
+          current = [];
+          currentBytes = 0;
+        }
+        current.push(item);
+        currentBytes += size;
+      }
+      if (current.length > 0) batches.push(current);
+      return batches;
+    }
+
+    function setMigrationProgress(prefix, pct, text, visible = true) {
+      const wrap = $(`${prefix}ProgressWrap`);
+      const textEl = $(`${prefix}ProgressText`);
+      const pctEl = $(`${prefix}ProgressPct`);
+      const fillEl = $(`${prefix}ProgressFill`);
+      if (!wrap) return;
+      wrap.classList.toggle("hidden", !visible);
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      if (textEl) textEl.textContent = text;
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+      if (fillEl) fillEl.style.width = `${clamped}%`;
+    }
+
+    function renderMigrationStatus() {
+      const container = ui.migrationSiteSummary;
+      if (!container) return;
+      container.replaceChildren();
+      const s = state.migrationStatus;
+      if (!s) {
+        container.append(element("span", "mig-pill", "尚未获取目标站点状态"));
+        return;
+      }
+      const modePill = element(
+        "span",
+        `mig-pill ${s.isEmpty ? "empty" : "warn"}`,
+        s.isEmpty ? "✅ 当前 R2 状态：空站点（可安全全新初始化导入）" : "⚠️ 当前 R2 状态：已有运行数据（导入将执行全量镜像替换）"
+      );
+      const keyPill = element(
+        "span",
+        `mig-pill ${s.hasBackupMasterKey ? "" : "warn"}`,
+        s.hasBackupMasterKey ? `🔑 .csbak 根密钥：已锁定 (${s.masterKeyFingerprint})` : "🔑 .csbak 根密钥：未初始化"
+      );
+      const statsPill = element(
+        "span",
+        "mig-pill",
+        `📚 ${s.classesCount} 活跃班 / ${s.archivedClassesCount} 归档班 · 👨‍🏫 ${s.teachersCount} 师`
+      );
+      const snapPill = element(
+        "span",
+        "mig-pill",
+        `🕒 ${s.adminSnapshotsCount} 全局快照 · ${s.classSnapshotsCount} 班级快照 · 📝 ${s.draftsCount} 草稿`
+      );
+      container.append(modePill, keyPill, statsPill, snapPill);
+    }
+
+    async function loadMigrationStatus() {
+      if (!ui.migrationDot) return;
+      ui.migrationDot.className = "status-dot busy";
+      ui.migrationStatusText.textContent = "正在体检 R2…";
+      try {
+        const res = await api("/api/admin/migration/status");
+        state.migrationStatus = res.body?.data?.status || null;
+        ui.migrationDot.className = "status-dot ready";
+        ui.migrationStatusText.textContent = state.migrationStatus?.isEmpty ? "空 R2 就绪" : "已有站点数据";
+        renderMigrationStatus();
+        return state.migrationStatus;
+      } catch (err) {
+        ui.migrationDot.className = "status-dot error";
+        ui.migrationStatusText.textContent = "体检失败";
+        notify("获取全站迁移状态失败：" + err.message);
+        return null;
+      }
+    }
+
+    function triggerDownloadBlob(filename, contentStr) {
+      const blob = new Blob([contentStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function runFullSiteMigrationExport() {
+      if (state.migrationBusy) return;
+      const encrypted = Boolean(ui.migEncryptCheck?.checked);
+      const pass1 = ui.migExportPass1?.value || "";
+      const pass2 = ui.migExportPass2?.value || "";
+      if (encrypted) {
+        if (pass1.length < 8) {
+          notify("请设置至少 8 位的迁移加密口令。");
+          ui.migExportPass1?.focus();
+          return;
+        }
+        if (pass1 !== pass2) {
+          notify("两次输入的迁移口令不一致，请检查。");
+          ui.migExportPass2?.focus();
+          return;
+        }
+      }
+
+      state.migrationBusy = true;
+      ui.exportMigrationBtn.disabled = true;
+      ui.importMigrationBtn.disabled = true;
+      setMigrationProgress("migExport", 4, "正在扫描 R2 清单并锁定根密钥…", true);
+      try {
+        const initRes = await migrationRequest("/api/admin/migration/export-init", {
+          method: "POST",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          jsonBody: {},
+        });
+        const initData = initRes.body.data;
+        const manifestItems = Array.isArray(initData.manifest) ? initData.manifest : [];
+        const batchLimit = Math.min(MIGRATION_SAFE_BATCH_COUNT, Number(initData.batchLimit || MIGRATION_SAFE_BATCH_COUNT));
+        const batches = chunkByCountAndSize(manifestItems, (item) => item.sizeBytes || 1024, batchLimit, MIGRATION_SAFE_BATCH_BYTES);
+
+        const objects = {};
+        const digestMap = {};
+        const finalKeySet = new Set();
+        let skippedExpiredDrafts = 0;
+        let completedItems = 0;
+        const totalManifestItems = Math.max(1, manifestItems.length);
+
+        for (let idx = 0; idx < batches.length; idx += 1) {
+          const batchKeys = batches[idx].map((item) => item.key);
+          const pct = 10 + (completedItems / totalManifestItems) * 75;
+          setMigrationProgress("migExport", pct, `正在拉取对象批次 (${idx + 1}/${batches.length} · 已完成 ${completedItems}/${manifestItems.length})…`, true);
+          await processBatchWithSplit(batchKeys, async (sliceKeys) => {
+            const batchRes = await migrationRequest("/api/admin/migration/export-batch", {
+              method: "POST",
+              headers: { "X-CSRF-Token": state.session.csrf },
+              jsonBody: { keys: sliceKeys, format: "framed" },
+              expectBinary: true,
+            });
+
+            if (batchRes.bytes) {
+              const frames = decodeMigrationFramesClient(batchRes.bytes);
+              for (const { meta, payloadBytes } of frames) {
+                if (meta.type === "missing") {
+                  throw new Error(`导出过程中检测到对象并发变化 (${meta.key})，请重新点击导出。`);
+                }
+                if (meta.type === "skipped") {
+                  skippedExpiredDrafts += 1;
+                  continue;
+                }
+                const actualRawSha = await sha256HexClientBytes(payloadBytes);
+                if (meta.sha256 && actualRawSha !== meta.sha256.toLowerCase()) {
+                  throw new Error(`对象 ${meta.key} 传输校验摘要不一致，已中止导出。`);
+                }
+                let objVal;
+                try {
+                  objVal = JSON.parse(MIGRATION_TEXT_DECODER.decode(payloadBytes));
+                } catch {
+                  throw new Error(`对象 ${meta.key} JSON 解码失败，已中止导出。`);
+                }
+                const canonicalSha = await sha256HexClient(canonicalJsonString(objVal));
+                objects[meta.key] = objVal;
+                digestMap[meta.key] = {
+                  sha256: canonicalSha,
+                  sizeBytes: payloadBytes.byteLength,
+                };
+                finalKeySet.add(meta.key);
+              }
+              return;
+            }
+
+            const data = batchRes.body.data;
+            if (Array.isArray(data.missingKeys) && data.missingKeys.length > 0) {
+              throw new Error(`导出过程中检测到对象并发变化 (${data.missingKeys[0]})，请重新点击导出。`);
+            }
+            skippedExpiredDrafts += (data.skippedExpiredKeys || []).length;
+            for (const [k, objVal] of Object.entries(data.objects || {})) {
+              const clientSha = await sha256HexClient(canonicalJsonString(objVal));
+              if (data.digests?.[k]?.sha256 && clientSha !== data.digests[k].sha256) {
+                throw new Error(`对象 ${k} 传输校验摘要不一致，已中止导出。`);
+              }
+              objects[k] = objVal;
+              digestMap[k] = {
+                sha256: clientSha,
+                sizeBytes: data.digests?.[k]?.sizeBytes || 0,
+              };
+              finalKeySet.add(k);
+            }
+          }, (doneCount) => {
+            completedItems += doneCount;
+            const nextPct = 10 + (completedItems / totalManifestItems) * 75;
+            setMigrationProgress("migExport", nextPct, `已拉取 ${completedItems}/${manifestItems.length} 个对象…`, true);
+          });
+        }
+
+        const finalKeys = [...finalKeySet].sort();
+
+        if (!objects["system/catalog.json"]) {
+          throw new Error("未获取到核心目录 system/catalog.json，导出中止。");
+        }
+
+        setMigrationProgress("migExport", 90, encrypted ? "正在压缩并执行 AES-256-GCM 加密…" : "正在封装明文迁移 JSON…", true);
+        const catalogData = objects["system/catalog.json"];
+        const backupMasterKey = catalogData?.security?.backupMasterKey || "";
+        const masterKeyFingerprint = /^[0-9a-fA-F]{64}$/.test(backupMasterKey)
+          ? (await sha256HexClient(backupMasterKey.toLowerCase())).slice(0, 8)
+          : (initData.masterKeyFingerprint || null);
+
+        const bundle = {
+          meta: {
+            app: "Cloud-Score",
+            type: "full_site_migration",
+            format: MIGRATION_BUNDLE_FORMAT,
+            appSchemaVersion: 1,
+            exportedAt: new Date().toISOString(),
+            sourceOrigin: location.origin,
+            counts: {
+              ...initData.summary,
+              draftsCount: finalKeys.filter((k) => k.startsWith("drafts/")).length,
+              totalObjects: finalKeys.length,
+              skippedExpiredDrafts,
+            },
+            entropy: {
+              hasBackupMasterKey: Boolean(masterKeyFingerprint),
+              masterKeyFingerprint,
+            },
+          },
+          manifest: {
+            keys: finalKeys,
+            objects: digestMap,
+            skippedExpiredDrafts,
+          },
+          objects,
+        };
+
+        const dateTag = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        if (encrypted) {
+          const envelope = await encryptMigrationBundle(bundle, pass1);
+          triggerDownloadBlob(`cloud-score-site-migration_${dateTag}.csmigrate`, JSON.stringify(envelope));
+          if (ui.migExportPass1) ui.migExportPass1.value = "";
+          if (ui.migExportPass2) ui.migExportPass2.value = "";
+        } else {
+          triggerDownloadBlob(`cloud-score-site-migration_${dateTag}.json`, JSON.stringify(bundle));
+        }
+
+        setMigrationProgress("migExport", 100, `导出完成！共 ${finalKeys.length} 个 R2 对象（忽略过期草稿 ${skippedExpiredDrafts} 条）`, true);
+        notify(encrypted ? "🎉 加密全站迁移包 (.csmigrate) 已下载！" : "🎉 明文全站迁移包 (.json) 已下载！");
+        await loadMigrationStatus();
+      } catch (err) {
+        setMigrationProgress("migExport", 0, "导出未完成：" + err.message, true);
+        notify("全站导出失败：" + err.message);
+      } finally {
+        state.migrationBusy = false;
+        ui.exportMigrationBtn.disabled = false;
+        ui.importMigrationBtn.disabled = false;
+      }
+    }
+
+    async function verifyAndInspectPlainBundle(bundle) {
+      if (!bundle || typeof bundle !== "object") {
+        throw new Error("文件内容不是有效 JSON 对象。");
+      }
+      if (bundle.type === "class_backup_envelope" || bundle.format === "cloud-score-encrypted-class-backup" || bundle.meta?.type === "class_backup") {
+        throw new Error("检测到这是【单个班级的备份文件】，请由教师端“备份与快照”导入，不能用于全站迁移。");
+      }
+      if (bundle.meta?.type === "full_backup" || bundle.meta?.type === "snapshot") {
+        throw new Error("检测到这是【普通业务备份或全局快照】，请前往【💾 数据备份与快照】页面恢复；本功能仅支持全站迁移包。");
+      }
+      if (bundle.meta?.app !== "Cloud-Score" || bundle.meta?.type !== "full_site_migration" || bundle.meta?.format !== MIGRATION_BUNDLE_FORMAT) {
+        throw new Error("文件格式不受支持：请确认选择了有效的全站迁移包 (.csmigrate / cloud-score-site-migration-v1)。");
+      }
+      const keys = bundle.manifest?.keys;
+      const objects = bundle.objects;
+      if (!Array.isArray(keys) || !objects || typeof objects !== "object" || !keys.includes("system/catalog.json") || !objects["system/catalog.json"]) {
+        throw new Error("迁移包清单缺失或不包含核心目录 system/catalog.json。");
+      }
+      for (const key of keys) {
+        if (!Object.prototype.hasOwnProperty.call(objects, key)) {
+          throw new Error(`迁移包对象缺失：${key}`);
+        }
+        validatePortableObjectStructureClient(key, objects[key]);
+        const expectedSha = bundle.manifest?.objects?.[key]?.sha256;
+        if (expectedSha) {
+          const actualSha = await sha256HexClient(canonicalJsonString(objects[key]));
+          if (actualSha !== expectedSha) {
+            throw new Error(`迁移包对象 ${key} 完整性校验失败，文件可能已损坏或被篡改。`);
+          }
+        }
+      }
+
+      const catalog = objects["system/catalog.json"] || {};
+      const classEntries = Object.values(catalog.classes || {});
+      const teacherEntries = Object.values(catalog.teachers || {});
+      const masterHex = catalog.security?.backupMasterKey || "";
+      const hasBackupMasterKey = /^[0-9a-fA-F]{64}$/.test(masterHex);
+      const masterKeyFingerprint = hasBackupMasterKey ? (await sha256HexClient(masterHex.toLowerCase())).slice(0, 8) : null;
+      const announcement = objects["system/announcement.json"] || null;
+      const hasAnnouncementContent = Boolean(announcement && (announcement.enabled || announcement.notice || (announcement.changelog || []).length > 0));
+
+      return {
+        bundle,
+        manifestKeys: keys,
+        summary: {
+          classesCount: classEntries.filter((c) => c?.active !== false).length,
+          archivedClassesCount: classEntries.filter((c) => c?.active === false).length,
+          teachersCount: teacherEntries.length,
+          hasBackupMasterKey,
+          masterKeyFingerprint,
+          adminSnapshotsCount: keys.filter((k) => k.startsWith("snapshots/")).length,
+          classSnapshotsCount: keys.filter((k) => k.startsWith("classes/snapshots/")).length,
+          draftsCount: keys.filter((k) => k.startsWith("drafts/")).length,
+          hasAnnouncementContent,
+          totalObjects: keys.length,
+          exportedAt: bundle.meta?.exportedAt || "",
+        },
+      };
+    }
+
+    function checkMigrationConfirmReady() {
+      if (!ui.migConfirmBtn || !ui.migAnswerInput) return;
+      const val = parseInt(ui.migAnswerInput.value, 10);
+      const isUnlocked = !ui.migAnswerInput.disabled;
+      const targetEmpty = Boolean(state.migrationStatus?.isEmpty);
+      const overwriteConfirmed = targetEmpty || Boolean(ui.migOverwriteCheck?.checked);
+      const mathOk = isUnlocked && !Number.isNaN(val) && val === migTargetAnswer;
+      ui.migConfirmBtn.disabled = state.migrationBusy || !mathOk || !overwriteConfirmed;
+      if (!ui.migAnswerHint) return;
+      if (!isUnlocked) {
+        ui.migAnswerHint.textContent = "等待倒计时结束后解锁计算验证。";
+        ui.migAnswerHint.style.color = "var(--muted)";
+      } else if (Number.isNaN(val)) {
+        ui.migAnswerHint.textContent = targetEmpty || overwriteConfirmed ? "请输入计算结果以解锁导入按钮。" : "请先勾选上方镜像覆盖确认，并解答计算题。";
+        ui.migAnswerHint.style.color = "var(--muted)";
+      } else if (val !== migTargetAnswer) {
+        ui.migAnswerHint.textContent = "❌ 计算结果不正确，请重新计算。";
+        ui.migAnswerHint.style.color = "var(--danger)";
+      } else if (!overwriteConfirmed) {
+        ui.migAnswerHint.textContent = "✅ 计算正确！请勾选上方红色镜像覆盖确认框。";
+        ui.migAnswerHint.style.color = "var(--amber)";
+      } else {
+        ui.migAnswerHint.textContent = "✅ 验证通过！可以点击下方“🚀 开始执行全站导入”。";
+        ui.migAnswerHint.style.color = "var(--brand)";
+      }
+    }
+
+    function generateMigrationMathChallenge() {
+      const challenge = createSimpleMathChallenge();
+      migTargetAnswer = challenge.answer;
+      if (ui.migMathQuestion) ui.migMathQuestion.textContent = challenge.question;
+      if (ui.migAnswerInput) {
+        ui.migAnswerInput.value = "";
+        checkMigrationConfirmReady();
+      }
+    }
+
+    function renderMigrationDiffTable(target, source) {
+      ui.migDiffTbody.replaceChildren();
+      const rows = [
+        { label: "活跃班级 / 归档班级", curr: `${target?.classesCount ?? 0} / ${target?.archivedClassesCount ?? 0}`, next: `${source.classesCount} / ${source.archivedClassesCount}`, note: "包含积分期次与回执" },
+        { label: "教师账号（含原密码）", curr: `${target?.teachersCount ?? 0} 位`, next: `${source.teachersCount} 位`, note: "PBKDF2 哈希无缝迁移" },
+        {
+          label: ".csbak 加密根密钥熵源",
+          curr: target?.hasBackupMasterKey ? `已配置 (${target.masterKeyFingerprint})` : "未配置",
+          next: source.hasBackupMasterKey ? `已锁定 (${source.masterKeyFingerprint})` : "未锁定",
+          note: target?.hasBackupMasterKey && target.masterKeyFingerprint !== source.masterKeyFingerprint ? "⚠️ 指纹将切换以兼容源站 .csbak" : "保证旧 .csbak 可继续解密",
+          warn: Boolean(target?.hasBackupMasterKey && source.hasBackupMasterKey && target.masterKeyFingerprint !== source.masterKeyFingerprint),
+        },
+        { label: "全局云端快照", curr: `${target?.adminSnapshotsCount ?? 0} 份`, next: `${source.adminSnapshotsCount} 份`, note: "管理员时光机完整同步" },
+        { label: "班级云端快照", curr: `${target?.classSnapshotsCount ?? 0} 份`, next: `${source.classSnapshotsCount} 份`, note: "教师各班时光机完整同步" },
+        { label: "7 日内有效云端草稿", curr: `${target?.draftsCount ?? 0} 条`, next: `${source.draftsCount} 条`, note: "过期草稿已自动剔除" },
+        { label: "迁移包生成时间", curr: target?.isEmpty ? "（空 R2 桶）" : formatIsoDate(target?.updatedAt), next: formatIsoDate(source.exportedAt), note: "管理员密码仍由 PAGES ADMIN 决定" },
+      ];
+      for (const item of rows) {
+        const tr = element("tr");
+        const tdL = element("td", "", item.label);
+        tdL.style.fontWeight = "850";
+        const tdC = element("td", "", item.curr);
+        const tdN = element("td", "", item.next);
+        tdN.style.fontWeight = "850";
+        const tdD = element("td");
+        tdD.appendChild(element("span", `trend-badge ${item.warn ? "decrease" : "equal"}`, item.note));
+        tr.append(tdL, tdC, tdN, tdD);
+        ui.migDiffTbody.appendChild(tr);
+      }
+    }
+
+    async function openMigrationConfirmModal(parsed) {
+      pendingImportBundle = parsed;
+      if (migCountdownTimer) {
+        clearInterval(migCountdownTimer);
+        migCountdownTimer = null;
+      }
+      const target = (await loadMigrationStatus()) || state.migrationStatus || { isEmpty: false };
+      const isEmpty = Boolean(target.isEmpty);
+
+      ui.migConfirmBanner.className = isEmpty ? "mig-ok-box" : "mig-warn-box";
+      ui.migConfirmBanner.textContent = isEmpty
+        ? "✅ 当前目标 R2 存储桶为空站点：将安全写入全站数据与 .csbak 加密根密钥；当前管理员密码继续使用本 Pages 项目的 ADMIN 环境变量。"
+        : "⚠️ 警告：当前目标 R2 存储桶已包含站点数据！确认执行后将严格镜像覆盖全部班级、密钥、教师密码、快照、草稿与公告，永久删掉目标站中多余的旧数据，并强制下线其他教师会话！";
+
+      renderMigrationDiffTable(target, parsed.summary);
+      ui.migOverwriteCheckWrap.classList.toggle("hidden", isEmpty);
+      ui.migOverwriteCheck.checked = false;
+      ui.migImportError.classList.add("hidden");
+      ui.migImportProgressWrap.classList.add("hidden");
+
+      generateMigrationMathChallenge();
+      ui.migCancelBtn.disabled = false;
+      ui.migConfirmCloseBtn.disabled = false;
+      ui.migConfirmBtn.disabled = true;
+
+      if (isEmpty) {
+        ui.migCountdownBox.style.color = "var(--brand)";
+        ui.migCountdownBox.textContent = "🔓 目标 R2 为空站，请直接解答下方计算题确认导入";
+        ui.migAnswerInput.disabled = false;
+        checkMigrationConfirmReady();
+      } else {
+        let remainingSec = 10;
+        ui.migAnswerInput.disabled = true;
+        ui.migCountdownBox.style.color = "var(--danger)";
+        ui.migCountdownBox.textContent = `🔒 非空目标站点保护：请仔细核对差异，冷静等待 (${remainingSec}s)...`;
+        migCountdownTimer = setInterval(() => {
+          remainingSec -= 1;
+          if (remainingSec <= 0) {
+            clearInterval(migCountdownTimer);
+            migCountdownTimer = null;
+            ui.migCountdownBox.style.color = "var(--brand)";
+            ui.migCountdownBox.textContent = "🔓 倒计时结束，请勾选覆盖确认并解答计算题点亮导入按钮";
+            ui.migAnswerInput.disabled = false;
+            checkMigrationConfirmReady();
+            ui.migAnswerInput.focus();
+          } else {
+            ui.migCountdownBox.textContent = `🔒 非空目标站点保护：请仔细核对差异，冷静等待 (${remainingSec}s)...`;
+          }
+        }, 1000);
+      }
+
+      ui.migrationConfirmDialog.showModal();
+    }
+
+    function closeMigrationConfirmModal() {
+      if (state.migrationBusy) return;
+      if (migCountdownTimer) {
+        clearInterval(migCountdownTimer);
+        migCountdownTimer = null;
+      }
+      pendingImportBundle = null;
+      ui.migrationConfirmDialog.close();
+    }
+
+    async function executeMigrationImport() {
+      if (state.migrationBusy || !pendingImportBundle) return;
+      const { bundle, manifestKeys } = pendingImportBundle;
+      const objects = bundle.objects;
+      const targetEmpty = Boolean(state.migrationStatus?.isEmpty);
+
+      state.migrationBusy = true;
+      ui.migConfirmBtn.disabled = true;
+      ui.migCancelBtn.disabled = true;
+      ui.migConfirmCloseBtn.disabled = true;
+      ui.migRefreshMathBtn.disabled = true;
+      ui.migAnswerInput.disabled = true;
+      ui.migOverwriteCheck.disabled = true;
+      ui.migImportError.classList.add("hidden");
+      setMigrationProgress("migImport", 4, "步骤 1/5：目标站点预检与临时锁清理…", true);
+
+      try {
+        const prepRes = await migrationRequest("/api/admin/migration/import-prepare", {
+          method: "POST",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          jsonBody: {
+            manifestKeys,
+            allowOverwriteNonEmpty: !targetEmpty ? Boolean(ui.migOverwriteCheck.checked) : false,
+          },
+        });
+        const prep = prepRes.body.data;
+
+        const purgeInBatches = async (keysToDelete, label, basePct, spanPct) => {
+          const batchLimit = Math.min(50, Number(prep.purgeBatchLimit || 50));
+          const chunks = chunkByCountAndSize(keysToDelete, () => 128, batchLimit, MIGRATION_SAFE_BATCH_BYTES);
+          let purged = 0;
+          const totalPurge = Math.max(1, keysToDelete.length);
+          for (let i = 0; i < chunks.length; i += 1) {
+            setMigrationProgress("migImport", basePct + (purged / totalPurge) * spanPct, `${label} (${i + 1}/${chunks.length})…`, true);
+            await processBatchWithSplit(chunks[i], async (sliceKeys) => {
+              await migrationRequest("/api/admin/migration/import-purge", {
+                method: "POST",
+                headers: { "X-CSRF-Token": state.session.csrf },
+                jsonBody: { keys: sliceKeys },
+              });
+            }, (doneCount) => {
+              purged += doneCount;
+              setMigrationProgress("migImport", basePct + (purged / totalPurge) * spanPct, `${label} (${purged}/${keysToDelete.length})…`, true);
+            });
+          }
+        };
+
+        if ((prep.prePurgeKeys || []).length > 0) {
+          await purgeInBatches(prep.prePurgeKeys, "步骤 2/5：清理旧站点会话与登录锁", 8, 8);
+        }
+
+        const nonCatalogKeys = manifestKeys.filter((k) => k !== "system/catalog.json");
+        const encodedEntries = new Map();
+        for (const key of nonCatalogKeys) {
+          validatePortableObjectStructureClient(key, objects[key]);
+          const bytes = MIGRATION_TEXT_ENCODER.encode(JSON.stringify(objects[key]));
+          const sha256 = await sha256HexClientBytes(bytes);
+          encodedEntries.set(key, { key, bytes, sha256 });
+        }
+        const importBatchLimit = Math.min(MIGRATION_SAFE_BATCH_COUNT, Number(prep.importBatchLimit || MIGRATION_SAFE_BATCH_COUNT));
+        const uploadChunks = chunkByCountAndSize(
+          nonCatalogKeys,
+          (key) => encodedEntries.get(key).bytes.byteLength,
+          importBatchLimit,
+          MIGRATION_SAFE_BATCH_BYTES
+        );
+        let uploadedCount = 0;
+        const totalUpload = Math.max(1, nonCatalogKeys.length);
+        for (let i = 0; i < uploadChunks.length; i += 1) {
+          const pct = 18 + (uploadedCount / totalUpload) * 56;
+          setMigrationProgress("migImport", pct, `步骤 3/5：分批写入全站数据 (${i + 1}/${uploadChunks.length} · ${uploadedCount}/${nonCatalogKeys.length})…`, true);
+          await processBatchWithSplit(uploadChunks[i], async (sliceKeys) => {
+            const frameBytes = encodeMigrationFramesClient(sliceKeys.map((key) => ({
+              type: "object",
+              key,
+              sha256: encodedEntries.get(key).sha256,
+              bytes: encodedEntries.get(key).bytes,
+            })));
+            await migrationRequest("/api/admin/migration/import-batch", {
+              method: "POST",
+              headers: {
+                "X-CSRF-Token": state.session.csrf,
+                "X-Migration-Format": MIGRATION_FRAME_FORMAT,
+              },
+              binaryBody: frameBytes,
+            });
+          }, (doneCount) => {
+            uploadedCount += doneCount;
+            const nextPct = 18 + (uploadedCount / totalUpload) * 56;
+            setMigrationProgress("migImport", nextPct, `步骤 3/5：已写入 ${uploadedCount}/${nonCatalogKeys.length} 个对象…`, true);
+          });
+        }
+
+        if ((prep.postPurgeKeys || []).length > 0) {
+          await purgeInBatches(prep.postPurgeKeys, "步骤 4/5：清理目标站多余历史对象", 75, 13);
+        }
+
+        setMigrationProgress("migImport", 92, "步骤 5/5：校验落盘完整性并原子提交系统目录…", true);
+        const commitRes = await migrationRequest("/api/admin/migration/import-commit", {
+          method: "POST",
+          headers: { "X-CSRF-Token": state.session.csrf },
+          jsonBody: {
+            catalog: objects["system/catalog.json"],
+            manifestKeys,
+            expectedTargetRevision: prep.expectedTargetRevision,
+          },
+        });
+
+        setMigrationProgress("migImport", 100, "🎉 全站迁移导入已原子提交完成！", true);
+        state.migrationStatus = commitRes.body?.data?.status || null;
+        state.classId = "";
+        state.classData = null;
+        state.classRevision = 0;
+        state.classEtag = "";
+        state.snapshotsLoaded = false;
+        state.announcementLoaded = false;
+
+        state.migrationBusy = false;
+        closeMigrationConfirmModal();
+        notify("🎉 全站迁移已导入完成！教师原密码与 .csbak 密钥已恢复，您的管理员会话保持在线。");
+        await loadCatalog();
+        await loadMigrationStatus();
+      } catch (err) {
+        ui.migImportError.textContent = "全站导入中断：" + err.message;
+        ui.migImportError.classList.remove("hidden");
+        notify("全站导入失败：" + err.message);
+      } finally {
+        state.migrationBusy = false;
+        ui.migCancelBtn.disabled = false;
+        ui.migConfirmCloseBtn.disabled = false;
+        ui.migRefreshMathBtn.disabled = false;
+        ui.migOverwriteCheck.disabled = false;
+        ui.migAnswerInput.disabled = false;
+        checkMigrationConfirmReady();
+      }
+    }
+
+    async function handleMigrationFileSelected(file) {
+      if (!file) return;
+      try {
+        const raw = await file.text();
+        let parsedJson;
+        try {
+          parsedJson = JSON.parse(raw);
+        } catch {
+          throw new Error("所选文件不是有效的 JSON / .csmigrate 格式。");
+        }
+        if (parsedJson?.format === MIGRATION_ENC_FORMAT || parsedJson?.type === "full_site_migration_encrypted") {
+          pendingEncryptedEnvelope = parsedJson;
+          ui.migImportPassInput.value = "";
+          ui.migDecryptError.classList.add("hidden");
+          ui.migPassModalDesc.textContent = parsedJson.exportedAt
+            ? `迁移包导出时间：${formatIsoDate(parsedJson.exportedAt)}。请输入导出时设置的迁移口令进行本地解密。`
+            : "请输入导出时设置的迁移口令进行本地解密。";
+          ui.migrationPassphraseDialog.showModal();
+          ui.migImportPassInput.focus();
+          return;
+        }
+        const verified = await verifyAndInspectPlainBundle(parsedJson);
+        await openMigrationConfirmModal(verified);
+      } catch (err) {
+        notify("读取迁移包失败：" + err.message);
+      }
+    }
+
+    ui.migEncryptCheck?.addEventListener("change", () => {
+      const enc = Boolean(ui.migEncryptCheck.checked);
+      ui.migPassphraseBox?.classList.toggle("hidden", !enc);
+      ui.migPlaintextWarn?.classList.toggle("hidden", enc);
+    });
+    ui.refreshMigrationStatusBtn?.addEventListener("click", () => loadMigrationStatus());
+    ui.exportMigrationBtn?.addEventListener("click", () => runFullSiteMigrationExport());
+    ui.importMigrationBtn?.addEventListener("click", () => {
+      if (state.migrationBusy) return;
+      ui.importMigrationFileInput.value = "";
+      ui.importMigrationFileInput.click();
+    });
+    ui.importMigrationFileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (file) await handleMigrationFileSelected(file);
+    });
+
+    const closeMigPassDialog = () => {
+      pendingEncryptedEnvelope = null;
+      ui.migImportPassInput.value = "";
+      ui.migDecryptError.classList.add("hidden");
+      ui.migrationPassphraseDialog.close();
+    };
+    ui.migPassCloseBtn?.addEventListener("click", closeMigPassDialog);
+    ui.migPassCancelBtn?.addEventListener("click", closeMigPassDialog);
+    ui.migPassModalForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingEncryptedEnvelope) return;
+      const passphrase = ui.migImportPassInput.value || "";
+      if (!passphrase) {
+        ui.migDecryptError.textContent = "请输入迁移口令。";
+        ui.migDecryptError.classList.remove("hidden");
+        return;
+      }
+      ui.migPassSubmitBtn.disabled = true;
+      ui.migDecryptError.classList.add("hidden");
+      try {
+        const plainBundle = await decryptMigrationEnvelope(pendingEncryptedEnvelope, passphrase);
+        const verified = await verifyAndInspectPlainBundle(plainBundle);
+        closeMigPassDialog();
+        await openMigrationConfirmModal(verified);
+      } catch (err) {
+        ui.migDecryptError.textContent = err.message;
+        ui.migDecryptError.classList.remove("hidden");
+      } finally {
+        ui.migPassSubmitBtn.disabled = false;
+      }
+    });
+
+    ui.migConfirmCloseBtn?.addEventListener("click", closeMigrationConfirmModal);
+    ui.migCancelBtn?.addEventListener("click", closeMigrationConfirmModal);
+    ui.migrationConfirmDialog?.addEventListener("cancel", (e) => {
+      if (state.migrationBusy) {
+        e.preventDefault();
+      } else {
+        closeMigrationConfirmModal();
+      }
+    });
+    ui.migRefreshMathBtn?.addEventListener("click", generateMigrationMathChallenge);
+    ui.migAnswerInput?.addEventListener("input", checkMigrationConfirmReady);
+    ui.migOverwriteCheck?.addEventListener("change", checkMigrationConfirmReady);
+    ui.migConfirmBtn?.addEventListener("click", executeMigrationImport);
 
     $("addTeacher").addEventListener("click", openNewTeacher);
     $("addClass").addEventListener("click", openNewClass);
