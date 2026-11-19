@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-iUPl8MNgoA/YCvEJ8ShQeBIpUKSHEbXdN/Vm6D74zH0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZrddfD2wYLL8dP33C9K+je3XLyz/il+wv+L1cC8gqfk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>教师积分台 · Cloud Score</title>
   <style>
     :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
@@ -224,7 +224,7 @@
       </a>
     </div>
     <section class="workspace-head">
-      <div><h1 id="pageTitle">教师积分台</h1><p id="pageSubtitle">选择班级后即可开始记录，所有修改在点击保存前只留在本机。</p></div>
+      <div><h1 id="pageTitle">教师积分台</h1><p id="pageSubtitle">选择班级后即可开始记录，未保存修改会自动在本地与云端暂存草稿，点击保存后正式入库。</p></div>
       <div class="revision-card" aria-label="版本信息"><span>当前版本<strong id="revisionValue">—</strong></span><span>最后保存<strong id="updatedValue">—</strong></span></div>
     </section>
     <section class="toolbar" aria-label="积分工具栏">
@@ -333,7 +333,7 @@
             <li><strong>自由调节列宽</strong>：鼠标拖动表头右侧竖线即可像 Excel 一样调整列宽（按住 <code>Shift</code> 拖动可同步调整全部评分项目，双击竖线自动贴合内容）；列窄时自动精简只显小计数字，有详细备注时显示英文句号 <code>.</code>（悬停看全文），仅保存在本机浏览器。</li>
             <li><strong>护眼模式</strong>：点击右上角 <strong>🌓</strong> 按钮，可在浅色白纸底、深色护眼黑夜底或跟随手机/电脑系统之间随心切换。</li>
           </ul>
-          <div class="tutorial-tip">💡 <strong>温馨提示</strong>：每次打分后，请记得点击右上角醒目的【💾 保存修改】按钮，分数将永久安全存入云端。</div>
+          <div class="tutorial-tip">💡 <strong>温馨提示</strong>：每次打分后，请记得点击工具栏醒目闪烁的【保存】按钮（或按 <code>Ctrl+S</code>），分数将正式安全存入云端。</div>
         </section>
 
         <section class="tutorial-card" id="tutSecScore">
@@ -341,17 +341,17 @@
           <ul class="tutorial-list">
             <li><strong>纯正负号自动算分</strong>：点击任意学生的评分格，输入文字时只要包含带加减号的数字（例如 <code>回答积极+2，迟到-1</code>），系统就会全自动算出得分（<code>+1</code>）。</li>
             <li><strong>普通数字安全防污染</strong>：输入中出现不带符号的数字（例如 <code>9月1日随堂测验</code>），系统会<strong>自动忽略不计入分值</strong>并给出黄色提示，彻底杜绝日期或序号被误算为积分。</li>
-            <li><strong>两周一期清空循环</strong>：贴合学校每两周班会点评习惯。开完点评班会后，点击【新建期次】，新一期全班积分自动从 0 全新起步，上一期数据自动归档封存。</li>
+            <li><strong>两周一期清空循环</strong>：贴合学校每两周班会点评习惯。开完点评班会后，点击【+ 开启新期】，新一期全班积分自动从 0 全新起步，往期数据自动锁定封存（必要时仍可解锁补录）。</li>
             <li><strong>期末总评双模式</strong>：学期末在期次下拉框选择【期末总评】，支持<strong>按期次横向汇总</strong>（看学生每期表现走势）与<strong>按项目合并汇总</strong>（看各项累计总分）。</li>
           </ul>
-          <div class="tutorial-tip">💡 <strong>记分捷径</strong>：在打分输入框中，可以使用键盘 <code>回车</code> 或点击【上一格】【下一格】无缝切换邻近学生，记分快如飞。</div>
+          <div class="tutorial-tip">💡 <strong>记分捷径</strong>：在表格中可用方向键 / <code>Tab</code> 移动焦点并按 <code>回车</code> 快速打开打分框；打分框内可点击【上一格】【下一格】无缝切换邻近单元格，按 <code>Ctrl+S</code> 一键保存全部修改。</div>
         </section>
 
         <section class="tutorial-card" id="tutSecLock">
           <h3 class="tutorial-card-title">🔒 3. 加锁防误触与草稿保护</h3>
           <ul class="tutorial-list">
-            <li><strong>班会点评完主动加锁</strong>：每次班会评比公布后，点击顶栏【🔒 锁定】按钮，该期次即刻进入只读保护模式，顶栏常驻 🔒 徽标，防止平时不小心碰触改动分数。</li>
-            <li><strong>发现漏分随时补录</strong>：如果事后发现某位学生有漏记或错记，只需点击顶栏【🔒 已锁定】按钮即可一键解锁，随时恢复补充修改。</li>
+            <li><strong>班会点评完主动加锁</strong>：每次班会评比公布后，点击工具栏【🔓 可编辑】按钮即可锁定此期次，进入只读保护模式并常驻 🔒 徽标，防止平时不小心碰触改动分数。</li>
+            <li><strong>发现漏分随时补录</strong>：如果事后发现某位学生有漏记或错记，只需点击工具栏【🔒 已锁定】按钮即可一键解锁，随时恢复补充修改。</li>
             <li><strong>防手滑误关拦截</strong>：只要本地有未保存的草稿修改，若您不小心误触刷新或误关网页标签页，浏览器会立即触发防误关警告弹窗保护数据。</li>
           </ul>
           <div class="tutorial-tip">💡 <strong>草稿自愈</strong>：即使遇到电脑意外断电或网络短暂掉线，重新打开相同班级页面，未保存的草稿分依然会贴心完整恢复。</div>
@@ -360,7 +360,7 @@
         <section class="tutorial-card" id="tutSecManage">
           <h3 class="tutorial-card-title">👥 4. 班级学生、项目与小组管理</h3>
           <ul class="tutorial-list">
-            <li><strong>管理入口</strong>：点击顶栏【👥 班级学生/项目】按钮，即可进入班级花名册与评分维度配置界面。</li>
+            <li><strong>管理入口</strong>：点击工具栏【班级设置】按钮，即可进入班级花名册、评分项目与小组管理界面。</li>
             <li><strong>随时增删改与调序</strong>：支持随时为班级添加新学生、新项目（如考勤、作业、纪律、劳动）和合作小组；点击【↑】【↓】可自由调整显示排列顺序。</li>
             <li><strong>软归档与彻底删除</strong>：
               <br>• <strong>归档（推荐）</strong>：学生转学或评分项目暂时停用时点击“归档”，历史所有期次的积分<strong>永久完整保留</strong>，并可随时一键恢复；
@@ -404,7 +404,7 @@
           <h3 class="tutorial-card-title">👁️ 8. 视觉无障碍与配色定制</h3>
           <ul class="tutorial-list">
             <li><strong>色弱与色盲友好方案</strong>：系统内置符合国际无障碍标准的「Okabe-Ito 色弱友好」高辨识度配色，红绿色觉异常的师生也能轻松清晰区分各项分数、正负分与状态，彻底告别红绿混淆困扰。</li>
-            <li><strong>自由定制主题色彩</strong>：支持自由选择正分颜色、负分颜色、零分颜色、表头背景色与表格高亮，根据个人视觉习惯自由打造最舒服的看屏体验。</li>
+            <li><strong>自由定制主题色彩</strong>：支持自由选择正分颜色、负分颜色与未保存草稿提示色，深色模式下自动增强文字亮度对比，根据个人视觉习惯自由打造最舒服的看屏体验。</li>
             <li><strong>柔和负分底纹</strong>：可选开启负分单元格浅色背景微光高亮，让扣分项目一目了然但绝不刺眼。</li>
             <li><strong>独立记忆与一键还原</strong>：您的配色设置会自动保存在本地浏览器中，按教师账号独立记忆，不影响其他任课教师；随时点击【恢复默认】可一键回到经典护眼绿方案。</li>
             <li><strong>如何开启与设置</strong>：点击顶部导航栏的【👁️ 配色】（电脑端显示【👁️ 视觉无障碍】）按钮，即可展开调色板抽屉，支持实时对照预览效果，调节满意后即刻生效。</li>
@@ -890,6 +890,7 @@
           <span style="color:var(--muted)">有效期限：</span>
           <span style="color:var(--muted);font-size:12px">7 天内有效（逾期自动清理）</span>
         </div>
+        <div id="cloudDraftLocalWarn" class="hidden" style="margin-top:10px;padding:10px 12px;background:var(--amber-soft);border:1px solid var(--amber);border-radius:10px;color:var(--amber);font-size:12px;line-height:1.5"></div>
       </div>
       <div class="dialog-footer" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <button class="btn danger" id="discardCloudDraftBtn" type="button">放弃并清空此草稿</button>
@@ -906,10 +907,10 @@
   (() => {
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const state = { session:null, classData:null, etag:"", scope:"student", drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", unlockedPeriods:new Set(), a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
-    const isLocalDemo = ["localhost","127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
+    const state = { session:null, classData:null, etag:"", scope:"student", drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
+    const isLocalDemo = ["localhost","127.0.0.1","::1","[::1]"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
     const pinyinCollator = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
-    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), toast:$("toast") };
+    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), cloudDraftLocalWarn:$("cloudDraftLocalWarn"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), toast:$("toast") };
     let entitySubmitCallback = null;
     let modalDraftRules = [];
     let activeEditingSnapshotId = null;
@@ -923,12 +924,15 @@
     let lastCloudDraftFingerprint = "";
     let cloudDraftAbortController = null;
     let cloudDraftLocked = false;
+    let classLoadToken = 0;
+    let hasCloudDraftOnServer = false;
+    let localDraftUpdatedAt = 0;
 
     function node(tag, className, text) { const element=document.createElement(tag); if(className) element.className=className; if(text!==undefined) element.textContent=String(text); return element; }
     function btn(label, className, action, title="") { const element=node("button", className||"btn small", label); element.type="button"; if(title) element.title=title; element.addEventListener("click", action); return element; }
     function formatTime(value) { if(!value) return "—"; const date=new Date(value); return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).format(date); }
     function formatScore(value) { const number=Number(value)||0; return Number.isInteger(number)?String(number):number.toFixed(2).replace(/0+$/,"").replace(/\.$/,""); }
-    function parseScore(text) { const raw=String(text||""); if(raw.length>500)return {score:0,warning:false,error:"单元格最多 500 个字符"}; const source=raw.normalize("NFKC").replace(/[−–—﹣]/g,"-").replace(/[﹢]/g,"+"); const pattern=/[+\-]\s*(?:\d+(?:\.\d{1,2})?|\.\d{1,2})(?![\d.])/g; let total=0; let match; while((match=pattern.exec(source))!==null){const value=Number(match[0].replace(/\s+/g,""));const hundredths=Math.round(value*100);if(!Number.isFinite(value)||Math.abs(value)>1000000||!Number.isSafeInteger(hundredths)||!Number.isSafeInteger(total+hundredths)||Math.abs(total+hundredths)>100000000)return {score:0,warning:false,error:"单元格合计绝对值不能超过 1000000"};total+=hundredths;} const rest=source.replace(pattern," "); return { score:Number((total/100).toFixed(2)), warning:/(?:^|[^+\-\d.])\d+(?:\.\d+)?/.test(rest), error:null }; }
+    function parseScore(text) { const raw=String(text||""); if(raw.length>500)return {score:0,warning:false,error:"单元格最多 500 个字符"}; const source=raw.normalize("NFKC").replace(/[−–—﹣]/g,"-").replace(/[﹢]/g,"+"); if(/[+\-]\s*(?:\d+\.\d{3,}|\.\d{3,}|(?:\d+)?\.\d*\.\d+)/.test(source))return {score:0,warning:false,error:"分值最多支持两位小数。"}; const pattern=/[+\-]\s*(?:\d+(?:\.\d{1,2})?|\.\d{1,2})(?![\d.])/g; let total=0; let match; while((match=pattern.exec(source))!==null){const value=Number(match[0].replace(/\s+/g,""));const hundredths=Math.round(value*100);if(!Number.isFinite(value)||Math.abs(value)>1000000||!Number.isSafeInteger(hundredths)||!Number.isSafeInteger(total+hundredths)||Math.abs(total+hundredths)>100000000)return {score:0,warning:false,error:"单元格合计绝对值不能超过 1000000"};total+=hundredths;} const rest=source.replace(pattern," "); return { score:Number((total/100).toFixed(2)), warning:/(?:^|[^+\-\d.])\d+(?:\.\d+)?/.test(rest), error:null }; }
     function computeDraftFingerprint() {
       if (!state.drafts.size) return "";
       const sorted = [...state.drafts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
@@ -951,7 +955,7 @@
     }
     let toastTimer=0; function toast(text){ clearTimeout(toastTimer); els.toast.textContent=text; els.toast.classList.add("show"); toastTimer=setTimeout(()=>els.toast.classList.remove("show"),2200); }
     function apiError(data,status){ const error=new Error(data?.error?.message||`请求失败（${status}）`); error.status=status; error.code=data?.error?.code; error.details=data?.error?.details; return error; }
-    async function api(path,options={}) { const headers={Accept:"application/json",...(options.headers||{})}; if(options.body!==undefined){headers["Content-Type"]="application/json"; options.body=JSON.stringify(options.body);} const response=await fetch(path,{credentials:"same-origin",...options,headers}); let data; try{data=await response.json();}catch{data={ok:false,error:{message:"服务器返回了无法识别的响应。"}};} if(!response.ok){if(response.status===401 && !isLocalDemo) location.replace("/login.html"); throw apiError(data,response.status);} return {body:data,etag:response.headers.get("ETag")||data.etag||""}; }
+    async function api(path,options={}) { const headers={Accept:"application/json",...(options.headers||{})}; if(options.body!==undefined){headers["Content-Type"]="application/json"; options.body=JSON.stringify(options.body);} const response=await fetch(path,{credentials:"same-origin",...options,headers}); let data; try{data=await response.json();}catch{data={ok:false,error:{message:"服务器返回了无法识别的响应。"}};} if(!response.ok){if(response.status===401 && !isLocalDemo) location.replace("/login.html"); if(response.status===403 && data?.error?.code==="PASSWORD_CHANGE_REQUIRED" && !isLocalDemo){if(state.session){state.session.initialPasswordChanged=false; state.session.passwordPolicy={...(state.session.passwordPolicy||{}), promptMode:"mandatory"};} if(els.passwordDialog && !els.passwordDialog.open) openPasswordModal(true);} throw apiError(data,response.status);} return {body:data,etag:response.headers.get("ETag")||data.etag||""}; }
     function activePeriodId() {
       if (state.currentPeriodId && state.currentPeriodId !== "__summary__") {
         if (state.classData?.periods?.some(p => p.id === state.currentPeriodId)) {
@@ -967,10 +971,48 @@
       const pid = activePeriodId();
       return state.classData?.periods?.find(p => p.id === pid) || null;
     }
-    function isPeriodLocked(periodId = activePeriodId()) {
-      if (state.unlockedPeriods.has(periodId)) return false;
+    function showNotice(message, { showClearInvalidDrafts = false } = {}) {
+      els.notice.replaceChildren(node("span", "", message));
+      if (showClearInvalidDrafts && state.drafts.size > 0) {
+        const clearBtn = btn("清空本地失效草稿", "btn small", () => clearInvalidLocalDrafts());
+        clearBtn.style.marginLeft = "10px";
+        els.notice.append(clearBtn);
+      }
+      els.notice.classList.remove("hidden");
+    }
+    function hideNotice() {
+      els.notice.replaceChildren();
+      els.notice.classList.add("hidden");
+    }
+    function clearInvalidLocalDrafts() {
+      const invalid = findStructureInvalidDrafts();
+      if (invalid.length > 0) {
+        for (const item of invalid) {
+          state.drafts.delete(draftKey(item.scope, item.subjectId, item.projectId, item.periodId || activePeriodId()));
+        }
+        persistDrafts();
+        scheduleCloudDraft();
+        renderTable();
+        hideNotice();
+        toast(`已清理 ${invalid.length} 项本地失效草稿`);
+        return;
+      }
+      if (state.drafts.size > 0 && confirm("未检测到结构失效草稿，是否清空当前班级全部本地未保存草稿？")) {
+        state.drafts.clear();
+        persistDrafts();
+        scheduleCloudDraft();
+        renderTable();
+        hideNotice();
+        toast("已清空本地未保存草稿");
+      }
+    }
+    function isPeriodArchived(periodId = activePeriodId()) {
       const p = state.classData?.periods?.find(item => item.id === periodId);
-      return Boolean(p?.locked);
+      return Boolean(p && p.active === false);
+    }
+    function isPeriodLocked(periodId = activePeriodId()) {
+      const p = state.classData?.periods?.find(item => item.id === periodId);
+      return Boolean(p?.locked || p?.active === false);
     }
     function updatePeriodSettingsLockBtn() {
       if (!els.lockPeriodSettingBtn) return;
@@ -978,8 +1020,8 @@
       if (!cur) return;
       if (cur.active === false) {
         els.lockPeriodSettingBtn.disabled = true;
-        els.lockPeriodSettingBtn.textContent = "🔒 已锁定";
-        els.lockPeriodSettingBtn.title = "已归档期次处于封存只读状态";
+        els.lockPeriodSettingBtn.textContent = "📦 已归档";
+        els.lockPeriodSettingBtn.title = "已归档期次处于封存只读状态，请先恢复后再编辑";
       } else {
         els.lockPeriodSettingBtn.disabled = false;
         const locked = isPeriodLocked(cur.id);
@@ -994,6 +1036,10 @@
     }
     async function togglePeriodLock(periodId = activePeriodId()) {
       const cur = state.classData?.periods?.find(item => item.id === periodId);
+      if (cur?.active === false) {
+        toast("该期次已归档（只读），请先点击 ⚙ 期次设置恢复此期次后再编辑。");
+        return;
+      }
       const pName = cur?.name || "当前期次";
       const currentlyLocked = isPeriodLocked(periodId);
       const nextLocked = !currentlyLocked;
@@ -1012,13 +1058,6 @@
         }
       }
 
-      const wasUnlockedInSet = state.unlockedPeriods.has(periodId);
-      if (nextLocked) {
-        state.unlockedPeriods.delete(periodId);
-      } else {
-        state.unlockedPeriods.add(periodId);
-      }
-
       try {
         setStatus("", nextLocked ? "正在锁定期次…" : "正在解锁期次…");
         if (isLocalDemo) {
@@ -1029,11 +1068,8 @@
           return;
         }
         await patchStructure({ type: "period.lock", id: periodId, locked: nextLocked }, nextLocked ? `期次【${pName}】已锁定，转为只读防误触状态` : `期次【${pName}】已成功解锁，可补录或纠正积分`);
-        if (cur) cur.locked = nextLocked;
         updatePeriodSettingsLockBtn();
       } catch (error) {
-        if (wasUnlockedInSet) state.unlockedPeriods.add(periodId);
-        else state.unlockedPeriods.delete(periodId);
         toast(`${nextLocked ? "锁定" : "解锁"}失败：${error.message}`);
         setStatus("error", error.message);
       }
@@ -1124,8 +1160,8 @@
       const periods=state.classData?.periods||[];
       return periods.reduce((sum,p)=>sum+studentPeriodTotal(studentId,p.id),0);
     }
-    function persistDrafts(){if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; if(state.drafts.size){sessionStorage.setItem(key,JSON.stringify({revision:state.classData.revision,structureRevision:state.draftStructureRevision??state.classData.structureRevision,items:[...state.drafts]}));}else{state.draftStructureRevision=null;sessionStorage.removeItem(key);}}
-    function restoreDrafts(){state.drafts.clear();state.draftStructureRevision=null;if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; try{const saved=JSON.parse(sessionStorage.getItem(key)||"null"); if(Array.isArray(saved?.items)&&saved.items.length){state.drafts=new Map(saved.items);state.draftStructureRevision=Number.isInteger(saved.structureRevision)?saved.structureRevision:state.classData.structureRevision;toast(`已恢复 ${state.drafts.size} 项未保存草稿`);if(state.draftStructureRevision!==state.classData.structureRevision){els.notice.textContent="草稿创建后班级结构曾发生变化。草稿已保留，请核对后保存；系统会先要求确认最新结构。";els.notice.classList.remove("hidden");}}}catch{sessionStorage.removeItem(key);}}
+    function persistDrafts(){if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; if(state.drafts.size){const updatedAt=new Date().toISOString(); localDraftUpdatedAt=Date.parse(updatedAt)||Date.now(); sessionStorage.setItem(key,JSON.stringify({revision:state.classData.revision,structureRevision:state.draftStructureRevision??state.classData.structureRevision,items:[...state.drafts],updatedAt}));}else{state.draftStructureRevision=null; localDraftUpdatedAt=0; sessionStorage.removeItem(key);}}
+    function restoreDrafts(){state.drafts.clear();state.draftStructureRevision=null;localDraftUpdatedAt=0;if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; try{const saved=JSON.parse(sessionStorage.getItem(key)||"null"); if(Array.isArray(saved?.items)&&saved.items.length){state.drafts=new Map(saved.items);state.draftStructureRevision=Number.isInteger(saved.structureRevision)?saved.structureRevision:state.classData.structureRevision;const parsedAt=saved.updatedAt?Date.parse(saved.updatedAt):NaN;localDraftUpdatedAt=Number.isFinite(parsedAt)?parsedAt:0;toast(`已恢复 ${state.drafts.size} 项未保存草稿`);if(state.draftStructureRevision!==state.classData.structureRevision){showNotice("草稿创建后班级结构曾发生变化。草稿已保留，请核对后保存；系统会先要求确认最新结构。", { showClearInvalidDrafts: true });}}}catch{sessionStorage.removeItem(key);}}
     function updateDirtyStatus(){const count=state.drafts.size; els.dirtyCount.textContent=String(count); els.saveButton.disabled=state.saving||count===0||!navigator.onLine||isSummaryView(); if(state.saving){els.saveButton.classList.remove("has-unsaved");setStatus("dirty","正在批量保存…");} else if(!navigator.onLine){els.saveButton.classList.remove("has-unsaved");setStatus("error",count?`当前离线 · ${count} 个单元格尚未保存`:"当前离线");} else if(count>0){els.saveButton.classList.add("has-unsaved");setStatus("dirty","",count);} else {els.saveButton.classList.remove("has-unsaved");setStatus("saved",isSummaryView()?"期末总评汇总（只读点评）":"所有修改均已保存");}}
     function showEmpty(title,description){els.emptyState.classList.remove("hidden");els.tableCard.classList.add("hidden");const heading=els.emptyState.querySelector("h2");const paragraph=els.emptyState.querySelector("p");heading.textContent=title;paragraph.textContent=description;}
     function advSortStorageKey(scope = state.scope) {
@@ -1904,6 +1940,10 @@
       const position={key,scope:state.scope,subjectId:subject.id,projectId:project.id,row:rowIndex,col:colIndex,button};
       state.positions.push(position);
       button.addEventListener("click",()=>{
+        if(isPeriodArchived()){
+          toast("该期次已归档（只读），请先点击上方 ⚙ 期次设置恢复此期次后再编辑。");
+          return;
+        }
         if(isPeriodLocked()){
           togglePeriodLock(activePeriodId());
           return;
@@ -1926,7 +1966,7 @@
         if(p.startDate||p.endDate){
           label+=` (${p.startDate||""} ~ ${p.endDate||""})`;
         }
-        if(p.locked&&!state.unlockedPeriods.has(p.id)){
+        if(p.locked){
           label+=" 🔒";
         }
         const opt=node("option","",label);
@@ -1970,14 +2010,25 @@
         els.periodSettingsBtn.classList.remove("hidden");
         els.groupTotalWrap.classList.toggle("hidden",state.scope!=="student");
         els.periodLockBtn.classList.remove("hidden");
+        const archived = isPeriodArchived();
         const locked = isPeriodLocked();
-        const lockTextFull = locked ? "🔒 已锁定 (点击解锁)" : "🔓 可编辑 (点击锁定)";
-        const lockTextShort = locked ? "🔒 已锁定" : "🔓 可编辑";
-        const spanFull = node("span", "lock-btn-text-full", lockTextFull);
-        const spanShort = node("span", "lock-btn-text-short", lockTextShort);
-        els.periodLockBtn.className = locked ? "btn small is-locked" : "btn small is-unlocked";
-        els.periodLockBtn.replaceChildren(spanFull, spanShort);
-        els.periodLockBtn.title = locked ? "当前期次已锁定（只读防误触）。点击可解锁以修改往期积分" : "当前期次处于可编辑状态。点击可主动锁定防误触";
+        if (archived) {
+          els.periodLockBtn.disabled = true;
+          const spanFull = node("span", "lock-btn-text-full", "📦 已归档 (只读)");
+          const spanShort = node("span", "lock-btn-text-short", "📦 已归档");
+          els.periodLockBtn.className = "btn small is-locked";
+          els.periodLockBtn.replaceChildren(spanFull, spanShort);
+          els.periodLockBtn.title = "已归档期次处于只读封存状态，请前往右侧 ⚙ 期次设置恢复后再编辑";
+        } else {
+          els.periodLockBtn.disabled = false;
+          const lockTextFull = locked ? "🔒 已锁定 (点击解锁)" : "🔓 可编辑 (点击锁定)";
+          const lockTextShort = locked ? "🔒 已锁定" : "🔓 可编辑";
+          const spanFull = node("span", "lock-btn-text-full", lockTextFull);
+          const spanShort = node("span", "lock-btn-text-short", lockTextShort);
+          els.periodLockBtn.className = locked ? "btn small is-locked" : "btn small is-unlocked";
+          els.periodLockBtn.replaceChildren(spanFull, spanShort);
+          els.periodLockBtn.title = locked ? "当前期次已锁定（只读防误触）。点击可解锁以修改往期积分" : "当前期次处于可编辑状态。点击可主动锁定防误触";
+        }
       }
     }
     function renderSummaryTable(){
@@ -2003,11 +2054,13 @@
       const nameTh=createHeaderCell("name","学生姓名","name-head",true,"name");
       headerRow.append(nameTh);
       attachTableColumn(colgroup,"name",nameTh);
+      const allPeriods=state.classData.periods||[];
+      const archivedPeriodsCount=allPeriods.filter(p=>p.active===false).length;
       if(state.summaryMode==="period"){
-        const periods=state.classData.periods||[];
-        periods.forEach(p=>{
+        allPeriods.forEach(p=>{
           const pKey=`period_${p.id}`;
-          const th=createHeaderCell(pKey,p.name,"project-head",false,pKey);
+          const colTitle=p.active===false?`${p.name}（已归档）`:p.name;
+          const th=createHeaderCell(pKey,colTitle,"project-head",false,pKey);
           headerRow.append(th);
           attachTableColumn(colgroup,pKey,th);
         });
@@ -2037,13 +2090,13 @@
         row.append(nameCell);
 
         if(state.summaryMode==="period"){
-          const periods=state.classData.periods||[];
-          periods.forEach(p=>{
+          allPeriods.forEach(p=>{
             const score=studentPeriodTotal(student.id,p.id);
             const td=node("td","project-head summary-cell");
             const scoreText=`${score>0?"+":""}${formatScore(score)}`;
             const scoreSpan=node("span",`cell-score${score<0?" negative":""}`,scoreText);
-            td.title=`${student.name} · ${p.name}\n得分：${scoreText}`;
+            const colTitle=p.active===false?`${p.name}（已归档）`:p.name;
+            td.title=`${student.name} · ${colTitle}\n得分：${scoreText}`;
             td.append(scoreSpan);
             registerColCell(`period_${p.id}`,td);
             row.append(td);
@@ -2071,7 +2124,8 @@
       els.scoreTable.append(colgroup,thead,tbody);
       applyTableColWidths();
       renderSortBadge();
-      const countDesc=state.summaryMode==="period"?`${(state.classData.periods||[]).length} 个期次`:`${active(state.classData.projects).length} 个评分项目`;
+      const archivedNote=archivedPeriodsCount>0?`（含 ${archivedPeriodsCount} 个已归档期次）`:"";
+      const countDesc=state.summaryMode==="period"?`${allPeriods.length} 个期次${archivedNote}`:`${active(state.classData.projects).length} 个评分项目 · 覆盖全部 ${allPeriods.length} 个期次${archivedNote}`;
       els.tableSummary.textContent=`${students.length} 名学生 · ${countDesc} · 个人全期汇总（只读点评）`;
       updateDirtyStatus();
     }
@@ -2151,14 +2205,77 @@
       state.positions.forEach((position,index)=>{position.button.tabIndex=index===state.activeIndex?0:-1;position.button.classList.toggle("active-cell",index===state.activeIndex);});
       updateDirtyStatus();
     }
-    function handleCellKey(event,position){const index=state.positions.indexOf(position);let target=-1;if(event.key==="Enter"||event.key===" "){event.preventDefault();if(isPeriodLocked()){togglePeriodLock(activePeriodId());return;}openEditor(position);return;}if(event.key==="ArrowLeft")target=index-1;else if(event.key==="ArrowRight")target=index+1;else if(event.key==="ArrowUp")target=state.positions.findIndex(item=>item.row===position.row-1&&item.col===position.col);else if(event.key==="ArrowDown")target=state.positions.findIndex(item=>item.row===position.row+1&&item.col===position.col);else if(event.key==="Tab")target=index+(event.shiftKey?-1:1);else if(event.key==="Home")target=state.positions.findIndex(item=>item.row===position.row);else if(event.key==="End"){const rowItems=state.positions.filter(item=>item.row===position.row);target=state.positions.indexOf(rowItems[rowItems.length-1]);}else return;if(target<0||target>=state.positions.length)return;event.preventDefault();state.activeIndex=target;renderTable();state.positions[target]?.button.focus({preventScroll:false});}
+    function focusCellAt(target){
+      if(target<0||target>=state.positions.length)return;
+      const prevBtn=state.positions[state.activeIndex]?.button;
+      if(prevBtn){
+        prevBtn.tabIndex=-1;
+        prevBtn.classList.remove("active-cell");
+      }
+      state.activeIndex=target;
+      const nextBtn=state.positions[target]?.button;
+      if(nextBtn){
+        nextBtn.tabIndex=0;
+        nextBtn.classList.add("active-cell");
+        nextBtn.focus({preventScroll:false});
+      }
+    }
+    function handleCellKey(event,position){const index=state.positions.indexOf(position);let target=-1;if(event.key==="Enter"||event.key===" "){event.preventDefault();if(isPeriodArchived()){toast("该期次已归档（只读），请先点击上方 ⚙ 期次设置恢复此期次后再编辑。");return;}if(isPeriodLocked()){togglePeriodLock(activePeriodId());return;}openEditor(position);return;}if(event.key==="ArrowLeft")target=index-1;else if(event.key==="ArrowRight")target=index+1;else if(event.key==="ArrowUp")target=state.positions.findIndex(item=>item.row===position.row-1&&item.col===position.col);else if(event.key==="ArrowDown")target=state.positions.findIndex(item=>item.row===position.row+1&&item.col===position.col);else if(event.key==="Tab")target=index+(event.shiftKey?-1:1);else if(event.key==="Home")target=state.positions.findIndex(item=>item.row===position.row);else if(event.key==="End"){const rowItems=state.positions.filter(item=>item.row===position.row);target=state.positions.indexOf(rowItems[rowItems.length-1]);}else return;if(target<0||target>=state.positions.length)return;event.preventDefault();focusCellAt(target);}
     function openEditor(position){state.editor=position;const subject=(position.scope==="student"?state.classData.students:state.classData.groups).find(item=>item.id===position.subjectId);const project=state.classData.projects.find(item=>item.id===position.projectId);els.editorHeading.textContent=`编辑${position.scope==="student"?"个人":"小组"}积分`;els.editorContext.textContent=`${subject?.name||"—"} · ${project?.name||"—"}`;els.scoreInput.value=displayCell(position.scope,position.subjectId,position.projectId).raw||"";updatePreview();els.cellEditor.classList.add("open");els.cellEditor.setAttribute("aria-hidden","false");setTimeout(()=>els.scoreInput.focus(),40);}
     function closeEditor(focus=true){els.cellEditor.classList.remove("open");els.cellEditor.setAttribute("aria-hidden","true");if(focus)state.positions[state.activeIndex]?.button.focus();state.editor=null;}
     function updatePreview(){const parsed=parseScore(els.scoreInput.value);els.scorePreview.textContent=`${parsed.score>0?"+":""}${formatScore(parsed.score)}`;els.scorePreview.classList.toggle("negative",parsed.score<0);els.parserHint.textContent=parsed.error|| (parsed.warning?"发现无符号数字，已忽略":"只统计带有 + 或 - 的数字");els.parserHint.style.color=parsed.error?"#b3473d":parsed.warning?"#a36213":"";$("editorApply").disabled=Boolean(parsed.error);}
     function applyEditor(){if(!state.editor)return;const parsed=parseScore(els.scoreInput.value);if(parsed.error){toast(parsed.error);return;}const {scope,subjectId,projectId}=state.editor;const key=draftKey(scope,subjectId,projectId);const original=serverCell(scope,subjectId,projectId);const text=els.scoreInput.value;if(text===original.raw)state.drafts.delete(key);else{if(!state.drafts.size)state.draftStructureRevision=state.classData.structureRevision;state.drafts.set(key,{text,baseCellRevision:Number(original.revision||0)});}persistDrafts();scheduleCloudDraft();closeEditor(false);renderTable();state.positions[state.activeIndex]?.button.focus();}
     function moveEditor(delta){if(!state.editor)return;applyEditor();const next=Math.min(state.positions.length-1,Math.max(0,state.activeIndex+delta));state.activeIndex=next;renderTable();if(state.positions[next])openEditor(state.positions[next]);}
-    async function loadClass(classId,{discard=false}={}){
+    let pendingAnnouncementAutoOpen = false;
+    let pendingCloudDraftAutoOpen = null;
+    function flushStartupDialogQueue() {
+      if (els.passwordDialog?.open) return;
+      if (pendingAnnouncementAutoOpen) {
+        pendingAnnouncementAutoOpen = false;
+        if (!els.announcementDialog?.open) {
+          renderAnnouncementContent();
+          els.announcementDialog.showModal();
+        }
+        return;
+      }
+      if (els.announcementDialog?.open) return;
+      if (pendingCloudDraftAutoOpen) {
+        const queued = pendingCloudDraftAutoOpen;
+        pendingCloudDraftAutoOpen = null;
+        if (
+          pendingCloudDraft &&
+          queued.loadToken === classLoadToken &&
+          state.classData?.classId === queued.classId &&
+          !els.cloudDraftDialog?.open
+        ) {
+          els.cloudDraftDialog.showModal();
+        }
+      }
+    }
+    function resetCloudDraftRuntime(cancelInFlight = true) {
+      clearTimeout(cloudDraftDebounceTimer);
+      cloudDraftDebounceTimer = null;
+      clearTimeout(cloudDraftThrottleTimer);
+      cloudDraftThrottleTimer = null;
+      if (cancelInFlight && cloudDraftAbortController) {
+        try { cloudDraftAbortController.abort(); } catch {}
+        cloudDraftAbortController = null;
+      }
+      lastCloudDraftSentTime = 0;
+      lastCloudDraftFingerprint = "";
+      hasCloudDraftOnServer = false;
+      pendingCloudDraft = null;
+      pendingCloudDraftAutoOpen = null;
+      if (els.cloudDraftDialog?.open) {
+        try { els.cloudDraftDialog.close(); } catch {}
+      }
+    }
+    async function loadClass(classId,{discard=false,resetSort=false}={}){
       if(state.drafts.size&&!discard&&!confirm("当前有未保存修改。刷新或切换班级会先保留草稿，但可能产生冲突，是否继续？"))return false;
+      const myToken = ++classLoadToken;
+      resetCloudDraftRuntime(true);
+      state.snapshotsCurrent = null;
+      hideNotice();
       setStatus("","正在读取班级数据…");
       try{
         if(isLocalDemo){
@@ -2166,20 +2283,33 @@
           state.etag='"demo-etag"';
         }else{
           const result=await api(`/api/classes/${encodeURIComponent(classId)}`);
+          if(myToken !== classLoadToken) return false;
           state.classData=result.body.data.class;
           state.etag=result.etag||result.body.etag;
         }
         if(!state.currentPeriodId || (state.currentPeriodId !== "__summary__" && !state.classData?.periods?.some(p => p.id === state.currentPeriodId))){
           state.currentPeriodId = state.classData?.currentPeriodId || state.classData?.periods?.[0]?.id || null;
         }
+        if(resetSort){
+          state.advSort={active:false,rules:[]};
+          state.sort={column:null,direction:null};
+          if(state.session?.username&&classId){
+            try{
+              localStorage.removeItem(`cloud-score:adv-sort:${state.session.username}:${classId}:student`);
+              localStorage.removeItem(`cloud-score:adv-sort:${state.session.username}:${classId}:group`);
+              localStorage.removeItem(`cloud-score:adv-sort:${state.session.username}:${classId}:summary`);
+            }catch{}
+          }
+        }
         localStorage.setItem("cloud-score:last-class",classId);
         restoreDrafts();
         restoreAdvSort();
         restoreColWidths();
         renderTable();
-        checkCloudDraft(classId);
+        checkCloudDraft(classId, myToken);
         return true;
       }catch(error){
+        if(myToken !== classLoadToken) return false;
         showEmpty("无法加载班级",error.message);
         setStatus("error",error.message);
         return false;
@@ -2188,32 +2318,45 @@
     async function syncCloudDraft(isEmergency = false) {
       if (isLocalDemo || !state.classData || !state.session || state.saving || cloudDraftLocked) return;
       if (!navigator.onLine) return;
-      const now = Date.now();
-      if (!isEmergency && (now - lastCloudDraftSentTime < 5000)) return;
       const currentFp = computeDraftFingerprint();
-      if (currentFp === lastCloudDraftFingerprint) return;
+      const needsClearOnServer = state.drafts.size === 0 && hasCloudDraftOnServer;
+      if (currentFp === lastCloudDraftFingerprint && !needsClearOnServer) return;
+      const now = Date.now();
+      if (!isEmergency && lastCloudDraftSentTime > 0 && (now - lastCloudDraftSentTime < 5000)) {
+        const delay = 5000 - (now - lastCloudDraftSentTime) + 50;
+        clearTimeout(cloudDraftDebounceTimer);
+        cloudDraftDebounceTimer = setTimeout(() => {
+          cloudDraftDebounceTimer = null;
+          syncCloudDraft(false);
+        }, delay);
+        return;
+      }
 
       const items = [...state.drafts.entries()];
+      const reqToken = classLoadToken;
+      const targetClassId = state.classData.classId;
       const payload = {
-        classId: state.classData.classId,
+        classId: targetClassId,
         periodId: activePeriodId() || state.classData.currentPeriodId,
         revision: state.classData.revision,
         structureRevision: state.draftStructureRevision ?? state.classData.structureRevision,
         items,
         updatedAt: new Date().toISOString()
       };
+      const bodyStr = JSON.stringify(payload);
+      const useKeepalive = Boolean(isEmergency) && new TextEncoder().encode(bodyStr).byteLength <= 60 * 1024;
 
       if (cloudDraftAbortController) {
         try { cloudDraftAbortController.abort(); } catch {}
-        cloudDraftAbortController = null;
       }
-      cloudDraftAbortController = new AbortController();
+      const controller = new AbortController();
+      cloudDraftAbortController = controller;
       const timeoutId = setTimeout(() => {
-        try { cloudDraftAbortController?.abort(); } catch {}
+        try { controller.abort(); } catch {}
       }, 10000);
 
       try {
-        const url = `/api/classes/${encodeURIComponent(state.classData.classId)}/draft`;
+        const url = `/api/classes/${encodeURIComponent(targetClassId)}/draft`;
         const resp = await fetch(url, {
           method: "PUT",
           headers: {
@@ -2221,20 +2364,23 @@
             "Accept": "application/json",
             "X-CSRF-Token": state.session.csrf || ""
           },
-          body: JSON.stringify(payload),
+          body: bodyStr,
           credentials: "same-origin",
-          signal: cloudDraftAbortController.signal,
-          keepalive: Boolean(isEmergency)
+          signal: controller.signal,
+          keepalive: useKeepalive
         });
         clearTimeout(timeoutId);
-        if (resp.ok) {
+        if (resp.ok && reqToken === classLoadToken && state.classData?.classId === targetClassId) {
           lastCloudDraftSentTime = Date.now();
           lastCloudDraftFingerprint = currentFp;
+          hasCloudDraftOnServer = items.length > 0;
         }
       } catch {
         clearTimeout(timeoutId);
       } finally {
-        cloudDraftAbortController = null;
+        if (cloudDraftAbortController === controller) {
+          cloudDraftAbortController = null;
+        }
       }
     }
 
@@ -2242,6 +2388,7 @@
       if (isLocalDemo || !state.classData || state.saving || cloudDraftLocked) return;
       clearTimeout(cloudDraftDebounceTimer);
       cloudDraftDebounceTimer = setTimeout(() => {
+        cloudDraftDebounceTimer = null;
         clearTimeout(cloudDraftThrottleTimer);
         cloudDraftThrottleTimer = null;
         syncCloudDraft(false);
@@ -2250,18 +2397,21 @@
       if (!cloudDraftThrottleTimer) {
         cloudDraftThrottleTimer = setTimeout(() => {
           clearTimeout(cloudDraftDebounceTimer);
+          cloudDraftDebounceTimer = null;
           cloudDraftThrottleTimer = null;
           syncCloudDraft(false);
         }, 30000);
       }
     }
 
-    async function checkCloudDraft(classId) {
+    async function checkCloudDraft(classId, loadToken = classLoadToken) {
       if (isLocalDemo || !classId || !state.session) return;
       try {
         const res = await api(`/api/classes/${encodeURIComponent(classId)}/draft`);
+        if (loadToken !== classLoadToken || state.classData?.classId !== classId) return;
         const data = res.body?.data;
         if (data?.exists && data.draft && Array.isArray(data.draft.items) && data.draft.items.length > 0) {
+          hasCloudDraftOnServer = true;
           const currentFp = computeDraftFingerprint();
           const cloudDraftSorted = [...data.draft.items].sort((a, b) => a[0].localeCompare(b[0]));
           const cloudFp = JSON.stringify(cloudDraftSorted);
@@ -2272,7 +2422,26 @@
           pendingCloudDraft = data.draft;
           els.cloudDraftTimeText.textContent = formatTime(data.draft.updatedAt);
           els.cloudDraftCountText.textContent = `${data.draft.items.length} 个单元格修改`;
-          els.cloudDraftDialog.showModal();
+          if (els.cloudDraftLocalWarn) {
+            const cloudTimeMs = data.draft.updatedAt ? Date.parse(data.draft.updatedAt) : NaN;
+            if (state.drafts.size > 0 && localDraftUpdatedAt > 0 && Number.isFinite(cloudTimeMs) && localDraftUpdatedAt > cloudTimeMs) {
+              els.cloudDraftLocalWarn.textContent = `⚠️ 注意：当前浏览器本地已有更新的未保存草稿（本地：${formatTime(new Date(localDraftUpdatedAt).toISOString())}，${state.drafts.size} 项；云端：${formatTime(data.draft.updatedAt)}，${data.draft.items.length} 项）。点击“一键恢复到表格”将覆盖本地较新修改，请核对后再操作。`;
+              els.cloudDraftLocalWarn.classList.remove("hidden");
+            } else if (state.drafts.size > 0) {
+              els.cloudDraftLocalWarn.textContent = `提示：当前本地已有 ${state.drafts.size} 项未保存草稿（云端时间：${formatTime(data.draft.updatedAt)}），点击“一键恢复到表格”将以云端草稿替换本地草稿。`;
+              els.cloudDraftLocalWarn.classList.remove("hidden");
+            } else {
+              els.cloudDraftLocalWarn.textContent = "";
+              els.cloudDraftLocalWarn.classList.add("hidden");
+            }
+          }
+          if (els.passwordDialog?.open || els.announcementDialog?.open || pendingAnnouncementAutoOpen) {
+            pendingCloudDraftAutoOpen = { classId, loadToken };
+          } else {
+            els.cloudDraftDialog.showModal();
+          }
+        } else {
+          hasCloudDraftOnServer = false;
         }
       } catch {
         // Non-blocking
@@ -2282,6 +2451,7 @@
     async function saveScores(){
       if(!state.classData||!state.drafts.size||state.saving)return;
       clearTimeout(cloudDraftDebounceTimer);
+      cloudDraftDebounceTimer = null;
       clearTimeout(cloudDraftThrottleTimer);
       cloudDraftThrottleTimer = null;
       if (cloudDraftAbortController) {
@@ -2295,6 +2465,7 @@
       const pending=[...state.drafts];
       let savedCount=0;
       let finalStatus=null;
+      let currentBatchPeriodId=activePeriodId();
       try{
         const periodGroups=new Map();
         for(const [key,draft] of pending){
@@ -2302,63 +2473,68 @@
           if(!periodGroups.has(periodId))periodGroups.set(periodId,[]);
           periodGroups.get(periodId).push([key,draft]);
         }
+        const batches=[];
         for(const [pId,pDrafts] of periodGroups){
           for(let offset=0;offset<pDrafts.length;offset+=500){
-            const elapsed=Date.now()-state.lastSaveAttempt;
-            if(elapsed<1200)await new Promise(resolve=>setTimeout(resolve,1200-elapsed));
-            state.lastSaveAttempt=Date.now();
-            const batch=pDrafts.slice(offset,offset+500);
-            const changes=batch.map(([key,draft])=>{const {scope,subjectId,projectId}=parseDraftKey(key);return {scope,subjectId,projectId,baseCellRevision:draft.baseCellRevision,text:draft.text};});
-            if(isLocalDemo){
-              await new Promise(resolve=>setTimeout(resolve,350));
-              if(!state.classData.periodScores)state.classData.periodScores={};
-              if(!state.classData.periodScores[pId])state.classData.periodScores[pId]={personalScores:{},groupScores:{}};
-              const periodTarget=state.classData.periodScores[pId];
-              changes.forEach(change=>{
-                const container=change.scope==="student"?periodTarget.personalScores:periodTarget.groupScores;
-                if(!container[change.subjectId])container[change.subjectId]={};
-                const parsed=parseScore(change.text);
-                container[change.subjectId][change.projectId]={raw:change.text,score:parsed.score,hasUnsignedNumber:parsed.warning,revision:change.baseCellRevision+1,updatedAt:new Date().toISOString(),updatedBy:"demo-teacher"};
-                if(pId===state.classData.currentPeriodId){
-                  const curContainer=change.scope==="student"?state.classData.personalScores:state.classData.groupScores;
-                  if(!curContainer[change.subjectId])curContainer[change.subjectId]={};
-                  curContainer[change.subjectId][change.projectId]=container[change.subjectId][change.projectId];
-                }
-              });
-              state.classData.revision+=1;
-              state.classData.updatedAt=new Date().toISOString();
-            }else{
-              const result=await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/scores`,{method:"PATCH",headers:{"If-Match":state.etag,"X-CSRF-Token":state.session.csrf},body:{mutationId:mutationId(),baseRevision:state.classData.revision,baseStructureRevision:state.draftStructureRevision??state.classData.structureRevision,periodId:pId,changes}});
-              state.classData=result.body.data.class;
-              state.etag=result.etag||result.body.etag;
-              if(result.body.data.merged)toast("已自动合并其他教师在不同单元格的修改");
-            }
-            batch.forEach(([key,submitted])=>{
-              const current=state.drafts.get(key);
-              if(current&&current.text===submitted.text&&current.baseCellRevision===submitted.baseCellRevision){
-                state.drafts.delete(key);
-              }else if(current){
-                const {scope,subjectId,projectId}=parseDraftKey(key);
-                current.baseCellRevision=Number(serverCell(scope,subjectId,projectId,pId).revision||0);
-              }
-            });
-            savedCount+=batch.length;
-            persistDrafts();
-            renderTable();
+            batches.push({pId,batch:pDrafts.slice(offset,offset+500)});
           }
         }
-        els.notice.classList.add("hidden");
+        for(let batchIdx=0;batchIdx<batches.length;batchIdx+=1){
+          const {pId,batch}=batches[batchIdx];
+          currentBatchPeriodId=pId;
+          const hasMoreBatches=batchIdx<batches.length-1;
+          const elapsed=Date.now()-state.lastSaveAttempt;
+          if(elapsed<1200)await new Promise(resolve=>setTimeout(resolve,1200-elapsed));
+          state.lastSaveAttempt=Date.now();
+          const changes=batch.map(([key,draft])=>{const {scope,subjectId,projectId}=parseDraftKey(key);return {scope,subjectId,projectId,baseCellRevision:draft.baseCellRevision,text:draft.text};});
+          if(isLocalDemo){
+            await new Promise(resolve=>setTimeout(resolve,350));
+            if(!state.classData.periodScores)state.classData.periodScores={};
+            if(!state.classData.periodScores[pId])state.classData.periodScores[pId]={personalScores:{},groupScores:{}};
+            const periodTarget=state.classData.periodScores[pId];
+            changes.forEach(change=>{
+              const container=change.scope==="student"?periodTarget.personalScores:periodTarget.groupScores;
+              if(!container[change.subjectId])container[change.subjectId]={};
+              const parsed=parseScore(change.text);
+              container[change.subjectId][change.projectId]={raw:change.text,score:parsed.score,hasUnsignedNumber:parsed.warning,revision:change.baseCellRevision+1,updatedAt:new Date().toISOString(),updatedBy:"demo-teacher"};
+              if(pId===state.classData.currentPeriodId){
+                const curContainer=change.scope==="student"?state.classData.personalScores:state.classData.groupScores;
+                if(!curContainer[change.subjectId])curContainer[change.subjectId]={};
+                curContainer[change.subjectId][change.projectId]=container[change.subjectId][change.projectId];
+              }
+            });
+            state.classData.revision+=1;
+            state.classData.updatedAt=new Date().toISOString();
+          }else{
+            const result=await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/scores`,{method:"PATCH",headers:{"If-Match":state.etag,"X-CSRF-Token":state.session.csrf},body:{mutationId:mutationId(),baseRevision:state.classData.revision,baseStructureRevision:state.draftStructureRevision??state.classData.structureRevision,periodId:pId,keepCloudDraft:hasMoreBatches,changes}});
+            state.classData=result.body.data.class;
+            state.etag=result.etag||result.body.etag;
+            if(result.body.data.merged)toast("已自动合并其他教师在不同单元格的修改");
+          }
+          batch.forEach(([key,submitted])=>{
+            const current=state.drafts.get(key);
+            if(current&&current.text===submitted.text&&current.baseCellRevision===submitted.baseCellRevision){
+              state.drafts.delete(key);
+            }else if(current){
+              const {scope,subjectId,projectId}=parseDraftKey(key);
+              current.baseCellRevision=Number(serverCell(scope,subjectId,projectId,pId).revision||0);
+            }
+          });
+          savedCount+=batch.length;
+          persistDrafts();
+          renderTable();
+        }
+        hideNotice();
         toast(`${savedCount} 项积分已安全保存`);
       }catch(error){
         if(error.status===409&&error.details?.conflicts){
           if(error.details.class){state.classData=error.details.class;state.etag=error.details.etag||state.etag;renderTable();}
-          showConflicts(error.details.conflicts,"cell");
+          showConflicts(error.details.conflicts,"cell",currentBatchPeriodId);
           finalStatus={kind:"error",text:"发现同一单元格冲突"};
         }
         else if(error.code==="PERIOD_LOCKED"){
           finalStatus={kind:"error",text:"该期次已被锁定，无法直接保存修改"};
-          els.notice.textContent="该期次已被锁定归档，无法保存修改。请在顶部工具栏点击“🔒 已锁定”进行解锁后再保存。";
-          els.notice.classList.remove("hidden");
+          showNotice("该期次已被锁定归档，无法保存修改。请在顶部工具栏点击“🔒 已锁定”进行解锁后再保存。");
         }
         else if(error.code==="STRUCTURE_CONFLICT"&&error.details?.class){
           state.classData=error.details.class;
@@ -2367,35 +2543,63 @@
           persistDrafts();
           const invalidDrafts=findStructureInvalidDrafts();
           renderTable();
-          finalStatus={kind:"error",text:invalidDrafts.length?"部分草稿对应的对象已归档":"班级结构已变化，本地草稿仍保留"};
-          els.notice.textContent=invalidDrafts.length
-            ? `班级结构曾被修改，其中 ${invalidDrafts.length} 项草稿对应的学生、项目或小组已归档。请在弹窗中丢弃这些草稿，或恢复对应对象。`
-            : "班级学生、项目或小组刚刚发生更新。已显示最新结构；请核对高亮的本地草稿后再次保存。";
-          els.notice.classList.remove("hidden");
-          if(invalidDrafts.length)showConflicts(invalidDrafts,"structure");
+          finalStatus={kind:"error",text:invalidDrafts.length?"部分草稿对应的期次或对象已失效":"班级结构已变化，本地草稿仍保留"};
+          showNotice(
+            invalidDrafts.length
+              ? `班级结构曾被修改，其中 ${invalidDrafts.length} 项草稿对应的期次、学生、项目或小组已归档或已删除。请在弹窗中丢弃失效草稿，或点击右侧按钮清理。`
+              : "班级学生、项目或小组刚刚发生更新。已显示最新结构；请核对高亮的本地草稿后再次保存。",
+            { showClearInvalidDrafts: invalidDrafts.length > 0 }
+          );
+          if(invalidDrafts.length)showConflicts(invalidDrafts,"structure",currentBatchPeriodId);
         }
-        else if(error.code==="ENTITY_ARCHIVED"){
+        else if(error.code==="PERIOD_NOT_FOUND"||error.code==="PERIOD_ARCHIVED"||error.code==="ENTITY_NOT_FOUND"||error.code==="ENTITY_ARCHIVED"){
+          if(!isLocalDemo&&state.classData?.classId){
+            try{
+              const refreshed=await api(`/api/classes/${encodeURIComponent(state.classData.classId)}`);
+              state.classData=refreshed.body.data.class;
+              state.etag=refreshed.etag||refreshed.body.etag;
+              state.draftStructureRevision=state.classData.structureRevision;
+              persistDrafts();
+            }catch{}
+          }
           const invalidDrafts=findStructureInvalidDrafts();
-          finalStatus={kind:"error",text:"部分草稿对应的对象已归档"};
-          els.notice.textContent=error.message;
-          els.notice.classList.remove("hidden");
-          if(invalidDrafts.length)showConflicts(invalidDrafts,"structure");
+          renderTable();
+          finalStatus={kind:"error",text:invalidDrafts.length?"部分草稿对应的期次或对象已失效":error.message};
+          showNotice(error.message, { showClearInvalidDrafts: true });
+          if(invalidDrafts.length)showConflicts(invalidDrafts,"structure",currentBatchPeriodId);
         }
-        else{finalStatus={kind:"error",text:error.message};els.notice.textContent=error.message;els.notice.classList.remove("hidden");}
-      }finally{state.saving=false;cloudDraftLocked=false;if(state.drafts.size===0)lastCloudDraftFingerprint="";updateDirtyStatus();if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);}
+        else{finalStatus={kind:"error",text:error.message};showNotice(error.message);}
+      }finally{
+        state.saving=false;
+        cloudDraftLocked=false;
+        if(state.drafts.size===0){
+          lastCloudDraftFingerprint="";
+          hasCloudDraftOnServer=false;
+        }else{
+          scheduleCloudDraft();
+        }
+        updateDirtyStatus();
+        if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);
+      }
     }
     function findStructureInvalidDrafts(){
+      const periods=new Map((state.classData?.periods||[]).map(item=>[item.id,item]));
       const projects=new Map((state.classData?.projects||[]).map(item=>[item.id,item]));
       const students=new Map((state.classData?.students||[]).map(item=>[item.id,item]));
       const groups=new Map((state.classData?.groups||[]).map(item=>[item.id,item]));
       const conflicts=[];
       for(const [key,draft] of state.drafts){
         const {periodId,scope,subjectId,projectId}=parseDraftKey(key);
+        const period=periods.get(periodId);
         const subject=(scope==="student"?students:groups).get(subjectId);
         const project=projects.get(projectId);
         let structureReason="";
-        if(!subject?.active)structureReason=`${scope==="student"?"学生":"小组"}已归档`;
-        else if(!project?.active)structureReason="评分项目已归档";
+        if(!period)structureReason="所属期次已删除";
+        else if(period.active===false)structureReason="所属期次已归档";
+        else if(!subject)structureReason=`${scope==="student"?"学生":"小组"}已删除`;
+        else if(!subject.active)structureReason=`${scope==="student"?"学生":"小组"}已归档`;
+        else if(!project)structureReason="评分项目已删除";
+        else if(!project.active)structureReason="评分项目已归档";
         if(structureReason)conflicts.push({periodId,scope,subjectId,projectId,localText:draft.text,current:serverCell(scope,subjectId,projectId,periodId),structureInvalid:true,structureReason});
       }
       return conflicts;
@@ -2425,9 +2629,21 @@
       conflict.resolved=true;
       persistDrafts();
     }
-    function conflictLabel(conflict){const subject=(conflict.scope==="student"?state.classData.students:state.classData.groups).find(item=>item.id===conflict.subjectId);const project=state.classData.projects.find(item=>item.id===conflict.projectId);return `${subject?.name||"未知"} · ${project?.name||"未知"}`;}
-    function renderConflicts(){els.conflictList.replaceChildren();state.conflicts.forEach(conflict=>{const item=node("section","conflict-item");const suffix=conflict.resolved?" · 已处理":conflict.structureReason?` · ${conflict.structureReason}`:"";item.append(node("div","conflict-context",`${conflictLabel(conflict)}${suffix}`));const values=node("div","conflict-values");const local=node("div","conflict-value");local.append(node("small","","本地草稿"),node("div","",conflict.localText||"（空）"));const server=node("div","conflict-value");server.append(node("small","",conflict.structureInvalid?"服务器历史记录":"服务器版本"),node("div","",conflict.current?.raw||"（空）"));values.append(local,server);const actions=node("div","conflict-actions");const useServer=node("button","btn",conflict.structureInvalid?"丢弃本地草稿":"采用服务器");useServer.type="button";const keepLocal=node("button","btn primary",conflict.structureInvalid?"需先恢复对象":"保留本地");keepLocal.type="button";useServer.disabled=Boolean(conflict.resolved);keepLocal.disabled=Boolean(conflict.resolved||conflict.structureInvalid);useServer.addEventListener("click",()=>{resolveConflict(conflict,false);renderConflicts();});keepLocal.addEventListener("click",()=>{resolveConflict(conflict,true);renderConflicts();});actions.append(useServer,keepLocal);item.append(values,actions);els.conflictList.append(item);});$("keepLocalAll").disabled=state.conflicts.some(conflict=>!conflict.resolved&&conflict.structureInvalid);}
-    function showConflicts(conflicts,mode="cell"){state.conflicts=conflicts.map(item=>({...item,resolved:false}));els.conflictTitle.textContent=mode==="structure"?"部分草稿无法应用":"发现多人编辑冲突";els.conflictDescription.textContent=mode==="structure"?"这些草稿对应的学生、项目或小组已归档。可丢弃草稿；若必须保留，请先在班级设置中恢复对应对象。":"服务器中的同一单元格已经改变。请逐项选择要保留的版本，然后再次保存。";$("useServerAll").textContent=mode==="structure"?"全部丢弃草稿":"全部采用服务器";$("keepLocalAll").textContent=mode==="structure"?"需先恢复对象":"全部保留本地";renderConflicts();els.conflictDialog.showModal();}
+    function conflictLabel(conflict){
+      const subject=(conflict.scope==="student"?state.classData.students:state.classData.groups).find(item=>item.id===conflict.subjectId);
+      const project=state.classData.projects.find(item=>item.id===conflict.projectId);
+      const base=`${subject?.name||"未知"} · ${project?.name||"未知"}`;
+      const periodIds=new Set(state.conflicts.map(item=>item.periodId||activePeriodId()));
+      const showPeriod=periodIds.size>1||(conflict.periodId&&conflict.periodId!==activePeriodId());
+      if(showPeriod){
+        const pObj=(state.classData?.periods||[]).find(p=>p.id===conflict.periodId);
+        const pName=pObj?pObj.name:(conflict.periodId||"未知期次");
+        return `[${pName}] ${base}`;
+      }
+      return base;
+    }
+    function renderConflicts(){els.conflictList.replaceChildren();state.conflicts.forEach(conflict=>{const item=node("section","conflict-item");const suffix=conflict.resolved?" · 已处理":conflict.structureReason?` · ${conflict.structureReason}`:"";item.append(node("div","conflict-context",`${conflictLabel(conflict)}${suffix}`));const values=node("div","conflict-values");const local=node("div","conflict-value");local.append(node("small","","本地草稿"),node("div","",conflict.localText||"（空）"));const server=node("div","conflict-value");server.append(node("small","",conflict.structureInvalid?"服务器历史记录":"服务器版本"),node("div","",conflict.current?.raw||"（空）"));values.append(local,server);const actions=node("div","conflict-actions");const useServer=node("button","btn",conflict.structureInvalid?"丢弃本地草稿":"采用服务器");useServer.type="button";const keepLocal=node("button","btn primary",conflict.structureInvalid?"不可保留":"保留本地");keepLocal.type="button";useServer.disabled=Boolean(conflict.resolved);keepLocal.disabled=Boolean(conflict.resolved||conflict.structureInvalid);useServer.addEventListener("click",()=>{resolveConflict(conflict,false);renderConflicts();});keepLocal.addEventListener("click",()=>{resolveConflict(conflict,true);renderConflicts();});actions.append(useServer,keepLocal);item.append(values,actions);els.conflictList.append(item);});$("keepLocalAll").disabled=state.conflicts.some(conflict=>!conflict.resolved&&conflict.structureInvalid);}
+    function showConflicts(conflicts,mode="cell",fallbackPeriodId=activePeriodId()){state.conflicts=conflicts.map(item=>({...item,periodId:item.periodId||fallbackPeriodId,resolved:false}));els.conflictTitle.textContent=mode==="structure"?"部分草稿无法应用":"发现多人编辑冲突";els.conflictDescription.textContent=mode==="structure"?"这些草稿对应的期次、学生、项目或小组已归档或已删除。可丢弃失效草稿；若为已归档对象且需保留，请先恢复对应对象。":"服务器中的同一单元格已经改变。请逐项选择要保留的版本，然后再次保存。";$("useServerAll").textContent=mode==="structure"?"全部丢弃草稿":"全部采用服务器";$("keepLocalAll").textContent=mode==="structure"?"不可保留":"全部保留本地";renderConflicts();els.conflictDialog.showModal();}
     async function refreshClass(){if(!state.classData)return;await loadClass(state.classData.classId);}
     async function logout(){if(state.drafts.size&&!confirm("仍有未保存积分，确定退出吗？"))return;try{if(!isLocalDemo)await api("/api/auth/logout",{method:"POST",headers:{"X-CSRF-Token":state.session.csrf},body:{}});}finally{location.replace("/login.html");}}
     function populateClassSelect(classes){els.classSelect.replaceChildren();if(!classes.length){const option=node("option","","未绑定班级");option.value="";els.classSelect.append(option);els.classSelect.disabled=true;return;}for(const item of classes){const option=node("option","",item.name);option.value=item.id;els.classSelect.append(option);}els.classSelect.disabled=false;const preferred=localStorage.getItem("cloud-score:last-class");if(classes.some(item=>item.id===preferred))els.classSelect.value=preferred;}
@@ -2454,11 +2670,20 @@
         });
         state.classData = result.body.data.class;
         state.etag = result.etag || result.body.etag;
+        state.snapshotsCurrent = null;
         toast(successMessage);
         renderTable();
         renderStructureDialog();
       } catch (error) {
-        toast(error.message);
+        if (error.status === 409 && error.details?.class) {
+          state.classData = error.details.class;
+          state.etag = error.details.etag || state.etag;
+          renderTable();
+          renderStructureDialog();
+          toast("班级结构已被他人更新，已自动刷新最新数据，请确认后重试。");
+        } else {
+          toast(error.message);
+        }
         throw error;
       }
     }
@@ -2690,7 +2915,8 @@
 
     function setAnnouncementCookie(username, version) {
       const name = `cs_ann_read_${encodeURIComponent(username)}`;
-      document.cookie = `${name}=${encodeURIComponent(version)}; path=/; max-age=31536000; SameSite=Lax`;
+      const secureAttr = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `${name}=${encodeURIComponent(version)}; path=/; max-age=31536000; SameSite=Strict${secureAttr}`;
     }
 
     async function checkAndShowAnnouncement() {
@@ -2708,7 +2934,11 @@
           els.announcementBadge.classList.remove("hidden");
           els.dontShowAgainCheck.checked = false;
           renderAnnouncementContent();
-          els.announcementDialog.showModal();
+          if (els.passwordDialog?.open) {
+            pendingAnnouncementAutoOpen = true;
+          } else {
+            els.announcementDialog.showModal();
+          }
         } else {
           els.announcementBadge.classList.add("hidden");
         }
@@ -2783,6 +3013,7 @@
         }
       }
       els.announcementDialog.close();
+      flushStartupDialogQueue();
     }
 
     function handleOpenTutorial() {
@@ -3009,12 +3240,34 @@
       }
     }
 
+    function normalizeA11yConfig(raw) {
+      const defaults = getDefaultA11yConfig();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return defaults;
+      const validHex = (val, fallback) => (typeof val === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(val.trim()) ? val.trim() : fallback);
+      const rawPreset = typeof raw.preset === "string" ? raw.preset : "";
+      const preset = rawPreset === "custom" || Object.prototype.hasOwnProperty.call(A11Y_PRESETS, rawPreset)
+        ? rawPreset
+        : defaults.preset;
+      const rawColors = raw.customColors && typeof raw.customColors === "object" && !Array.isArray(raw.customColors)
+        ? raw.customColors
+        : {};
+      return {
+        preset,
+        highlightNegativeBg: Boolean(raw.highlightNegativeBg),
+        customColors: {
+          pos: validHex(rawColors.pos, defaults.customColors.pos),
+          neg: validHex(rawColors.neg, defaults.customColors.neg),
+          draft: validHex(rawColors.draft, defaults.customColors.draft),
+        },
+      };
+    }
+
     function loadA11yConfig() {
       try {
         const raw = localStorage.getItem(getA11yStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.a11yConfig = { ...getDefaultA11yConfig(), ...parsed };
+          state.a11yConfig = normalizeA11yConfig(parsed);
         } else {
           state.a11yConfig = getDefaultA11yConfig();
         }
@@ -3113,8 +3366,13 @@
         loadA11yConfig();
         populateClassSelect(state.session.classes || []);
         const passwordPrompted = checkPasswordChangeRequirement();
+        if (passwordPrompted && isMandatoryPasswordChange()) {
+          showEmpty("请先修改初始密码", "管理员已启用强制改密策略，完成改密后将自动加载您的班级积分表。");
+          setStatus("", "等待修改初始密码");
+          return;
+        }
         if (!passwordPrompted || !isMandatoryPasswordChange()) {
-          checkAndShowAnnouncement();
+          await checkAndShowAnnouncement();
         }
         if (!state.session.classes?.length) {
           showEmpty("尚未绑定班级", "请联系管理员为此教师账号绑定至少一个班级。");
@@ -3142,7 +3400,7 @@
     $("passwordCancel").addEventListener("click",() => {
       if (!isMandatoryPasswordChange()) {
         els.passwordDialog.close();
-        checkAndShowAnnouncement();
+        flushStartupDialogQueue();
       }
     });
     els.passwordDialog.addEventListener("cancel", (e) => {
@@ -3150,10 +3408,12 @@
         e.preventDefault();
       }
     });
+    els.passwordDialog.addEventListener("close", flushStartupDialogQueue);
     $("newPasswordInput").addEventListener("input", (e) => updatePasswordRulesCheck(e.target.value));
     els.announcementBtn.addEventListener("click", handleOpenAnnouncement);
     els.announcementCloseBtn.addEventListener("click", handleCloseAnnouncement);
     els.closeAnnouncementBtn.addEventListener("click", handleCloseAnnouncement);
+    els.announcementDialog.addEventListener("close", flushStartupDialogQueue);
     if (els.tutorialBtn) els.tutorialBtn.addEventListener("click", handleOpenTutorial);
     if (els.tutorialCloseBtn) els.tutorialCloseBtn.addEventListener("click", handleCloseTutorial);
     if (els.closeTutorialBtn) els.closeTutorialBtn.addEventListener("click", handleCloseTutorial);
@@ -3261,6 +3521,11 @@
         els.passwordError.classList.remove("hidden");
         return;
       }
+      if (newPassword === currentPassword) {
+        els.passwordError.textContent = "新密码不能与当前密码相同，请设置新的密码。";
+        els.passwordError.classList.remove("hidden");
+        return;
+      }
       const policy = state.session?.passwordPolicy;
       const minLen = policy?.enabled && Number.isInteger(policy.minLength) ? Math.max(6, Math.min(32, policy.minLength)) : 6;
       if (newPassword.length < minLen || newPassword.length > 128) {
@@ -3298,15 +3563,29 @@
           els.passwordDialog.close();
           return;
         }
-        await api("/api/auth/password", {
+        const res = await api("/api/auth/password", {
           method: "POST",
           headers: { "X-CSRF-Token": state.session.csrf },
           body: { currentPassword, newPassword },
         });
-        if (state.session) state.session.initialPasswordChanged = true;
+        if (state.session) {
+          state.session.initialPasswordChanged = true;
+          if (res.body?.data?.csrf) {
+            state.session.csrf = res.body.data.csrf;
+          }
+        }
         toast("密码修改成功！");
         els.passwordDialog.close();
-        checkAndShowAnnouncement();
+        await checkAndShowAnnouncement();
+        if (!state.classData) {
+          if (state.session?.classes?.length) {
+            await loadClass(els.classSelect.value, { discard: true });
+          } else {
+            showEmpty("尚未绑定班级", "请联系管理员为此教师账号绑定至少一个班级。");
+            setStatus("", "等待管理员分配班级");
+          }
+        }
+        flushStartupDialogQueue();
       } catch (err) {
         els.passwordError.textContent = err.message;
         els.passwordError.classList.remove("hidden");
@@ -3364,16 +3643,8 @@
 
     els.classSelect.addEventListener("change",async event=>{
       const previous=state.classData?.classId;
-      state.advSort={active:false,rules:[]};
-      state.sort={column:null,direction:null};
       const targetClass=event.target.value;
-      if(state.session?.username&&targetClass){
-        try{
-          localStorage.removeItem(`cloud-score:adv-sort:${state.session.username}:${targetClass}:student`);
-          localStorage.removeItem(`cloud-score:adv-sort:${state.session.username}:${targetClass}:group`);
-        }catch{}
-      }
-      if(!(await loadClass(targetClass)))event.target.value=previous||"";
+      if(!(await loadClass(targetClass,{resetSort:true})))event.target.value=previous||"";
     });
     els.studentTab.addEventListener("click",()=>{
       state.scope="student";
@@ -3438,6 +3709,10 @@
         toast("请先选择班级");
         return;
       }
+      if (state.drafts.size > 0) {
+        toast("当前有尚未保存的积分草稿，请先保存后再开启新期次。");
+        return;
+      }
       els.newPeriodForm.reset();
       els.newPeriodError.classList.add("hidden");
       const nextNum = (state.classData.periods?.length || 0) + 1;
@@ -3450,6 +3725,11 @@
     els.newPeriodForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       els.newPeriodError.classList.add("hidden");
+      if (state.drafts.size > 0) {
+        els.newPeriodError.textContent = "当前有尚未保存的积分草稿，请先保存后再开启新期次。";
+        els.newPeriodError.classList.remove("hidden");
+        return;
+      }
       const name = els.newPeriodNameInput.value.trim();
       const startDate = els.newPeriodStartInput.value.trim();
       const endDate = els.newPeriodEndInput.value.trim();
@@ -3508,7 +3788,8 @@
       els.editPeriodStartInput.value = cur.startDate || "";
       els.editPeriodEndInput.value = cur.endDate || "";
       els.editPeriodNoteInput.value = cur.note || "";
-      els.deletePeriodBtn.disabled = (state.classData.periods?.length || 0) <= 1;
+      const activeCount = (state.classData.periods || []).filter(p => p.active !== false).length;
+      els.deletePeriodBtn.disabled = (state.classData.periods?.length || 0) <= 1 || (cur.active !== false && activeCount <= 1);
       updatePeriodSettingsLockBtn();
       if (cur.active === false) {
         els.archivePeriodBtn.textContent = "恢复此期次";
@@ -3517,7 +3798,6 @@
       } else {
         els.archivePeriodBtn.textContent = "归档此期次";
         els.archivePeriodBtn.className = "btn warn";
-        const activeCount = (state.classData.periods || []).filter(p => p.active !== false).length;
         els.archivePeriodBtn.disabled = activeCount <= 1;
       }
       els.periodSettingsDialog.showModal();
@@ -3624,6 +3904,11 @@
       if (!cur) return;
       if ((state.classData.periods?.length || 0) <= 1) {
         toast("班级至少需要保留一个期次，无法删除。");
+        return;
+      }
+      const activeCount = (state.classData.periods || []).filter(p => p.active !== false).length;
+      if (cur.active !== false && activeCount <= 1) {
+        toast("班级至少须保留一个使用中的期次，无法删除。");
         return;
       }
       const pScores = state.classData.periodScores?.[cur.id]?.personalScores || {};
@@ -3766,6 +4051,14 @@
         openPurgeModal();
       });
     }
+    if (els.purgeStudentsDialog) {
+      els.purgeStudentsDialog.addEventListener("close", () => {
+        if (purgeCountdownTimer) {
+          clearInterval(purgeCountdownTimer);
+          purgeCountdownTimer = null;
+        }
+      });
+    }
     if (els.purgeStudentsClose) els.purgeStudentsClose.addEventListener("click", closePurgeModal);
     if (els.purgeCancelBtn) els.purgeCancelBtn.addEventListener("click", closePurgeModal);
     if (els.purgeRefreshMathBtn) {
@@ -3785,18 +4078,33 @@
         }
         els.purgeConfirmBtn.disabled = true;
         try {
+          const clearStudentLocalDrafts = () => {
+            for (const key of [...state.drafts.keys()]) {
+              if (parseDraftKey(key).scope === "student") {
+                state.drafts.delete(key);
+              }
+            }
+            persistDrafts();
+            resetCloudDraftRuntime(true);
+            if (state.drafts.size > 0) {
+              scheduleCloudDraft();
+            }
+            updateDirtyStatus();
+          };
           if (isLocalDemo) {
             state.classData.students = [];
             for (const pid of Object.keys(state.classData.periodScores || {})) {
               state.classData.periodScores[pid].personalScores = {};
             }
             state.classData.personalScores = {};
+            clearStudentLocalDrafts();
             toast("全班学生及个人历史积分已全部清空！");
             closePurgeModal();
             renderTable();
             return;
           }
           await patchStructure({ type: "class.purgeStudents" }, "全班学生及个人历史积分已全部清空！");
+          clearStudentLocalDrafts();
           closePurgeModal();
           renderTable();
         } catch (err) {
@@ -3876,6 +4184,10 @@
           credentials: "same-origin",
           headers: { Accept: "application/octet-stream" },
         });
+        if (resp.status === 401) {
+          location.replace("/login.html");
+          return;
+        }
         if (!resp.ok) {
           const errData = await resp.json().catch(() => ({}));
           throw apiError(errData, resp.status);
@@ -3922,8 +4234,17 @@
         try {
           const text = await file.text();
           const envelope = JSON.parse(text);
-          if (!envelope || envelope.format !== "cloud-score-encrypted-class-backup") {
+          if (
+            !envelope ||
+            envelope.app !== "Cloud-Score" ||
+            envelope.format !== "cloud-score-encrypted-class-backup" ||
+            envelope.type !== "class_backup_envelope"
+          ) {
             alert("所选文件非 Cloud-Score 有效班级加密备份文件 (.csbak)。");
+            return;
+          }
+          if (envelope.version !== 2) {
+            alert("此备份文件版本已过时或不受支持，请使用当前版本重新导出 (.csbak v2)。");
             return;
           }
           if (envelope.classId !== classId) {
@@ -4106,19 +4427,22 @@
       if (classRestoreCountdownTimer) clearInterval(classRestoreCountdownTimer);
 
       const classId = els.classSelect.value;
-      if (!state.snapshotsCurrent) {
+      let currentStats = null;
+      if (!isLocalDemo && classId) {
         try {
           const res = await api(`/api/classes/${encodeURIComponent(classId)}/snapshots`);
           state.snapshotsCurrent = res.body?.data?.current || null;
+          currentStats = state.snapshotsCurrent;
         } catch {}
       }
-
-      const currentStats = state.snapshotsCurrent || {
-        studentCount: (state.classData?.students || []).filter((s) => s.active).length,
-        projectCount: (state.classData?.projects || []).filter((p) => p.active).length,
-        groupCount: (state.classData?.groups || []).filter((g) => g.active).length,
-        periodCount: (state.classData?.periods || []).length,
-      };
+      if (!currentStats) {
+        currentStats = {
+          studentCount: (state.classData?.students || []).filter((s) => s.active).length,
+          projectCount: (state.classData?.projects || []).filter((p) => p.active).length,
+          groupCount: (state.classData?.groups || []).filter((g) => g.active).length,
+          periodCount: (state.classData?.periods || []).length,
+        };
+      }
 
       populateClassDiffTable(currentStats, data.targetSummary || {});
 
@@ -4164,6 +4488,15 @@
       els.classRestoreConfirmDialog.close();
     }
 
+    if (els.classRestoreConfirmDialog) {
+      els.classRestoreConfirmDialog.addEventListener("close", () => {
+        if (classRestoreCountdownTimer) {
+          clearInterval(classRestoreCountdownTimer);
+          classRestoreCountdownTimer = null;
+        }
+        pendingClassRestoreData = null;
+      });
+    }
     if (els.classRestoreConfirmClose) els.classRestoreConfirmClose.addEventListener("click", closeClassRestoreConfirmModal);
     if (els.classRestoreCancelBtn) els.classRestoreCancelBtn.addEventListener("click", closeClassRestoreConfirmModal);
     if (els.classRestoreRefreshMathBtn) {
@@ -4201,10 +4534,11 @@
             });
           }
 
-          // 清理当前操作教师在本地的草稿
+          // 清理当前操作教师在本地与云端的草稿运行态
+          resetCloudDraftRuntime(true);
           state.drafts.clear();
           state.draftStructureRevision = null;
-          lastCloudDraftFingerprint = "";
+          localDraftUpdatedAt = 0;
           if (state.session && state.classData) {
             sessionStorage.removeItem(`cloud-score:draft:${state.session.username}:${state.classData.classId}`);
           }
@@ -4227,10 +4561,20 @@
     if (els.restoreCloudDraftBtn) {
       els.restoreCloudDraftBtn.addEventListener("click", () => {
         if (!pendingCloudDraft || !Array.isArray(pendingCloudDraft.items)) return;
-        state.drafts = new Map(pendingCloudDraft.items);
-        state.draftStructureRevision = Number.isInteger(pendingCloudDraft.structureRevision) ? pendingCloudDraft.structureRevision : state.classData.structureRevision;
+        const draftToRestore = pendingCloudDraft;
+        state.drafts = new Map(draftToRestore.items);
+        state.draftStructureRevision = Number.isInteger(draftToRestore.structureRevision) ? draftToRestore.structureRevision : state.classData.structureRevision;
+        const candidatePeriodId = draftToRestore.periodId
+          || (draftToRestore.items.length > 0 ? parseDraftKey(draftToRestore.items[0][0]).periodId : null);
+        if (candidatePeriodId && state.classData?.periods?.some((p) => p.id === candidatePeriodId)) {
+          state.currentPeriodId = candidatePeriodId;
+        }
         persistDrafts();
+        hasCloudDraftOnServer = true;
         lastCloudDraftFingerprint = computeDraftFingerprint();
+        if (state.draftStructureRevision !== state.classData.structureRevision) {
+          showNotice("云端草稿创建后班级结构曾发生变化。草稿已恢复，请核对后保存。", { showClearInvalidDrafts: true });
+        }
         updateDirtyStatus();
         renderTable();
         els.cloudDraftDialog.close();
@@ -4246,6 +4590,7 @@
             headers: { "X-CSRF-Token": state.session.csrf }
           });
           pendingCloudDraft = null;
+          hasCloudDraftOnServer = false;
           lastCloudDraftFingerprint = "";
           els.cloudDraftDialog.close();
           toast("已清空云端草稿");
@@ -4256,8 +4601,11 @@
     }
 
     function handleEmergencyDraftSync() {
-      if (state.drafts.size > 0 && !state.saving && !cloudDraftLocked) {
+      const needsSync = (state.drafts.size > 0 && computeDraftFingerprint() !== lastCloudDraftFingerprint)
+        || (state.drafts.size === 0 && hasCloudDraftOnServer);
+      if (needsSync && !state.saving && !cloudDraftLocked) {
         clearTimeout(cloudDraftDebounceTimer);
+        cloudDraftDebounceTimer = null;
         clearTimeout(cloudDraftThrottleTimer);
         cloudDraftThrottleTimer = null;
         syncCloudDraft(true);

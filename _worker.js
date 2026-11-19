@@ -2,6 +2,7 @@ const APP_SCHEMA_VERSION = 1;
 const CATALOG_KEY = "system/catalog.json";
 const ANNOUNCEMENT_KEY = "system/announcement.json";
 const SNAPSHOTS_KEY = "system/snapshots.json";
+const MAX_ADMIN_AUTO_SNAPSHOTS = 5;
 const MAX_BACKUP_BODY_BYTES = 25 * 1024 * 1024;
 const MAX_ANNOUNCEMENT_NOTICE_LENGTH = 2000;
 const MAX_CHANGELOG_ENTRIES = 50;
@@ -18,6 +19,9 @@ const ACCOUNT_FAILURE_LIMIT = 8;
 const ACCOUNT_LOCK_MS = 2 * 60 * 1000;
 const IP_FAILURE_LIMIT = 60;
 const IP_BLOCK_MS = 10 * 60 * 1000;
+const PASSWORD_CHANGE_FAILURE_LIMIT = 5;
+const GUARD_LIST_MAX_READS = 35;
+const GUARD_CLEAR_MAX_KEYS = 4000;
 const PBKDF2_ITERATIONS = 100_000;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_CELL_LENGTH = 500;
@@ -93,7 +97,7 @@ function errorResponse(error) {
 
 function isLocalRequest(request) {
   const hostname = new URL(request.url).hostname;
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
 }
 
 function cookieName(request) {
@@ -139,6 +143,25 @@ function base64UrlToBytes(value) {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((value.length + 3) % 4);
   const binary = atob(padded);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+function parseBase64UrlStrict(value, exactBytes = null, minBytes = 0) {
+  if (typeof value !== "string" || !value || !/^[A-Za-z0-9_-]+$/.test(value) || value.length % 4 === 1) {
+    throw new ApiError(400, "INVALID_BACKUP_CIPHER", "备份文件密文编码格式无效。");
+  }
+  let bytes;
+  try {
+    bytes = base64UrlToBytes(value);
+  } catch {
+    throw new ApiError(400, "INVALID_BACKUP_CIPHER", "备份文件密文解码失败。");
+  }
+  if (exactBytes !== null && bytes.byteLength !== exactBytes) {
+    throw new ApiError(400, "INVALID_BACKUP_CIPHER", "备份文件密文参数长度无效。");
+  }
+  if (bytes.byteLength < minBytes) {
+    throw new ApiError(400, "INVALID_BACKUP_CIPHER", "备份文件密文长度不足。");
+  }
+  return bytes;
 }
 
 function randomBytes(length) {
@@ -233,6 +256,9 @@ export function parseScoreText(text) {
     return { score: 0, tokens: [], hasUnsignedNumber: false, error: `单元格最多 ${MAX_CELL_LENGTH} 个字符。` };
   }
   const source = normalizedScoreSource(raw);
+  if (/[+\-]\s*(?:\d+\.\d{3,}|\.\d{3,}|(?:\d+)?\.\d*\.\d+)/.test(source)) {
+    return { score: 0, tokens: [], hasUnsignedNumber: false, error: "分值最多支持两位小数。" };
+  }
   const pattern = /[+\-]\s*(?:\d+(?:\.\d{1,2})?|\.\d{1,2})(?![\d.])/g;
   const tokens = [];
   let totalHundredths = 0;
@@ -354,7 +380,7 @@ function defaultCatalog() {
     schemaVersion: APP_SCHEMA_VERSION,
     revision: 0,
     passwordPolicy: defaultPasswordPolicy(),
-    security: {},
+    security: { sessionEpoch: 0 },
     teachers: {},
     classes: {},
     recentMutations: [],
@@ -415,17 +441,24 @@ function migrateCatalog(value) {
       if (teacher && typeof teacher === "object") {
         teachers[key] = {
           ...teacher,
+          uid: typeof teacher.uid === "string" && teacher.uid ? teacher.uid : null,
           initialPasswordChanged: Boolean(teacher.initialPasswordChanged ?? true),
           passwordUpdatedAt: teacher.passwordUpdatedAt || null,
         };
       }
     }
   }
+  const security = value.security && typeof value.security === "object" && !Array.isArray(value.security)
+    ? { ...value.security }
+    : {};
+  const rawEpoch = Number(security.sessionEpoch);
+  security.sessionEpoch = Number.isInteger(rawEpoch) && rawEpoch >= 0 ? rawEpoch : 0;
   return {
     ...defaultCatalog(),
     ...value,
     schemaVersion: APP_SCHEMA_VERSION,
     passwordPolicy: migratePasswordPolicy(value.passwordPolicy),
+    security,
     teachers,
     classes: value.classes && typeof value.classes === "object" ? value.classes : {},
     recentMutations: Array.isArray(value.recentMutations) ? value.recentMutations.slice(-50) : [],
@@ -445,9 +478,21 @@ function migrateClass(value, classId, fallbackName = classId) {
   const personalScores = value.personalScores && typeof value.personalScores === "object" ? value.personalScores : {};
   const groupScores = value.groupScores && typeof value.groupScores === "object" ? value.groupScores : {};
 
-  let periods = Array.isArray(value.periods) && value.periods.length > 0 ? value.periods : null;
-  let periodScores = value.periodScores && typeof value.periodScores === "object" ? value.periodScores : null;
-  let currentPeriodId = typeof value.currentPeriodId === "string" && value.currentPeriodId ? value.currentPeriodId : null;
+  const rawPeriods = Array.isArray(value.periods)
+    ? value.periods.filter((p) => {
+        if (!p || typeof p !== "object" || Array.isArray(p)) return false;
+        const pid = typeof p.id === "string" ? p.id.trim() : "";
+        return !pid || !RESERVED_OBJECT_KEYS.has(pid.toLowerCase());
+      })
+    : [];
+  let periods = rawPeriods.length > 0 ? rawPeriods : null;
+  const rawPeriodScores = value.periodScores && typeof value.periodScores === "object" && !Array.isArray(value.periodScores)
+    ? value.periodScores
+    : null;
+  let periodScores = null;
+  let currentPeriodId = typeof value.currentPeriodId === "string" && value.currentPeriodId && !RESERVED_OBJECT_KEYS.has(value.currentPeriodId.trim().toLowerCase())
+    ? value.currentPeriodId.trim()
+    : null;
 
   if (!periods) {
     const defaultPeriodId = "period_default";
@@ -471,21 +516,44 @@ function migrateClass(value, classId, fallbackName = classId) {
     };
     currentPeriodId = defaultPeriodId;
   } else {
-    periods = periods.map((p, idx) => ({
-      id: String(p.id || `period_${idx + 1}`),
-      name: String(p.name || `第 ${idx + 1} 期`),
-      startDate: String(p.startDate || ""),
-      endDate: String(p.endDate || ""),
-      note: String(p.note || ""),
-      locked: Boolean(p.locked),
-      active: p.active !== false,
-      createdAt: p.createdAt || value.updatedAt || base.updatedAt,
-    }));
-    if (!periodScores) {
-      periodScores = {};
+    const seenPeriodIds = new Set();
+    const cleanedPeriods = [];
+    for (let idx = 0; idx < periods.length; idx += 1) {
+      const p = periods[idx];
+      const rawId = typeof p.id === "string" ? p.id.trim() : "";
+      const id = rawId || `period_${idx + 1}`;
+      if (!id || RESERVED_OBJECT_KEYS.has(id.toLowerCase()) || seenPeriodIds.has(id)) continue;
+      seenPeriodIds.add(id);
+      cleanedPeriods.push({
+        id,
+        name: String(p.name || `第 ${cleanedPeriods.length + 1} 期`),
+        startDate: String(p.startDate || ""),
+        endDate: String(p.endDate || ""),
+        note: String(p.note || ""),
+        locked: Boolean(p.locked),
+        active: p.active !== false,
+        createdAt: p.createdAt || value.updatedAt || base.updatedAt,
+      });
+    }
+    periods = cleanedPeriods;
+    periodScores = {};
+    if (rawPeriodScores) {
+      for (const [pid, entry] of Object.entries(rawPeriodScores)) {
+        if (!pid || RESERVED_OBJECT_KEYS.has(pid.toLowerCase())) continue;
+        if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+          periodScores[pid] = {
+            personalScores: entry.personalScores && typeof entry.personalScores === "object" && !Array.isArray(entry.personalScores)
+              ? entry.personalScores
+              : {},
+            groupScores: entry.groupScores && typeof entry.groupScores === "object" && !Array.isArray(entry.groupScores)
+              ? entry.groupScores
+              : {},
+          };
+        }
+      }
     }
     for (const p of periods) {
-      if (!periodScores[p.id] || typeof periodScores[p.id] !== "object") {
+      if (!Object.prototype.hasOwnProperty.call(periodScores, p.id)) {
         periodScores[p.id] = { personalScores: {}, groupScores: {} };
       }
     }
@@ -494,7 +562,9 @@ function migrateClass(value, classId, fallbackName = classId) {
     }
   }
 
-  const activePeriodScores = periodScores[currentPeriodId] || { personalScores: {}, groupScores: {} };
+  const activePeriodScores = Object.prototype.hasOwnProperty.call(periodScores, currentPeriodId)
+    ? periodScores[currentPeriodId]
+    : { personalScores: {}, groupScores: {} };
 
   return {
     ...base,
@@ -654,14 +724,115 @@ function assertSameOrigin(request) {
   if (fetchSite && fetchSite !== "same-origin") throw new ApiError(403, "ORIGIN_REJECTED", "请求来源无效。" );
 }
 
+function parseIpv4Octets(value) {
+  if (typeof value !== "string") return null;
+  const parts = value.split(".");
+  if (parts.length !== 4) return null;
+  const octets = [];
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return null;
+    const num = Number(part);
+    if (!Number.isInteger(num) || num < 0 || num > 255) return null;
+    octets.push(num);
+  }
+  return octets;
+}
+
+function parseIpv6Groups(raw) {
+  if (typeof raw !== "string") return null;
+  let value = raw.trim().toLowerCase();
+  if (!value || !value.includes(":")) return null;
+  if (value.startsWith("[") && value.endsWith("]")) {
+    value = value.slice(1, -1);
+  }
+  if (!/^[0-9a-f:.]+$/.test(value)) return null;
+
+  let embeddedOctets = null;
+  if (value.includes(".")) {
+    const lastColon = value.lastIndexOf(":");
+    if (lastColon === -1) return null;
+    embeddedOctets = parseIpv4Octets(value.slice(lastColon + 1));
+    if (!embeddedOctets) return null;
+    const prefixWithColon = value.slice(0, lastColon + 1);
+    if (prefixWithColon.endsWith("::")) {
+      value = prefixWithColon;
+    } else {
+      value = value.slice(0, lastColon);
+      if (!value || value.endsWith(":")) return null;
+    }
+  }
+
+  const dblParts = value.split("::");
+  if (dblParts.length > 2) return null;
+  const hasCompression = dblParts.length === 2;
+  const leftRaw = dblParts[0];
+  const rightRaw = hasCompression ? dblParts[1] : "";
+
+  const parseSegmentList = (segStr) => {
+    if (!segStr) return [];
+    const segs = segStr.split(":");
+    const out = [];
+    for (const seg of segs) {
+      if (!/^[0-9a-f]{1,4}$/.test(seg)) return null;
+      out.push(parseInt(seg, 16));
+    }
+    return out;
+  };
+
+  const left = parseSegmentList(leftRaw);
+  const right = hasCompression ? parseSegmentList(rightRaw) : [];
+  if (!left || !right) return null;
+
+  const explicitCount = left.length + right.length + (embeddedOctets ? 2 : 0);
+  if (hasCompression) {
+    if (explicitCount >= 8) return null;
+  } else if (explicitCount !== 8) {
+    return null;
+  }
+
+  const zeroFillCount = 8 - explicitCount;
+  const groups = [...left, ...new Array(zeroFillCount).fill(0), ...right];
+  if (embeddedOctets) {
+    groups.push((embeddedOctets[0] << 8) | embeddedOctets[1], (embeddedOctets[2] << 8) | embeddedOctets[3]);
+  }
+  return groups.length === 8 ? groups : null;
+}
+
+function normalizeClientIp(rawIp) {
+  if (typeof rawIp !== "string") return null;
+  let value = rawIp.trim();
+  if (!value || value.length > 64) return null;
+  if (value.startsWith("[") && value.endsWith("]")) {
+    value = value.slice(1, -1);
+  }
+  const v4 = parseIpv4Octets(value);
+  if (v4) return v4.join(".");
+  const v6 = parseIpv6Groups(value);
+  if (!v6) return null;
+  // Unwrap IPv4-mapped IPv6 (::ffff:a.b.c.d) to canonical IPv4
+  if (v6[0] === 0 && v6[1] === 0 && v6[2] === 0 && v6[3] === 0 && v6[4] === 0 && v6[5] === 0xffff) {
+    return `${v6[6] >> 8}.${v6[6] & 0xff}.${v6[7] >> 8}.${v6[7] & 0xff}`;
+  }
+  return v6.map((g) => g.toString(16)).join(":");
+}
+
+function toGuardNetworkKey(clientIp) {
+  const normalized = normalizeClientIp(clientIp);
+  if (!normalized) return "unknown";
+  if (!normalized.includes(":")) return normalized;
+  const groups = parseIpv6Groups(normalized);
+  if (!groups) return "unknown";
+  return `${groups.slice(0, 4).map((g) => g.toString(16).padStart(4, "0")).join(":")}::/64`;
+}
+
 function getClientIp(request) {
   const fallback = isLocalRequest(request) ? "127.0.0.1" : "unknown";
   const value = request.headers.get("cf-connecting-ip") || fallback;
-  return /^[0-9A-Fa-f:.]{2,64}$/.test(value) ? value.toLowerCase() : fallback;
+  return normalizeClientIp(value) || fallback;
 }
 
 async function getIpHash(env, request) {
-  return hmacBase64Url(env.ADMIN, `cloud-score/ip/${getClientIp(request)}`);
+  return hmacBase64Url(env.ADMIN, `cloud-score/ip/${toGuardNetworkKey(getClientIp(request))}`);
 }
 
 function createMathChallenge() {
@@ -681,45 +852,38 @@ function createMathChallenge() {
   return { question: `${left} × ${right} = ?`, answer: left * right };
 }
 
-async function createCaptcha(env, request) {
-  const id = randomId("cap");
+async function createCaptcha(env, request, precomputedIpHash = null) {
+  const jti = bytesToBase64Url(randomBytes(16));
   const challenge = createMathChallenge();
-  const code = String(challenge.answer);
-  const salt = bytesToBase64Url(randomBytes(16));
-  const ipHash = await getIpHash(env, request);
   const expiresAt = Date.now() + CAPTCHA_SECONDS * 1000;
-  const answerHash = await sha256Base64Url(`${id}:${salt}:${code}`);
-  const record = { schemaVersion: 1, salt, answerHash, ipHash, expiresAt, used: false, createdAt: nowIso() };
-  const stored = await putJsonObject(env.R2, `captchas/${id}.json`, record, new Headers({ "If-None-Match": "*" }));
-  if (!stored) throw new ApiError(503, "CAPTCHA_CREATE_FAILED", "验证码生成失败，请重试。" );
-  return { captchaId: id, question: challenge.question, expiresAt };
+  const ipHash = precomputedIpHash || await getIpHash(env, request);
+  const sig = await hmacBase64Url(env.ADMIN, `cloud-score/captcha/v2/${jti}/${expiresAt}/${ipHash}/${challenge.answer}`);
+  return { captchaId: `cap2_${jti}.${expiresAt}.${sig}`, question: challenge.question, expiresAt };
 }
 
 async function consumeCaptcha(env, request, captchaId, captchaCode) {
   const id = String(captchaId ?? "");
   const code = String(captchaCode ?? "").normalize("NFKC").trim();
-  if (!/^cap_[A-Za-z0-9_-]{12,}$/.test(id) || !/^\d{1,3}$/.test(code)) return false;
-  const key = `captchas/${id}.json`;
-  const record = await readJsonObject(env.R2, key);
-  if (!record || record.data.used || Number(record.data.expiresAt) < Date.now()) return false;
-  const ipHash = await getIpHash(env, request);
-  if (!(await constantTimeDigestEqual(ipHash, record.data.ipHash || ""))) return false;
-  const actualHash = await sha256Base64Url(`${id}:${record.data.salt}:${code}`);
-  const valid = await constantTimeDigestEqual(actualHash, record.data.answerHash || "");
-  const createdAtMs = Date.parse(record.data.createdAt || "");
-  if (Number.isFinite(createdAtMs)) await wait(Math.max(0, createdAtMs + 1100 - Date.now()));
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const consumed = await putJsonObject(env.R2, key, { ...record.data, used: true, usedAt: nowIso() }, { etagMatches: record.etag });
-      if (!consumed) return false;
-      return valid;
-    } catch (error) {
-      if (!isRetryableR2Error(error)) throw error;
-      if (attempt === 2) throw new ApiError(503, "CAPTCHA_BUSY", "验证码校验繁忙，请刷新后重试。", { retryAfter: 1 });
-      await wait(1100 + secureRandomInt(300));
-    }
+  if (!/^\d{1,3}$/.test(code)) return false;
+  const match = /^cap2_([A-Za-z0-9_-]{16,32})\.(\d{13,15})\.([A-Za-z0-9_-]{40,50})$/.exec(id);
+  if (!match) return false;
+  const [, jti, expiresAtStr, sig] = match;
+  const expiresAt = Number(expiresAtStr);
+  const now = Date.now();
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + CAPTCHA_SECONDS * 1000 + 5000) {
+    return false;
   }
-  return false;
+  const ipHash = await getIpHash(env, request);
+  const expectedSig = await hmacBase64Url(env.ADMIN, `cloud-score/captcha/v2/${jti}/${expiresAt}/${ipHash}/${code}`);
+  if (!(await constantTimeDigestEqual(sig, expectedSig))) return false;
+  const usedKey = `captchas/used_${jti}.json`;
+  const marked = await putJsonObject(
+    env.R2,
+    usedKey,
+    { schemaVersion: 2, expiresAt, usedAt: nowIso() },
+    new Headers({ "If-None-Match": "*" }),
+  );
+  return Boolean(marked);
 }
 
 function maskIp(ip) {
@@ -735,12 +899,14 @@ function maskIp(ip) {
 
 async function getAccountGuardKey(env, clientIp, username) {
   const normUser = String(username || "invalid").normalize("NFKC").trim().toLowerCase();
-  const hash = await hmacBase64Url(env.ADMIN, `cloud-score/acc/${clientIp}/${normUser}`);
+  const netKey = toGuardNetworkKey(clientIp);
+  const hash = await hmacBase64Url(env.ADMIN, `cloud-score/acc/${netKey}/${normUser}`);
   return `guards/acc_${hash}.json`;
 }
 
 async function getIpGuardKey(env, clientIp) {
-  const hash = await hmacBase64Url(env.ADMIN, `cloud-score/ip/${clientIp}`);
+  const netKey = toGuardNetworkKey(clientIp);
+  const hash = await hmacBase64Url(env.ADMIN, `cloud-score/ip/${netKey}`);
   return `guards/ip_${hash}.json`;
 }
 
@@ -779,6 +945,56 @@ async function checkLoginGuards(env, clientIp, username) {
   return { blocked: false };
 }
 
+async function incrementLoginGuardCounter(env, key, { limit, lockMs, now, baseRecord }) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const current = await readJsonObject(env.R2, key);
+    const prevBlockedUntil = Number(current?.data?.blockedUntil || 0);
+    const prevWindowAnchor = Number(current?.data?.windowAnchor || 0);
+    let windowAnchor = Number.isFinite(prevWindowAnchor) && prevWindowAnchor > 0 ? prevWindowAnchor : 0;
+    let activeBlockedUntil = 0;
+    if (prevBlockedUntil > now) {
+      activeBlockedUntil = prevBlockedUntil;
+    } else if (prevBlockedUntil > 0 && now >= prevBlockedUntil) {
+      windowAnchor = Math.max(windowAnchor, prevBlockedUntil);
+    }
+    const cutoff = Math.max(now - LOGIN_WINDOW_MS, windowAnchor);
+    const failures = Array.isArray(current?.data?.failures)
+      ? current.data.failures.map(Number).filter((value) => Number.isFinite(value) && value > cutoff)
+      : [];
+    failures.push(now);
+    const count = failures.length;
+    const blockedUntil = count >= limit
+      ? (activeBlockedUntil > now ? activeBlockedUntil : now + lockMs)
+      : activeBlockedUntil;
+    const next = {
+      schemaVersion: 2,
+      ...baseRecord,
+      failures,
+      windowAnchor,
+      blockedUntil,
+      expiresAt: Math.max(blockedUntil, now + LOGIN_WINDOW_MS),
+      updatedAt: nowIso(),
+    };
+    try {
+      const saved = await putJsonObject(
+        env.R2,
+        key,
+        next,
+        current ? { etagMatches: current.etag } : new Headers({ "If-None-Match": "*" }),
+      );
+      if (saved) {
+        return { count, blockedUntil, windowAnchor };
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 4) {
+        throw new ApiError(503, "LOGIN_BUSY", "登录安全校验繁忙，请稍后重试。", { retryAfter: 1 });
+      }
+    }
+    if (attempt < 4) await wait(30 + secureRandomInt(61));
+  }
+  throw new ApiError(503, "LOGIN_BUSY", "登录安全校验繁忙，请稍后重试。", { retryAfter: 1 });
+}
+
 async function recordLoginFailure(env, clientIp, username) {
   const now = Date.now();
   const normUser = String(username || "invalid").normalize("NFKC").trim().toLowerCase();
@@ -786,89 +1002,40 @@ async function recordLoginFailure(env, clientIp, username) {
   const ipKey = await getIpGuardKey(env, clientIp);
   const ipMasked = maskIp(clientIp);
 
-  let accFailCount = 0;
-  let accBlockedUntil = 0;
-  let progressiveDelay = 0;
-
   // 1. Update Account Guard
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const current = await readJsonObject(env.R2, accKey);
-    const failures = Array.isArray(current?.data?.failures)
-      ? current.data.failures.map(Number).filter((value) => value > now - LOGIN_WINDOW_MS)
-      : [];
-    failures.push(now);
-    accFailCount = failures.length;
-    accBlockedUntil = accFailCount >= ACCOUNT_FAILURE_LIMIT
-      ? now + ACCOUNT_LOCK_MS
-      : Number(current?.data?.blockedUntil || 0);
-    const next = {
-      schemaVersion: 2,
-      type: "account",
-      username: normUser,
-      ipMasked,
-      failures,
-      blockedUntil: accBlockedUntil,
-      expiresAt: Math.max(accBlockedUntil, now + LOGIN_WINDOW_MS),
-      updatedAt: nowIso(),
-    };
-    try {
-      const saved = await putJsonObject(
-        env.R2,
-        accKey,
-        next,
-        current ? { etagMatches: current.etag } : new Headers({ "If-None-Match": "*" }),
-      );
-      if (saved) break;
-    } catch (error) {
-      if (!isRetryableR2Error(error) || attempt === 2) throw error;
-    }
-    await wait(100 + secureRandomInt(100));
-  }
+  const accResult = await incrementLoginGuardCounter(env, accKey, {
+    limit: ACCOUNT_FAILURE_LIMIT,
+    lockMs: ACCOUNT_LOCK_MS,
+    now,
+    baseRecord: { type: "account", username: normUser, ipMasked },
+  });
 
   // Progressive delay: 4~5 failures -> 2000ms; 6~7 failures -> 4000ms
-  if (accFailCount >= 6) {
+  let progressiveDelay = 0;
+  if (accResult.count >= 6) {
     progressiveDelay = 4000;
-  } else if (accFailCount >= 4) {
+  } else if (accResult.count >= 4) {
     progressiveDelay = 2000;
   }
 
   // 2. Update Global IP Guard
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const current = await readJsonObject(env.R2, ipKey);
-    const failures = Array.isArray(current?.data?.failures)
-      ? current.data.failures.map(Number).filter((value) => value > now - LOGIN_WINDOW_MS)
-      : [];
-    failures.push(now);
-    const ipFailCount = failures.length;
-    const ipBlockedUntil = ipFailCount >= IP_FAILURE_LIMIT
-      ? now + IP_BLOCK_MS
-      : Number(current?.data?.blockedUntil || 0);
-    const next = {
-      schemaVersion: 2,
-      type: "ip",
-      ipMasked,
-      failures,
-      blockedUntil: ipBlockedUntil,
-      expiresAt: Math.max(ipBlockedUntil, now + LOGIN_WINDOW_MS),
-      updatedAt: nowIso(),
-    };
-    try {
-      const saved = await putJsonObject(
-        env.R2,
-        ipKey,
-        next,
-        current ? { etagMatches: current.etag } : new Headers({ "If-None-Match": "*" }),
-      );
-      if (saved) break;
-    } catch (error) {
-      if (!isRetryableR2Error(error) || attempt === 2) throw error;
-    }
-    await wait(100 + secureRandomInt(100));
-  }
+  const ipResult = await incrementLoginGuardCounter(env, ipKey, {
+    limit: IP_FAILURE_LIMIT,
+    lockMs: IP_BLOCK_MS,
+    now,
+    baseRecord: { type: "ip", ipMasked },
+  });
+
+  const accBlocked = Number(accResult.blockedUntil || 0) > now ? Number(accResult.blockedUntil) : 0;
+  const ipBlocked = Number(ipResult.blockedUntil || 0) > now ? Number(ipResult.blockedUntil) : 0;
+  const blockedUntil = Math.max(accBlocked, ipBlocked);
+  const blockedScope = ipBlocked > 0 ? "ip" : (accBlocked > 0 ? "account" : null);
 
   return {
-    accountFailures: accFailCount,
-    blockedUntil: accBlockedUntil,
+    accountFailures: accResult.count,
+    ipFailures: ipResult.count,
+    blockedUntil,
+    blockedScope,
     progressiveDelay,
   };
 }
@@ -882,7 +1049,7 @@ async function clearAccountLoginFailures(env, clientIp, username) {
   }
 }
 
-async function createSession(env, request, role, username, authVersion) {
+async function createSession(env, request, role, username, authVersion, sessionEpoch = 0, teacherUid = null) {
   const token = bytesToBase64Url(randomBytes(32));
   const tokenHash = await sha256Base64Url(token);
   const csrf = bytesToBase64Url(randomBytes(24));
@@ -893,6 +1060,8 @@ async function createSession(env, request, role, username, authVersion) {
     role,
     username,
     authVersion,
+    sessionEpoch: role === "teacher" ? Number(sessionEpoch || 0) : 0,
+    teacherUid: role === "teacher" ? (teacherUid || null) : null,
     adminFingerprint: role === "admin" ? await sha256Base64Url(env.ADMIN) : null,
     csrf,
     issuedAt,
@@ -903,7 +1072,7 @@ async function createSession(env, request, role, username, authVersion) {
   return { token, session, maxAge, cookie: sessionCookie(request, token, maxAge) };
 }
 
-async function authenticate(env, request, requiredRole) {
+async function authenticate(env, request, requiredRole, options = {}) {
   const cookies = parseCookies(request.headers.get("cookie"));
   const expectedCookie = cookieName(request);
   if (cookies.__duplicates.has(expectedCookie)) {
@@ -914,33 +1083,58 @@ async function authenticate(env, request, requiredRole) {
   const tokenHash = await sha256Base64Url(token);
   const record = await readJsonObject(env.R2, `sessions/${tokenHash}.json`);
   if (!record || Number(record.data.expiresAt || 0) <= Date.now()) {
-    if (record) env.R2.delete(`sessions/${tokenHash}.json`).catch(() => {});
+    if (record) {
+      try { await env.R2.delete(`sessions/${tokenHash}.json`); } catch {}
+    }
     throw new ApiError(401, "SESSION_EXPIRED", "登录已过期，请重新登录。" );
   }
   const session = record.data;
   let catalogRecord = null;
+  let teacherRecord = null;
   if (session.role === "admin") {
     const fingerprint = await sha256Base64Url(env.ADMIN);
     if (!(await constantTimeDigestEqual(fingerprint, session.adminFingerprint || ""))) {
+      try { await env.R2.delete(`sessions/${tokenHash}.json`); } catch {}
       throw new ApiError(401, "SESSION_REVOKED", "管理员凭据已变更，请重新登录。" );
     }
   } else if (session.role === "teacher") {
     catalogRecord = await loadCatalog(env.R2, false);
     const teacher = catalogRecord.data.teachers[session.username];
-    if (!teacher || !teacher.active || Number(teacher.authVersion || 0) !== Number(session.authVersion || 0)) {
-      throw new ApiError(401, "SESSION_REVOKED", "账号已停用或凭据已变更，请重新登录。" );
+    const catalogEpoch = Number(catalogRecord.data.security?.sessionEpoch || 0);
+    const sessionEpoch = Number(session.sessionEpoch || 0);
+    const teacherUid = teacher?.uid || null;
+    const sessionUid = session.teacherUid || null;
+    if (
+      !teacher ||
+      !teacher.active ||
+      Number(teacher.authVersion || 0) !== Number(session.authVersion || 0) ||
+      sessionEpoch !== catalogEpoch ||
+      teacherUid !== sessionUid
+    ) {
+      try { await env.R2.delete(`sessions/${tokenHash}.json`); } catch {}
+      throw new ApiError(401, "SESSION_REVOKED", "账号已停用、凭据已变更或系统已恢复备份，请重新登录。" );
     }
+    teacherRecord = teacher;
   } else {
     throw new ApiError(401, "SESSION_INVALID", "登录状态无效。" );
   }
   if (requiredRole && session.role !== requiredRole) throw new ApiError(403, "FORBIDDEN", "没有执行此操作的权限。" );
+  if (session.role === "teacher" && !options.allowUnchangedPassword) {
+    const policy = migratePasswordPolicy(catalogRecord.data.passwordPolicy);
+    if (policy.promptMode === "mandatory" && teacherRecord?.initialPasswordChanged === false) {
+      throw new ApiError(403, "PASSWORD_CHANGE_REQUIRED", "管理员已启用强制改密策略，请先修改初始密码后再继续操作。");
+    }
+  }
   return { session, tokenHash, catalogRecord };
 }
 
-function assertCsrf(request, session) {
+async function assertCsrf(request, session) {
   assertSameOrigin(request);
   const token = request.headers.get("x-csrf-token") || "";
-  if (!token || token !== session.csrf) throw new ApiError(403, "CSRF_REJECTED", "安全令牌无效，请刷新页面。" );
+  const expected = typeof session?.csrf === "string" ? session.csrf : "";
+  if (!token || !expected || !(await constantTimeDigestEqual(token, expected))) {
+    throw new ApiError(403, "CSRF_REJECTED", "安全令牌无效，请刷新页面。");
+  }
 }
 
 function sanitizeCatalog(catalog) {
@@ -991,7 +1185,15 @@ function stableStringify(value) {
 }
 
 async function mutationHash(actor, target, body) {
-  return sha256Base64Url(stableStringify({ actor, target, baseRevision: body.baseRevision, baseStructureRevision: body.baseStructureRevision, operations: body.operations, changes: body.changes }));
+  return sha256Base64Url(stableStringify({
+    actor,
+    target,
+    periodId: body.periodId ?? null,
+    baseRevision: body.baseRevision,
+    baseStructureRevision: body.baseStructureRevision,
+    operations: body.operations,
+    changes: body.changes,
+  }));
 }
 
 function checkReceipt(container, mutationId, payloadHash, actor) {
@@ -1064,13 +1266,155 @@ function normalizeClassIds(values, catalog) {
 async function ensureClassObject(env, classId, name) {
   const initial = defaultClass(classId, name);
   const written = await putJsonObject(env.R2, classKey(classId), initial, new Headers({ "If-None-Match": "*" }));
-  if (written) return;
+  if (written) return { created: true };
   const existing = await readJsonObject(env.R2, classKey(classId));
   if (!existing || existing.data.classId !== classId) throw new ApiError(409, "CLASS_STORAGE_CONFLICT", "班级存储已存在且不兼容。" );
+  return { created: false };
 }
 
-async function applyCatalogOperations(env, source, operations) {
+async function deleteClassAuxiliaryObjects(env, classId, options = {}) {
+  const bucket = env?.R2;
+  if (!bucket) return [];
+  const draftsOnly = Boolean(options.draftsOnly);
+  const includeClassObject = !draftsOnly && options.includeClassObject !== false;
+  const includeSnapshots = !draftsOnly && options.includeSnapshots !== false;
+  const includeDrafts = draftsOnly || options.includeDrafts !== false;
+  const longerSiblingClassIds = [...new Set((options.knownClassIds || []).filter((id) => typeof id === "string" && id !== classId))]
+    .filter((id) => id.startsWith(`${classId}_`));
+
+  const keysToDelete = new Set();
+  if (includeClassObject) keysToDelete.add(classKey(classId));
+
+  if (includeSnapshots) {
+    keysToDelete.add(classSnapshotsKey(classId));
+    try {
+      const indexData = await loadClassSnapshotsIndex(bucket, classId);
+      for (const snap of indexData.snapshots || []) {
+        if (typeof snap?.id === "string" && snap.id) {
+          keysToDelete.add(classSnapshotDataKey(classId, snap.id));
+        }
+      }
+    } catch {
+      // Ignore corrupt snapshot index during cascade deletion
+    }
+  }
+
+  if (typeof bucket.list === "function") {
+    if (includeSnapshots) {
+      const snapPrefix = `classes/snapshots/${classId}_`;
+      const listedSnaps = await listAllR2Objects(bucket, snapPrefix);
+      for (const obj of listedSnaps) {
+        const key = obj?.key;
+        if (typeof key !== "string" || !key.startsWith(snapPrefix)) continue;
+        const suffix = key.slice(snapPrefix.length);
+        if (!/^snap_[A-Za-z0-9_-]+\.json$/.test(suffix)) continue;
+        const hitsSibling = longerSiblingClassIds.some((sibId) => {
+          const sibPrefix = `classes/snapshots/${sibId}_`;
+          return key.startsWith(sibPrefix) && /^snap_[A-Za-z0-9_-]+\.json$/.test(key.slice(sibPrefix.length));
+        });
+        if (hitsSibling) continue;
+        if (!keysToDelete.has(key) && /^snap_snap_/.test(suffix)) {
+          try {
+            const snapRec = await readJsonObject(bucket, key);
+            if (snapRec?.data?.meta?.classId && snapRec.data.meta.classId !== classId) continue;
+          } catch {}
+        }
+        keysToDelete.add(key);
+      }
+    }
+
+    if (includeDrafts) {
+      const draftPrefix = `drafts/${classId}_`;
+      const hasKnownClassIds = Array.isArray(options.knownClassIds);
+      const listedDrafts = await listAllR2Objects(bucket, draftPrefix);
+      for (const obj of listedDrafts) {
+        const key = obj?.key;
+        if (typeof key !== "string" || !key.startsWith(draftPrefix) || !key.endsWith(".json")) continue;
+        if (hasKnownClassIds) {
+          const hitsSibling = longerSiblingClassIds.length > 0 && longerSiblingClassIds.some((sibId) => key.startsWith(`drafts/${sibId}_`));
+          if (!hitsSibling) {
+            keysToDelete.add(key);
+            continue;
+          }
+          let matchesClass = false;
+          try {
+            const draftRec = await readJsonObject(bucket, key);
+            if (draftRec?.data && typeof draftRec.data.classId === "string") {
+              matchesClass = draftRec.data.classId === classId;
+            }
+          } catch {
+            matchesClass = false;
+          }
+          if (!matchesClass) continue;
+          keysToDelete.add(key);
+          continue;
+        }
+        let matchesClass = null;
+        try {
+          const draftRec = await readJsonObject(bucket, key);
+          if (draftRec?.data && typeof draftRec.data.classId === "string") {
+            matchesClass = draftRec.data.classId === classId;
+          }
+        } catch {
+          matchesClass = null;
+        }
+        if (matchesClass === false) continue;
+        keysToDelete.add(key);
+      }
+    }
+
+    return await deleteR2KeysBatch(bucket, [...keysToDelete]);
+  }
+
+  if (includeDrafts && typeof options.operatorUsername === "string" && options.operatorUsername && typeof bucket.list !== "function") {
+    keysToDelete.add(draftKey(classId, options.operatorUsername));
+  }
+
+  const deleted = [];
+  for (const key of keysToDelete) {
+    try {
+      await bucket.delete(key);
+      deleted.push(key);
+    } catch {}
+  }
+  return deleted;
+}
+
+async function deleteDraftsForTeachers(env, deletedUsernames) {
+  const bucket = env?.R2;
+  const targets = [...new Set((deletedUsernames || []).filter((u) => typeof u === "string" && u))];
+  if (!bucket || targets.length === 0 || typeof bucket.list !== "function") return [];
+  const targetSet = new Set(targets);
+  const listed = await listAllR2Objects(bucket, "drafts/");
+  const keysToDelete = [];
+  for (const obj of listed) {
+    const key = obj?.key;
+    if (typeof key !== "string" || !key.startsWith("drafts/") || !key.endsWith(".json")) continue;
+    const matchesSuffix = targets.some((u) => key.endsWith(`_${u}.json`));
+    if (!matchesSuffix) continue;
+    try {
+      const draftRec = await readJsonObject(bucket, key);
+      const rawUser = draftRec?.data?.username;
+      const draftUser = typeof rawUser === "string" ? rawUser.normalize("NFKC").trim().toLowerCase() : "";
+      if (draftUser && targetSet.has(draftUser)) {
+        keysToDelete.push(key);
+      }
+    } catch {
+      // Skip unreadable draft rather than risking deleting another teacher's draft
+    }
+  }
+  if (keysToDelete.length === 0) return [];
+  return await deleteR2KeysBatch(bucket, keysToDelete);
+}
+
+async function planCatalogOperations(source, operations) {
   const catalog = structuredClone(source);
+  const createdClassesMap = new Map();
+  const deletedClasses = [];
+  const deletedTeachers = [];
+  const initialClassIds = new Set(Object.keys(source?.classes || {}));
+  const initialTeacherIds = new Set(Object.keys(source?.teachers || {}));
+
   for (const operation of operations) {
     const type = String(operation?.type || "");
     if (type === "catalog.setPasswordPolicy") {
@@ -1102,6 +1446,7 @@ async function applyCatalogOperations(env, source, operations) {
       const classIds = normalizeClassIds(operation.classIds || [], catalog);
       const timestamp = nowIso();
       catalog.teachers[username] = {
+        uid: randomId("t"),
         username,
         password: await createPasswordRecord(operation.password),
         active: true,
@@ -1135,6 +1480,9 @@ async function applyCatalogOperations(env, source, operations) {
       }
       else if (type === "teacher.delete") {
         delete catalog.teachers[username];
+        if (initialTeacherIds.has(username) && !deletedTeachers.includes(username)) {
+          deletedTeachers.push(username);
+        }
         continue;
       }
       else throw new ApiError(400, "UNKNOWN_OPERATION", `不支持的操作：${type}`);
@@ -1147,12 +1495,15 @@ async function applyCatalogOperations(env, source, operations) {
       const classId = normalizeIdentifier(operation.classId, "班级号");
       const name = cleanLabel(operation.name || classId, "班级名称", 60);
       if (catalog.classes[classId]) throw new ApiError(409, "CLASS_EXISTS", "班级号已存在，可在归档列表中恢复。" );
+      if (deletedClasses.some((entry) => entry.classId === classId)) {
+        throw new ApiError(409, "CLASS_OPERATION_CONFLICT", "同一批次不能先删除再重建同一班级。");
+      }
       if (Object.values(catalog.classes).filter((item) => item.active).length >= MAX_CLASSES) {
         throw new ApiError(409, "CLASS_LIMIT", `最多支持 ${MAX_CLASSES} 个有效班级。`);
       }
-      await ensureClassObject(env, classId, name);
       const timestamp = nowIso();
       catalog.classes[classId] = { id: classId, name, active: true, version: 1, createdAt: timestamp, updatedAt: timestamp };
+      createdClassesMap.set(classId, { classId, name });
       continue;
     }
     if (type.startsWith("class.")) {
@@ -1160,7 +1511,12 @@ async function applyCatalogOperations(env, source, operations) {
       const item = catalog.classes[classId];
       if (!item) throw new ApiError(404, "CLASS_NOT_FOUND", "班级不存在。" );
       expectedVersion(item, operation.expectedVersion, "班级");
-      if (type === "class.rename") item.name = cleanLabel(operation.name, "班级名称", 60);
+      if (type === "class.rename") {
+        item.name = cleanLabel(operation.name, "班级名称", 60);
+        if (createdClassesMap.has(classId)) {
+          createdClassesMap.get(classId).name = item.name;
+        }
+      }
       else if (type === "class.archive") item.active = false;
       else if (type === "class.restore") {
         if (!item.active && Object.values(catalog.classes).filter((entry) => entry.active).length >= MAX_CLASSES) {
@@ -1169,6 +1525,7 @@ async function applyCatalogOperations(env, source, operations) {
         item.active = true;
       }
       else if (type === "class.delete") {
+        const knownClassIds = [...new Set([...initialClassIds, ...Object.keys(catalog.classes || {})])];
         delete catalog.classes[classId];
         for (const t of Object.values(catalog.teachers || {})) {
           if (Array.isArray(t?.classIds) && t.classIds.includes(classId)) {
@@ -1177,21 +1534,11 @@ async function applyCatalogOperations(env, source, operations) {
             t.updatedAt = nowIso();
           }
         }
-        try {
-          if (env?.R2) {
-            await env.R2.delete(classKey(classId));
-            await env.R2.delete(classSnapshotsKey(classId));
-            const snapsListing = await env.R2.list({ prefix: `classes/snapshots/${classId}_`, limit: 50 });
-            for (const obj of snapsListing.objects || []) {
-              try { await env.R2.delete(obj.key); } catch {}
-            }
-            const draftListing = await env.R2.list({ prefix: `drafts/${classId}_`, limit: 50 });
-            for (const obj of draftListing.objects || []) {
-              try { await env.R2.delete(obj.key); } catch {}
-            }
-          }
-        } catch {
-          // ignore cleanup failures
+        if (createdClassesMap.has(classId)) {
+          createdClassesMap.delete(classId);
+        }
+        if (initialClassIds.has(classId)) {
+          deletedClasses.push({ classId, knownClassIds });
         }
         continue;
       }
@@ -1202,7 +1549,43 @@ async function applyCatalogOperations(env, source, operations) {
     }
     throw new ApiError(400, "UNKNOWN_OPERATION", `不支持的操作：${type}`);
   }
-  return catalog;
+  return {
+    catalog,
+    createdClasses: [...createdClassesMap.values()],
+    deletedClasses,
+    deletedTeachers,
+  };
+}
+
+async function applyCatalogOperations(env, source, operations) {
+  const planned = await planCatalogOperations(source, operations);
+  const newlyCreatedClassIds = [];
+  try {
+    for (const item of planned.createdClasses) {
+      const res = await ensureClassObject(env, item.classId, item.name);
+      if (res?.created) newlyCreatedClassIds.push(item.classId);
+    }
+  } catch (error) {
+    for (const createdId of newlyCreatedClassIds) {
+      try { await env?.R2?.delete(classKey(createdId)); } catch {}
+    }
+    throw error;
+  }
+  for (const item of planned.deletedClasses) {
+    try {
+      await deleteClassAuxiliaryObjects(env, item.classId, { knownClassIds: item.knownClassIds });
+    } catch {
+      // ignore cleanup failures
+    }
+  }
+  if (planned.deletedTeachers.length > 0) {
+    try {
+      await deleteDraftsForTeachers(env, planned.deletedTeachers);
+    } catch {
+      // ignore cleanup failures
+    }
+  }
+  return planned.catalog;
 }
 
 function publicClassData(value) {
@@ -1357,7 +1740,11 @@ function applyStructureOperations(source, operations) {
       const id = String(operation.id || "");
       const period = (value.periods || []).find((p) => p.id === id);
       if (!period) throw new ApiError(404, "PERIOD_NOT_FOUND", "期次不存在。");
-      period.locked = Boolean(operation.locked);
+      const nextLocked = Boolean(operation.locked);
+      if (period.active === false && nextLocked === false) {
+        throw new ApiError(409, "PERIOD_ARCHIVED", "已归档期次禁止直接解锁，请先恢复期次。");
+      }
+      period.locked = nextLocked;
       continue;
     }
     if (type === "period.archive") {
@@ -1406,6 +1793,11 @@ function applyStructureOperations(source, operations) {
       }
       const periodIndex = value.periods.findIndex((p) => p.id === id);
       if (periodIndex === -1) throw new ApiError(404, "PERIOD_NOT_FOUND", "期次不存在。");
+      const period = value.periods[periodIndex];
+      const activePeriods = value.periods.filter((p) => p.active !== false);
+      if (period.active !== false && activePeriods.length <= 1) {
+        throw new ApiError(409, "PERIOD_CANNOT_DELETE_LAST_ACTIVE", "班级至少须保留一个使用中的期次，无法删除。");
+      }
       const pScores = value.periodScores?.[id]?.personalScores || {};
       const hasScores = Object.values(pScores).some((sub) => Object.keys(sub || {}).length > 0);
       if (hasScores && !operation.force) {
@@ -1542,16 +1934,30 @@ function setCell(container, subjectId, projectId, cell) {
 
 function applyScoreChanges(source, changes, actor, targetPeriodId = null) {
   const value = structuredClone(source);
+  if (targetPeriodId !== null && targetPeriodId !== undefined) {
+    if (typeof targetPeriodId !== "string" || !targetPeriodId || targetPeriodId.length > 64 || RESERVED_OBJECT_KEYS.has(targetPeriodId.toLowerCase())) {
+      throw new ApiError(400, "INVALID_PERIOD_ID", "期次标识无效。");
+    }
+  }
   const periodId = targetPeriodId || value.currentPeriodId || (value.periods?.[0]?.id || "period_default");
+  if (typeof periodId !== "string" || !periodId || RESERVED_OBJECT_KEYS.has(periodId.toLowerCase())) {
+    throw new ApiError(400, "INVALID_PERIOD_ID", "期次标识无效。");
+  }
+  const periodObj = (value.periods || []).find((p) => p.id === periodId);
+  if (!periodObj) {
+    throw new ApiError(404, "PERIOD_NOT_FOUND", "期次不存在。");
+  }
+  if (periodObj.active === false) {
+    throw new ApiError(409, "PERIOD_ARCHIVED", "该期次已归档，请先恢复后再修改积分。");
+  }
+  if (periodObj.locked) {
+    throw new ApiError(409, "PERIOD_LOCKED", "该期次已被锁定，请先解锁后再修改积分。");
+  }
   if (!value.periodScores) value.periodScores = {};
   if (!value.periodScores[periodId]) {
     value.periodScores[periodId] = { personalScores: {}, groupScores: {} };
   }
   const periodTarget = value.periodScores[periodId];
-  const periodObj = (value.periods || []).find((p) => p.id === periodId);
-  if (periodObj?.locked) {
-    throw new ApiError(409, "PERIOD_LOCKED", "该期次已被锁定，请先解锁后再修改积分。");
-  }
 
   const conflicts = [];
   const targets = new Set();
@@ -1575,7 +1981,7 @@ function applyScoreChanges(source, changes, actor, targetPeriodId = null) {
     const container = scope === "student" ? periodTarget.personalScores : periodTarget.groupScores;
     const current = getCell(container, subjectId, projectId);
     if (Number(current.revision || 0) !== expected && current.raw !== raw) {
-      conflicts.push({ scope, subjectId, projectId, localText: raw, current });
+      conflicts.push({ periodId, scope, subjectId, projectId, localText: raw, current });
     }
     prepared.push({ scope, subjectId, projectId, raw, parsed, current });
   }
@@ -1616,7 +2022,18 @@ async function assertClassAccess(env, auth, classId, role = "any") {
 }
 
 async function handleCaptcha(context) {
-  return okResponse(await createCaptcha(context.env, context.request));
+  const { request, env } = context;
+  const clientIp = getClientIp(request);
+  const now = Date.now();
+  const ipGuardKey = await getIpGuardKey(env, clientIp);
+  const ipGuardRecord = await readJsonObject(env.R2, ipGuardKey);
+  const ipBlockedUntil = Number(ipGuardRecord?.data?.blockedUntil || 0);
+  if (ipBlockedUntil > now) {
+    const retryAfter = Math.max(1, Math.ceil((ipBlockedUntil - now) / 1000));
+    throw new ApiError(429, "IP_BLOCKED", "当前网络登录尝试过于频繁，已触发安全保护，请稍后再试。", { retryAfter });
+  }
+  const ipHash = await getIpHash(env, request);
+  return okResponse(await createCaptcha(env, request, ipHash));
 }
 
 async function handleLogin(context) {
@@ -1634,7 +2051,17 @@ async function handleLogin(context) {
     const guardCheck = await checkLoginGuards(env, clientIp, username);
     if (guardCheck.blocked) {
       response = jsonResponse(
-        { ok: false, error: { code: guardCheck.code, message: guardCheck.message, details: { retryAfter: guardCheck.retryAfter } } },
+        {
+          ok: false,
+          error: {
+            code: guardCheck.code,
+            message: guardCheck.message,
+            details: {
+              retryAfter: guardCheck.retryAfter,
+              blockedScope: guardCheck.code === "IP_BLOCKED" ? "ip" : "account",
+            },
+          },
+        },
         429,
         { "Retry-After": String(guardCheck.retryAfter) }
       );
@@ -1644,7 +2071,14 @@ async function handleLogin(context) {
         const failure = await recordLoginFailure(env, clientIp, username);
         extraDelay = failure.progressiveDelay;
         response = jsonResponse(
-          { ok: false, error: { code: "INVALID_CAPTCHA", message: "验证码错误或已过期，请重新获取。", details: { blockedUntil: failure.blockedUntil || 0 } } },
+          {
+            ok: false,
+            error: {
+              code: "INVALID_CAPTCHA",
+              message: "验证码错误或已过期，请重新获取。",
+              details: { blockedUntil: failure.blockedUntil || 0, blockedScope: failure.blockedScope || null },
+            },
+          },
           400
         );
       } else {
@@ -1652,6 +2086,8 @@ async function handleLogin(context) {
         let valid = false;
         let role = "teacher";
         let authVersion = 0;
+        let sessionEpoch = 0;
+        let teacherUid = null;
         if (username === "admin") {
           role = "admin";
           valid = await constantTimeDigestEqual(password, env.ADMIN);
@@ -1661,18 +2097,27 @@ async function handleLogin(context) {
           valid = await verifyPasswordRecord(password, teacher?.password);
           valid = Boolean(valid && teacher?.active);
           authVersion = Number(teacher?.authVersion || 0);
+          sessionEpoch = Number(catalogRecord.data.security?.sessionEpoch || 0);
+          teacherUid = teacher?.uid || null;
         }
         if (!valid) {
           const failure = await recordLoginFailure(env, clientIp, username);
           extraDelay = failure.progressiveDelay;
           response = jsonResponse(
-            { ok: false, error: { code: "INVALID_CREDENTIALS", message: "账号、密码或验证码不正确。", details: { blockedUntil: failure.blockedUntil || 0 } } },
+            {
+              ok: false,
+              error: {
+                code: "INVALID_CREDENTIALS",
+                message: "账号、密码或验证码不正确。",
+                details: { blockedUntil: failure.blockedUntil || 0, blockedScope: failure.blockedScope || null },
+              },
+            },
             401
           );
         } else {
           await clearAccountLoginFailures(env, clientIp, username);
           if (role === "admin") await loadCatalog(env.R2, true);
-          const session = await createSession(env, request, role, username, authVersion);
+          const session = await createSession(env, request, role, username, authVersion, sessionEpoch, teacherUid);
           response = okResponse(
             { role, username, redirect: role === "admin" ? "/admin.html" : "/teacher.html" },
             {},
@@ -1692,7 +2137,7 @@ async function handleLogin(context) {
 }
 
 async function handleSession(context) {
-  const auth = await authenticate(context.env, context.request);
+  const auth = await authenticate(context.env, context.request, null, { allowUnchangedPassword: true });
   const catalogRecord = auth.catalogRecord || (auth.session.role === "teacher" ? await loadCatalog(context.env.R2, false) : null);
   const classes = catalogRecord ? classSummaryForSession(catalogRecord.data, auth.session) : [];
   let initialPasswordChanged = true;
@@ -1716,9 +2161,9 @@ async function handleSession(context) {
 async function handleLogout(context) {
   assertSameOrigin(context.request);
   let auth = null;
-  try { auth = await authenticate(context.env, context.request); } catch { /* Clear stale cookie below. */ }
+  try { auth = await authenticate(context.env, context.request, null, { allowUnchangedPassword: true }); } catch { /* Clear stale cookie below. */ }
   if (auth) {
-    assertCsrf(context.request, auth.session);
+    await assertCsrf(context.request, auth.session);
     await context.env.R2.delete(`sessions/${auth.tokenHash}.json`);
   }
   const response = okResponse({ loggedOut: true });
@@ -1734,7 +2179,7 @@ async function handleAdminCatalogGet(context) {
 
 async function handleAdminCatalogPatch(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   const clientEtag = requireIfMatch(context.request);
   const body = await readRequestJson(context.request);
   const mutationId = assertMutationId(body.mutationId);
@@ -1747,10 +2192,28 @@ async function handleAdminCatalogPatch(context) {
   if (baseRevision !== current.data.revision || clientEtag !== current.etag) {
     throw new ApiError(409, "CATALOG_CONFLICT", "管理数据已更新，请刷新后重试。", { catalog: sanitizeCatalog(current.data), revision: current.data.revision, etag: current.httpEtag });
   }
-  const next = await applyCatalogOperations(context.env, current.data, operations);
+  const planned = await planCatalogOperations(current.data, operations);
+  const next = planned.catalog;
   next.revision = Number(current.data.revision || 0) + 1;
   next.updatedAt = nowIso();
   addReceipt(next, mutationId, payloadHash, auth.session.username, next.revision);
+
+  const newlyCreatedClassIds = [];
+  const rollbackCreatedClasses = async () => {
+    for (const createdId of newlyCreatedClassIds) {
+      try { await context.env.R2.delete(classKey(createdId)); } catch {}
+    }
+  };
+  try {
+    for (const item of planned.createdClasses) {
+      const res = await ensureClassObject(context.env, item.classId, item.name);
+      if (res?.created) newlyCreatedClassIds.push(item.classId);
+    }
+  } catch (error) {
+    await rollbackCreatedClasses();
+    throw error;
+  }
+
   await throttleHotObject(current.data.lastWriteAtMs);
   next.lastWriteAtMs = Date.now();
   let written = null;
@@ -1759,11 +2222,31 @@ async function handleAdminCatalogPatch(context) {
       written = await putJsonObject(context.env.R2, CATALOG_KEY, next, { etagMatches: current.etag });
       break;
     } catch (error) {
-      if (!isRetryableR2Error(error) || attempt === 2) throw new ApiError(503, "R2_WRITE_FAILED", "保存繁忙，请稍后重试。" );
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        await rollbackCreatedClasses();
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存繁忙，请稍后重试。" );
+      }
       await wait(1100 + secureRandomInt(300));
     }
   }
-  if (!written) throw new ApiError(409, "CATALOG_CONFLICT", "管理数据已被其他操作更新，请刷新后重试。" );
+  if (!written) {
+    await rollbackCreatedClasses();
+    throw new ApiError(409, "CATALOG_CONFLICT", "管理数据已被其他操作更新，请刷新后重试。" );
+  }
+  for (const item of planned.deletedClasses) {
+    try {
+      await deleteClassAuxiliaryObjects(context.env, item.classId, { knownClassIds: item.knownClassIds });
+    } catch {
+      // ignore cleanup failures after catalog commit
+    }
+  }
+  if (planned.deletedTeachers.length > 0) {
+    try {
+      await deleteDraftsForTeachers(context.env, planned.deletedTeachers);
+    } catch {
+      // ignore cleanup failures after catalog commit
+    }
+  }
   return okResponse({ catalog: sanitizeCatalog(next), replayed: false }, { revision: next.revision, etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
 }
 
@@ -1804,14 +2287,15 @@ async function loadAnnouncement(bucket) {
   return { ...record, data: sanitizeAnnouncement(record.data) };
 }
 
-async function handleAnnouncementGet(context) {
+async function handleAnnouncementGet(context, requiredRole = null) {
+  await authenticate(context.env, context.request, requiredRole);
   const record = await loadAnnouncement(context.env.R2);
   return okResponse({ announcement: record.data }, { etag: record.httpEtag }, 200, { ETag: record.httpEtag || '""' });
 }
 
 async function handleAdminAnnouncementPut(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   const body = await readRequestJson(context.request);
   if (!body || typeof body !== "object") {
     throw new ApiError(400, "INVALID_ANNOUNCEMENT", "公告数据无效。");
@@ -1857,17 +2341,26 @@ async function handleAdminAnnouncementPut(context) {
 async function handleAdminSecurityGuardsGet(context) {
   await authenticate(context.env, context.request, "admin");
   const listing = await context.env.R2.list({ prefix: "guards/", limit: 100 });
+  const listedObjects = listing?.objects || [];
+  const toScan = listedObjects.slice(0, GUARD_LIST_MAX_READS);
   const now = Date.now();
   const guards = [];
-  for (const obj of listing.objects || []) {
+  const expiredKeys = [];
+  for (const obj of toScan) {
     const record = await readJsonObject(context.env.R2, obj.key);
-    if (!record?.data) continue;
+    if (!record?.data) {
+      expiredKeys.push(obj.key);
+      continue;
+    }
     const data = record.data;
-    const failures = Array.isArray(data.failures)
-      ? data.failures.map(Number).filter((v) => v > now - LOGIN_WINDOW_MS)
-      : [];
     const blockedUntil = Number(data.blockedUntil || 0);
     const blocked = blockedUntil > now;
+    const prevAnchor = Number(data.windowAnchor || 0);
+    const effectiveAnchor = (!blocked && blockedUntil > 0) ? Math.max(prevAnchor, blockedUntil) : prevAnchor;
+    const cutoff = Math.max(now - LOGIN_WINDOW_MS, effectiveAnchor);
+    const failures = Array.isArray(data.failures)
+      ? data.failures.map(Number).filter((v) => Number.isFinite(v) && v > cutoff)
+      : [];
     if (blocked || failures.length > 0) {
       const keyShort = obj.key.replace(/^guards\//, "").replace(/\.json$/, "");
       guards.push({
@@ -1881,30 +2374,54 @@ async function handleAdminSecurityGuardsGet(context) {
         retryAfter: blocked ? Math.max(1, Math.ceil((blockedUntil - now) / 1000)) : 0,
         updatedAt: data.updatedAt || "",
       });
+    } else {
+      expiredKeys.push(obj.key);
     }
   }
-  return okResponse({ guards });
+  if (expiredKeys.length > 0) {
+    try {
+      await deleteR2KeysBatch(context.env.R2, expiredKeys);
+    } catch {}
+  }
+  const truncated = Boolean(listing?.truncated) || listedObjects.length > GUARD_LIST_MAX_READS;
+  return okResponse({
+    guards,
+    truncated,
+    totalListed: listedObjects.length,
+  });
 }
 
 async function handleAdminSecurityGuardsClear(context) {
   const auth = await authenticate(context.env, context.request, "admin");
   assertSameOrigin(context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   const body = await readRequestJson(context.request);
   let cleared = 0;
+  let remaining = 0;
   if (body?.all) {
-    const listing = await context.env.R2.list({ prefix: "guards/", limit: 500 });
-    for (const obj of listing.objects || []) {
-      await context.env.R2.delete(obj.key);
-      cleared += 1;
+    const allObjects = await listAllR2Objects(context.env.R2, "guards/");
+    const allKeys = allObjects.map((obj) => obj?.key).filter(Boolean);
+    const batchKeys = allKeys.slice(0, GUARD_CLEAR_MAX_KEYS);
+    if (batchKeys.length > 0) {
+      await deleteR2KeysBatch(context.env.R2, batchKeys);
     }
-  } else if (typeof body?.key === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(body.key)) {
+    cleared = batchKeys.length;
+    remaining = Math.max(0, allKeys.length - batchKeys.length);
+  } else if (typeof body?.key === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(body.key)) {
     await context.env.R2.delete(`guards/${body.key}.json`);
     cleared = 1;
   } else {
     throw new ApiError(400, "INVALID_PARAMS", "参数无效。");
   }
-  return okResponse({ cleared });
+  return okResponse({ cleared, remaining });
+}
+
+function normalizeSnapshotId(value) {
+  const id = typeof value === "string" ? value.trim() : "";
+  if (!/^snap_[A-Za-z0-9_-]{3,80}$/.test(id)) {
+    throw new ApiError(400, "INVALID_SNAPSHOT_ID", "快照 ID 格式无效。");
+  }
+  return id;
 }
 
 function defaultSnapshotsIndex() {
@@ -1915,36 +2432,56 @@ function defaultSnapshotsIndex() {
   };
 }
 
-async function loadSnapshotsIndex(bucket) {
+async function loadSnapshotsIndexWithMeta(bucket) {
   const record = await readJsonObject(bucket, SNAPSHOTS_KEY);
   if (!record || !record.data || typeof record.data !== "object") {
-    return defaultSnapshotsIndex();
+    return { data: defaultSnapshotsIndex(), etag: null, exists: false };
   }
   const data = record.data;
   return {
-    schemaVersion: 1,
-    updatedAt: data.updatedAt || nowIso(),
-    snapshots: Array.isArray(data.snapshots) ? data.snapshots : [],
+    data: {
+      schemaVersion: 1,
+      updatedAt: data.updatedAt || nowIso(),
+      snapshots: Array.isArray(data.snapshots) ? data.snapshots : [],
+    },
+    etag: record.etag || null,
+    exists: true,
   };
 }
 
-async function saveSnapshotsIndex(bucket, indexData) {
-  indexData.updatedAt = nowIso();
-  await putJsonObject(bucket, SNAPSHOTS_KEY, indexData);
+async function loadSnapshotsIndex(bucket) {
+  const loaded = await loadSnapshotsIndexWithMeta(bucket);
+  return loaded.data;
 }
 
-async function clearAllTeacherSessions(env) {
+async function saveSnapshotsIndex(bucket, indexData, expectedEtag = undefined) {
+  indexData.updatedAt = nowIso();
+  const condition = expectedEtag === undefined
+    ? undefined
+    : (expectedEtag ? { etagMatches: expectedEtag } : new Headers({ "If-None-Match": "*" }));
+  return putJsonObject(bucket, SNAPSHOTS_KEY, indexData, condition);
+}
+
+async function clearAllTeacherSessions(env, maxReads = 20) {
   try {
-    const listing = await env.R2.list({ prefix: "sessions/", limit: 500 });
-    for (const obj of listing.objects || []) {
+    if (typeof env?.R2?.list !== "function") return 0;
+    const listing = await env.R2.list({ prefix: "sessions/", limit: maxReads });
+    const toDelete = [];
+    for (const obj of (listing.objects || []).slice(0, maxReads)) {
       try {
         const record = await readJsonObject(env.R2, obj.key);
         if (record?.data?.role === "teacher") {
-          await env.R2.delete(obj.key);
+          toDelete.push(obj.key);
         }
       } catch {}
     }
-  } catch {}
+    if (toDelete.length > 0) {
+      await deleteR2KeysBatch(env.R2, toDelete);
+    }
+    return toDelete.length;
+  } catch {
+    return 0;
+  }
 }
 
 async function createFullBackupPayload(env, options = {}) {
@@ -2003,7 +2540,7 @@ async function createFullBackupPayload(env, options = {}) {
   };
 }
 
-async function createSnapshot(env, note, isAuto = false) {
+async function createSnapshot(env, note, isAuto = false, options = {}) {
   const payload = await createFullBackupPayload(env, {
     note,
     isAuto,
@@ -2015,9 +2552,8 @@ async function createSnapshot(env, note, isAuto = false) {
   const key = `snapshots/${id}.json`;
   const sizeBytes = encoder.encode(JSON.stringify(payload)).byteLength;
 
-  await putJsonObject(env.R2, key, payload);
+  await putJsonObject(env.R2, key, payload, new Headers({ "If-None-Match": "*" }));
 
-  const indexData = await loadSnapshotsIndex(env.R2);
   const metaEntry = {
     id,
     note: payload.meta.note,
@@ -2028,48 +2564,138 @@ async function createSnapshot(env, note, isAuto = false) {
     summary: payload.meta.summary,
   };
 
-  indexData.snapshots.unshift(metaEntry);
-  await saveSnapshotsIndex(env.R2, indexData);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = await loadSnapshotsIndexWithMeta(env.R2);
+    let toDelete = [];
+    let nextSnapshots;
+    if (isAuto) {
+      let keptAutoCount = 1;
+      const keptExisting = [];
+      for (const snap of loaded.data.snapshots) {
+        if (snap && snap.isAuto) {
+          if (keptAutoCount < MAX_ADMIN_AUTO_SNAPSHOTS) {
+            keptExisting.push(snap);
+            keptAutoCount += 1;
+          } else {
+            toDelete.push(snap);
+          }
+        } else {
+          keptExisting.push(snap);
+        }
+      }
+      nextSnapshots = [metaEntry, ...keptExisting];
+    } else {
+      nextSnapshots = [metaEntry, ...loaded.data.snapshots];
+    }
+    const nextIndex = {
+      ...loaded.data,
+      snapshots: nextSnapshots,
+    };
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
+      if (written) {
+        if (toDelete.length > 0) {
+          const deleteKeys = toDelete
+            .map((snap) => (typeof snap?.id === "string" && /^snap_[A-Za-z0-9_-]{3,80}$/.test(snap.id) ? `snapshots/${snap.id}.json` : ""))
+            .filter(Boolean);
+          if (deleteKeys.length > 0) {
+            try { await deleteR2KeysBatch(env.R2, deleteKeys); } catch {}
+          }
+        }
+        return options.returnPayload ? { metaEntry, payload } : metaEntry;
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        try { await env.R2.delete(key); } catch {}
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存快照索引失败，请稍后重试。");
+      }
+    }
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
+  }
 
-  return metaEntry;
+  try { await env.R2.delete(key); } catch {}
+  throw new ApiError(409, "SNAPSHOT_CONFLICT", "快照索引正在并发更新，请稍后重试。");
 }
 
 async function deleteSnapshot(env, snapshotId) {
-  const indexData = await loadSnapshotsIndex(env.R2);
-  const found = indexData.snapshots.find((s) => s.id === snapshotId);
-  if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+  const safeId = normalizeSnapshotId(snapshotId);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = await loadSnapshotsIndexWithMeta(env.R2);
+    const found = loaded.data.snapshots.find((s) => s.id === safeId);
+    if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
 
-  try {
-    await env.R2.delete(`snapshots/${snapshotId}.json`);
-  } catch {}
-
-  indexData.snapshots = indexData.snapshots.filter((s) => s.id !== snapshotId);
-  await saveSnapshotsIndex(env.R2, indexData);
-  return { deleted: true, id: snapshotId };
+    const nextIndex = {
+      ...loaded.data,
+      snapshots: loaded.data.snapshots.filter((s) => s.id !== safeId),
+    };
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
+      if (written) {
+        try {
+          await env.R2.delete(`snapshots/${safeId}.json`);
+        } catch {}
+        return { deleted: true, id: safeId };
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "删除快照索引失败，请稍后重试。");
+      }
+    }
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
+  }
+  throw new ApiError(409, "SNAPSHOT_CONFLICT", "快照索引正在并发更新，请稍后重试。");
 }
 
 async function updateSnapshotNote(env, snapshotId, newNote) {
-  const indexData = await loadSnapshotsIndex(env.R2);
-  const found = indexData.snapshots.find((s) => s.id === snapshotId);
-  if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
-
+  const safeId = normalizeSnapshotId(snapshotId);
   const note = cleanLabel(newNote, "快照备注", 100);
-  found.note = note;
+  let updatedEntry = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = await loadSnapshotsIndexWithMeta(env.R2);
+    const found = loaded.data.snapshots.find((s) => s.id === safeId);
+    if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+
+    const nextEntry = { ...found, note };
+    const nextIndex = {
+      ...loaded.data,
+      snapshots: loaded.data.snapshots.map((s) => (s.id === safeId ? nextEntry : s)),
+    };
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
+      if (written) {
+        updatedEntry = nextEntry;
+        break;
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "更新快照备注失败，请稍后重试。");
+      }
+    }
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
+  }
+  if (!updatedEntry) {
+    throw new ApiError(409, "SNAPSHOT_CONFLICT", "快照索引正在并发更新，请稍后重试。");
+  }
 
   try {
-    const snapRecord = await readJsonObject(env.R2, `snapshots/${snapshotId}.json`);
+    const snapRecord = await readJsonObject(env.R2, `snapshots/${safeId}.json`);
     if (snapRecord?.data?.meta) {
       snapRecord.data.meta.note = note;
-      await putJsonObject(env.R2, `snapshots/${snapshotId}.json`, snapRecord.data);
+      await putJsonObject(env.R2, `snapshots/${safeId}.json`, snapRecord.data, { etagMatches: snapRecord.etag });
     }
   } catch {}
 
-  await saveSnapshotsIndex(env.R2, indexData);
-  return found;
+  return updatedEntry;
 }
 
-async function restoreFullBackupPayload(env, payload, options = {}) {
-  if (!payload || typeof payload !== "object") {
+const RESTORE_CLASS_BATCH_LIMIT = 8;
+const RESTORE_ORPHAN_BATCH_LIMIT = 5;
+
+function prepareFullBackupPayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new ApiError(400, "INVALID_BACKUP", "备份文件内容格式无效。");
   }
   if (!payload.meta || payload.meta.app !== "Cloud-Score") {
@@ -2078,64 +2704,163 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
   if (Number(payload.meta.schemaVersion || 1) > APP_SCHEMA_VERSION) {
     throw new ApiError(503, "SCHEMA_TOO_NEW", "该备份数据版本高于当前程序支持版本。");
   }
-  if (!payload.catalog || typeof payload.catalog !== "object") {
+  if (!payload.catalog || typeof payload.catalog !== "object" || Array.isArray(payload.catalog)) {
     throw new ApiError(400, "INVALID_BACKUP", "备份缺少系统目录数据。");
   }
-  if (!payload.classes || typeof payload.classes !== "object") {
+  if (!payload.classes || typeof payload.classes !== "object" || Array.isArray(payload.classes)) {
     throw new ApiError(400, "INVALID_BACKUP", "备份缺少班级数据。");
   }
 
-  // 1. Take automatic safety snapshot of CURRENT LIVE DATA before modifying anything!
+  const targetCatalog = validateAndNormalizeCatalogPayload(payload.catalog, "INVALID_BACKUP");
+  const targetClassIds = Object.keys(targetCatalog.classes || {});
+  const migratedClasses = {};
+  for (const classId of targetClassIds) {
+    const rawClassData = payload.classes[classId];
+    if (rawClassData !== undefined && (!rawClassData || typeof rawClassData !== "object" || Array.isArray(rawClassData))) {
+      throw new ApiError(400, "INVALID_BACKUP", `备份中班级 ${classId} 数据格式无效。`);
+    }
+    const fallbackName = targetCatalog.classes[classId]?.name || classId;
+    migratedClasses[classId] = migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName);
+  }
+  return { targetCatalog, targetClassIds, migratedClasses };
+}
+
+function mergeRestoredCatalogSecurity(currentCatalog, targetCatalog) {
+  const targetSec = targetCatalog?.security && typeof targetCatalog.security === "object" && !Array.isArray(targetCatalog.security)
+    ? { ...targetCatalog.security }
+    : {};
+  const curMasterKey = currentCatalog?.security?.backupMasterKey;
+  const targetMasterKey = targetSec.backupMasterKey;
+  const hasValidTargetKey = typeof targetMasterKey === "string" && /^[0-9a-fA-F]{64}$/.test(targetMasterKey);
+  const hasValidCurrentKey = typeof curMasterKey === "string" && /^[0-9a-fA-F]{64}$/.test(curMasterKey);
+  if (!hasValidTargetKey && hasValidCurrentKey) {
+    targetSec.backupMasterKey = curMasterKey.toLowerCase();
+  } else if (hasValidTargetKey) {
+    targetSec.backupMasterKey = targetMasterKey.toLowerCase();
+  }
+  const nextSessionEpoch = Math.max(
+    Number(currentCatalog?.security?.sessionEpoch || 0),
+    Number(targetSec.sessionEpoch || 0),
+  ) + 1;
+  targetSec.sessionEpoch = nextSessionEpoch;
+  return targetSec;
+}
+
+function applyRestoredClassRevisions(migrated, existingClassData) {
+  const existingRev = Number(existingClassData?.revision || 0);
+  const migratedRev = Number(migrated?.revision || 0);
+  const existingStructRev = Number(existingClassData?.structureRevision || 0);
+  const migratedStructRev = Number(migrated?.structureRevision || 0);
+  migrated.revision = Math.max(
+    Number.isFinite(existingRev) ? existingRev : 0,
+    Number.isFinite(migratedRev) ? migratedRev : 0,
+  ) + 1;
+  migrated.structureRevision = Math.max(
+    Number.isFinite(existingStructRev) ? existingStructRev : 0,
+    Number.isFinite(migratedStructRev) ? migratedStructRev : 0,
+  ) + 1;
+  return migrated;
+}
+
+async function deleteDraftsForClasses(env, targetClassIds, knownClassIds = []) {
+  const bucket = env?.R2;
+  if (!bucket || typeof bucket.list !== "function") return [];
+  const cleanSet = new Set((targetClassIds || []).filter((id) => typeof id === "string" && id));
+  if (cleanSet.size === 0) return [];
+  const allKnown = [...new Set([...(knownClassIds || []), ...cleanSet])].filter((id) => typeof id === "string" && id);
+  const excludedKnown = allKnown.filter((id) => !cleanSet.has(id));
+  const listed = await listAllR2Objects(bucket, "drafts/");
+  const keysToDelete = [];
+  for (const obj of listed) {
+    const key = obj?.key;
+    if (typeof key !== "string" || !key.startsWith("drafts/") || !key.endsWith(".json")) continue;
+    const matchedCleanIds = [];
+    for (const cid of cleanSet) {
+      if (key.startsWith(`drafts/${cid}_`)) matchedCleanIds.push(cid);
+    }
+    if (matchedCleanIds.length === 0) continue;
+    const collidesWithExcluded = excludedKnown.some((otherId) =>
+      matchedCleanIds.some((cid) => otherId.startsWith(`${cid}_`)) && key.startsWith(`drafts/${otherId}_`),
+    );
+    if (collidesWithExcluded) {
+      try {
+        const rec = await readJsonObject(bucket, key);
+        const draftCid = typeof rec?.data?.classId === "string" ? rec.data.classId : null;
+        if (!draftCid || !cleanSet.has(draftCid)) continue;
+      } catch {
+        continue;
+      }
+    }
+    keysToDelete.push(key);
+  }
+  if (keysToDelete.length === 0) return [];
+  return await deleteR2KeysBatch(bucket, keysToDelete);
+}
+
+async function restoreFullBackupPayload(env, payload, options = {}) {
+  // Validate catalog & ALL classes via migrateClass BEFORE mutating anything or creating a safety snapshot
+  const { targetCatalog, targetClassIds, migratedClasses } = prepareFullBackupPayload(payload);
+
+  // 1. Take automatic safety snapshot of CURRENT LIVE DATA before modifying anything (reuse live classes!)
   let safetySnapshot = null;
+  let liveClassesMap = {};
   try {
-    safetySnapshot = await createSnapshot(env, "[系统自动] 覆盖前急救快照", true);
+    const snapRes = await createSnapshot(env, "[系统自动] 覆盖前急救快照", true, { returnPayload: true });
+    safetySnapshot = snapRes.metaEntry;
+    liveClassesMap = snapRes.payload?.classes || {};
   } catch (err) {
     console.error("Auto safety snapshot failed:", err);
   }
 
-  // 2. Identify current classes vs target classes for orphaned classes cleanup
+  // 2. Identify current classes vs target classes for revision bump & orphaned classes cleanup
   const currentCatalogRecord = await loadCatalog(env.R2, true);
   const currentCatalog = currentCatalogRecord.data;
   const currentClassIds = Object.keys(currentCatalog.classes || {});
+  const currentClassSet = new Set(currentClassIds);
 
-  const targetCatalog = migrateCatalog(payload.catalog);
-  const targetClassIds = Object.keys(targetCatalog.classes || {});
-
-  // 3. Overwrite target classes
+  // 3. Overwrite target classes with monotonic revision & structureRevision
   await Promise.all(
     targetClassIds.map(async (classId) => {
-      const rawClassData = payload.classes[classId] || defaultClass(classId, targetCatalog.classes[classId]?.name || classId);
-      const migrated = migrateClass(rawClassData, classId, targetCatalog.classes[classId]?.name || classId);
+      let existingData = liveClassesMap[classId] || null;
+      if (!existingData && currentClassSet.has(classId)) {
+        try {
+          const existingRec = await readJsonObject(env.R2, classKey(classId));
+          existingData = existingRec?.data || null;
+        } catch {}
+      }
+      const migrated = applyRestoredClassRevisions(migratedClasses[classId], existingData);
       migrated.updatedAt = nowIso();
       migrated.lastWriteAtMs = Date.now();
       await putJsonObject(env.R2, classKey(classId), migrated);
-    })
+    }),
   );
 
-  // 4. Delete orphaned classes
+  // 4. Clean cloud drafts for BOTH target and orphaned classes, then delete orphaned class objects & snapshots
   const orphanedClassIds = currentClassIds.filter((id) => !targetClassIds.includes(id));
+  const allKnownClassIds = [...new Set([...currentClassIds, ...targetClassIds])];
+  try {
+    await deleteDraftsForClasses(env, allKnownClassIds, allKnownClassIds);
+  } catch {}
   await Promise.all(
     orphanedClassIds.map(async (classId) => {
       try {
-        await env.R2.delete(classKey(classId));
-        await env.R2.delete(classSnapshotsKey(classId));
-        const snapsListing = await env.R2.list({ prefix: `classes/snapshots/${classId}_`, limit: 50 });
-        for (const obj of snapsListing.objects || []) {
-          try { await env.R2.delete(obj.key); } catch {}
-        }
-        const draftListing = await env.R2.list({ prefix: `drafts/${classId}_`, limit: 50 });
-        for (const obj of draftListing.objects || []) {
-          try { await env.R2.delete(obj.key); } catch {}
-        }
+        await deleteClassAuxiliaryObjects(env, classId, { includeDrafts: false, knownClassIds: allKnownClassIds });
       } catch {}
-    })
+    }),
   );
 
-  // 5. Overwrite catalog
-  targetCatalog.revision = (Number(currentCatalog.revision) || 0) + 1;
+  // 5. Overwrite catalog via CAS, preserving backupMasterKey and bumping sessionEpoch & revision
+  targetCatalog.security = mergeRestoredCatalogSecurity(currentCatalog, targetCatalog);
+  targetCatalog.revision = Math.max(Number(currentCatalog.revision || 0), Number(targetCatalog.revision || 0)) + 1;
   targetCatalog.updatedAt = nowIso();
   targetCatalog.lastWriteAtMs = Date.now();
-  await putJsonObject(env.R2, CATALOG_KEY, targetCatalog);
+  const catalogCondition = currentCatalogRecord.etag
+    ? { etagMatches: currentCatalogRecord.etag }
+    : new Headers({ "If-None-Match": "*" });
+  const catalogWritten = await putJsonObject(env.R2, CATALOG_KEY, targetCatalog, catalogCondition);
+  if (!catalogWritten) {
+    throw new ApiError(409, "RESTORE_CONFLICT", "恢复期间系统目录已被并发修改，请刷新后重试。");
+  }
 
   // 6. Optionally restore announcement
   if (options.restoreAnnouncement && payload.announcement && typeof payload.announcement === "object") {
@@ -2144,9 +2869,6 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
       await putJsonObject(env.R2, ANNOUNCEMENT_KEY, sanitized);
     } catch {}
   }
-
-  // 7. Clear all teacher sessions
-  await clearAllTeacherSessions(env);
 
   return {
     restored: true,
@@ -2197,21 +2919,23 @@ async function handleAdminSnapshotsGet(context) {
 
 async function handleAdminSnapshotsPost(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request);
-  const note = typeof body.note === "string" && body.note.trim() ? cleanLabel(body.note, "快照备注", 100) : "手动快照";
-  const snapshot = await createSnapshot(context.env, note, false);
+  const isAuto = body.isAuto === true;
+  const note = typeof body.note === "string" && body.note.trim()
+    ? cleanLabel(body.note, "快照备注", 100)
+    : (isAuto ? "[系统自动] 覆盖前急救快照" : "手动快照");
+  const snapshot = await createSnapshot(context.env, note, isAuto);
   return okResponse({ snapshot }, {}, 201);
 }
 
 async function handleAdminSnapshotsPatch(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const note = cleanLabel(body.note || "", "快照备注", 100);
   const updated = await updateSnapshotNote(context.env, snapshotId, note);
   return okResponse({ snapshot: updated });
@@ -2219,22 +2943,20 @@ async function handleAdminSnapshotsPatch(context) {
 
 async function handleAdminSnapshotsDelete(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const result = await deleteSnapshot(context.env, snapshotId);
   return okResponse(result);
 }
 
 async function handleAdminSnapshotsRestore(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const record = await readJsonObject(context.env.R2, `snapshots/${snapshotId}.json`);
   if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
   const result = await restoreFullBackupPayload(context.env, record.data, {
@@ -2246,7 +2968,9 @@ async function handleAdminSnapshotsRestore(context) {
 async function handleAdminBackupExport(context) {
   await authenticate(context.env, context.request, "admin");
   const url = new URL(context.request.url);
-  const snapshotId = url.searchParams.get("snapshotId");
+  const snapshotId = url.searchParams.has("snapshotId")
+    ? normalizeSnapshotId(url.searchParams.get("snapshotId"))
+    : null;
   let payload;
   let filename;
   if (snapshotId) {
@@ -2260,20 +2984,23 @@ async function handleAdminBackupExport(context) {
     filename = `cloud-score-backup-${dateStr}.json`;
   }
 
+  const safeFilename = String(filename).replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "_") || "cloud-score-backup.json";
   const jsonStr = JSON.stringify(payload, null, 2);
   return new Response(jsonStr, {
     status: 200,
     headers: apiHeaders({
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store",
+      "Content-Disposition": `attachment; filename="${safeFilename}"`,
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "X-Download-Options": "noopen",
     }),
   });
 }
 
 async function handleAdminBackupImport(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
   const backup = body.backup || body;
@@ -2281,6 +3008,286 @@ async function handleAdminBackupImport(context) {
     restoreAnnouncement: Boolean(body.restoreAnnouncement),
   });
   return okResponse(result);
+}
+
+async function handleAdminRestorePrepare(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+
+  let targetCatalog;
+  if (body.snapshotId !== undefined && body.snapshotId !== null && body.snapshotId !== "") {
+    const snapshotId = normalizeSnapshotId(body.snapshotId);
+    const record = await readJsonObject(context.env.R2, `snapshots/${snapshotId}.json`);
+    if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
+    const prepared = prepareFullBackupPayload(record.data);
+    targetCatalog = prepared.targetCatalog;
+  } else {
+    const backupLike = body.backup && typeof body.backup === "object" && !Array.isArray(body.backup) ? body.backup : body;
+    const meta = backupLike.meta;
+    if (meta !== undefined) {
+      if (!meta || typeof meta !== "object" || Array.isArray(meta) || meta.app !== "Cloud-Score") {
+        throw new ApiError(400, "INVALID_BACKUP", "非本系统 (Cloud-Score) 的有效备份文件。");
+      }
+      if (Number(meta.schemaVersion || 1) > APP_SCHEMA_VERSION) {
+        throw new ApiError(503, "SCHEMA_TOO_NEW", "该备份数据版本高于当前程序支持版本。");
+      }
+    }
+    if (backupLike.classes !== undefined) {
+      const prepared = prepareFullBackupPayload({
+        meta: meta || { app: "Cloud-Score", schemaVersion: APP_SCHEMA_VERSION },
+        catalog: backupLike.catalog,
+        classes: backupLike.classes,
+      });
+      targetCatalog = prepared.targetCatalog;
+    } else {
+      targetCatalog = validateAndNormalizeCatalogPayload(backupLike.catalog, "INVALID_BACKUP");
+      if (body.classIds !== undefined) {
+        if (!Array.isArray(body.classIds)) {
+          throw new ApiError(400, "INVALID_BACKUP", "备份班级清单格式无效。");
+        }
+        for (const cid of body.classIds) normalizeIdentifier(cid, "班级号");
+      }
+    }
+  }
+
+  const currentCatalogRecord = await loadCatalog(context.env.R2, true);
+  const currentCatalog = currentCatalogRecord.data;
+  const targetClassIds = Object.keys(targetCatalog.classes || {});
+  const currentClassIds = Object.keys(currentCatalog.classes || {});
+  const targetSet = new Set(targetClassIds);
+  const orphanedClassIds = currentClassIds.filter((id) => !targetSet.has(id));
+
+  return okResponse({
+    expectedCatalogRevision: Number(currentCatalog.revision || 0),
+    targetClassIds,
+    orphanedClassIds,
+    batchLimit: RESTORE_CLASS_BATCH_LIMIT,
+    orphanBatchLimit: RESTORE_ORPHAN_BATCH_LIMIT,
+  });
+}
+
+async function handleAdminRestoreBatch(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+
+  const itemsToProcess = [];
+  if (body.snapshotId !== undefined && body.snapshotId !== null && body.snapshotId !== "") {
+    const snapshotId = normalizeSnapshotId(body.snapshotId);
+    if (!Array.isArray(body.classIds) || body.classIds.length < 1 || body.classIds.length > RESTORE_CLASS_BATCH_LIMIT) {
+      throw new ApiError(400, "INVALID_RESTORE_BATCH", `单批恢复班级数须为 1–${RESTORE_CLASS_BATCH_LIMIT}。`);
+    }
+    const classIds = [...new Set(body.classIds.map((id) => normalizeIdentifier(id, "班级号")))];
+    const record = await readJsonObject(context.env.R2, `snapshots/${snapshotId}.json`);
+    if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
+    const snap = record.data;
+    if (!snap.meta || snap.meta.app !== "Cloud-Score") {
+      throw new ApiError(400, "INVALID_BACKUP", "非本系统 (Cloud-Score) 的有效快照文件。");
+    }
+    if (Number(snap.meta.schemaVersion || 1) > APP_SCHEMA_VERSION) {
+      throw new ApiError(503, "SCHEMA_TOO_NEW", "该快照数据版本高于当前程序支持版本。");
+    }
+    if (!snap.catalog || typeof snap.catalog !== "object" || !snap.classes || typeof snap.classes !== "object") {
+      throw new ApiError(400, "INVALID_BACKUP", "快照内容缺失目录或班级数据。");
+    }
+    const targetCatalog = validateAndNormalizeCatalogPayload(snap.catalog, "INVALID_BACKUP");
+    for (const classId of classIds) {
+      if (!Object.hasOwn(targetCatalog.classes || {}, classId)) {
+        throw new ApiError(400, "INVALID_RESTORE_BATCH", `快照目录中不包含班级 ${classId}。`);
+      }
+      const rawClassData = snap.classes[classId];
+      if (rawClassData !== undefined && (!rawClassData || typeof rawClassData !== "object" || Array.isArray(rawClassData))) {
+        throw new ApiError(400, "INVALID_BACKUP", `快照中班级 ${classId} 数据格式无效。`);
+      }
+      const fallbackName = targetCatalog.classes[classId]?.name || classId;
+      itemsToProcess.push({
+        classId,
+        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName),
+      });
+    }
+  } else {
+    const rawClasses = body.classes;
+    if (!rawClasses || typeof rawClasses !== "object" || Array.isArray(rawClasses)) {
+      throw new ApiError(400, "INVALID_RESTORE_BATCH", "恢复批次缺少 classes 对象。");
+    }
+    const entries = Object.entries(rawClasses);
+    if (entries.length < 1 || entries.length > RESTORE_CLASS_BATCH_LIMIT) {
+      throw new ApiError(400, "INVALID_RESTORE_BATCH", `单批恢复班级数须为 1–${RESTORE_CLASS_BATCH_LIMIT}。`);
+    }
+    const classNames = body.classNames && typeof body.classNames === "object" && !Array.isArray(body.classNames)
+      ? body.classNames
+      : {};
+    const seenIds = new Set();
+    for (const [rawId, rawClassData] of entries) {
+      const classId = normalizeIdentifier(rawId, "班级号");
+      if (seenIds.has(classId)) {
+        throw new ApiError(400, "INVALID_RESTORE_BATCH", `恢复批次包含重复班级 ${classId}。`);
+      }
+      seenIds.add(classId);
+      if (rawClassData !== undefined && rawClassData !== null && (typeof rawClassData !== "object" || Array.isArray(rawClassData))) {
+        throw new ApiError(400, "INVALID_BACKUP", `备份中班级 ${classId} 数据格式无效。`);
+      }
+      const fallbackName = typeof classNames[classId] === "string" && classNames[classId].trim()
+        ? classNames[classId].trim()
+        : (typeof rawClassData?.name === "string" && rawClassData.name.trim() ? rawClassData.name.trim() : classId);
+      itemsToProcess.push({
+        classId,
+        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName),
+      });
+    }
+  }
+
+  // Read existing class revisions in parallel (<= 8 gets) then write in parallel (<= 8 puts)
+  const existingEntries = await Promise.all(
+    itemsToProcess.map(async (item) => {
+      try {
+        const rec = await readJsonObject(context.env.R2, classKey(item.classId));
+        return rec?.data || null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  const stamp = nowIso();
+  const nowMs = Date.now();
+  await Promise.all(
+    itemsToProcess.map(async (item, index) => {
+      applyRestoredClassRevisions(item.migrated, existingEntries[index]);
+      item.migrated.updatedAt = stamp;
+      item.migrated.lastWriteAtMs = nowMs;
+      await putJsonObject(context.env.R2, classKey(item.classId), item.migrated);
+    }),
+  );
+
+  return okResponse({
+    writtenClassIds: itemsToProcess.map((item) => item.classId),
+  });
+}
+
+async function handleAdminRestoreCleanup(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request);
+  const phase = String(body.phase || "");
+
+  if (phase === "drafts") {
+    const rawIds = Array.isArray(body.classIds) ? body.classIds : [];
+    const classIds = [...new Set(rawIds.map((id) => normalizeIdentifier(id, "班级号")))];
+    if (classIds.length > 100) {
+      throw new ApiError(400, "INVALID_CLEANUP_BATCH", "单次草稿清理班级数过多。");
+    }
+    const currentCatalogRecord = await loadCatalog(context.env.R2, false);
+    const allKnownClassIds = [...new Set([...Object.keys(currentCatalogRecord.data.classes || {}), ...classIds])];
+    const deleted = await deleteDraftsForClasses(context.env, classIds, allKnownClassIds);
+    return okResponse({
+      phase: "drafts",
+      deletedDraftsCount: deleted.length,
+    });
+  }
+
+  if (phase === "orphans") {
+    const rawIds = Array.isArray(body.classIds) ? body.classIds : [];
+    if (rawIds.length < 1 || rawIds.length > RESTORE_ORPHAN_BATCH_LIMIT) {
+      throw new ApiError(400, "INVALID_CLEANUP_BATCH", `单批孤立班级清理数量须为 1–${RESTORE_ORPHAN_BATCH_LIMIT}。`);
+    }
+    const classIds = [...new Set(rawIds.map((id) => normalizeIdentifier(id, "班级号")))];
+    const targetClassIds = Array.isArray(body.targetClassIds)
+      ? [...new Set(body.targetClassIds.map((id) => normalizeIdentifier(id, "班级号")))]
+      : [];
+    const targetSet = new Set(targetClassIds);
+    for (const cid of classIds) {
+      if (targetSet.has(cid)) {
+        throw new ApiError(400, "INVALID_CLEANUP_TARGET", `班级 ${cid} 属于恢复目标班级，禁止作为孤立班级清理。`);
+      }
+    }
+    const currentCatalogRecord = await loadCatalog(context.env.R2, false);
+    const allKnownClassIds = [...new Set([...Object.keys(currentCatalogRecord.data.classes || {}), ...classIds, ...targetClassIds])];
+    await Promise.all(
+      classIds.map(async (cid) => {
+        try {
+          await deleteClassAuxiliaryObjects(context.env, cid, { includeDrafts: false, knownClassIds: allKnownClassIds });
+        } catch {}
+      }),
+    );
+    return okResponse({
+      phase: "orphans",
+      cleanedClassIds: classIds,
+    });
+  }
+
+  throw new ApiError(400, "INVALID_CLEANUP_PHASE", "不支持的恢复清理阶段。");
+}
+
+async function handleAdminRestoreCommit(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  assertSameOrigin(context.request);
+  const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
+  const expectedCatalogRevision = requireBaseRevision(body.expectedCatalogRevision);
+
+  let rawCatalog;
+  let rawAnnouncement = null;
+  if (body.snapshotId !== undefined && body.snapshotId !== null && body.snapshotId !== "") {
+    const snapshotId = normalizeSnapshotId(body.snapshotId);
+    const record = await readJsonObject(context.env.R2, `snapshots/${snapshotId}.json`);
+    if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
+    rawCatalog = record.data.catalog;
+    rawAnnouncement = record.data.announcement || null;
+  } else {
+    rawCatalog = body.catalog;
+    rawAnnouncement = body.announcement || null;
+  }
+
+  const targetCatalog = validateAndNormalizeCatalogPayload(rawCatalog, "INVALID_BACKUP");
+  const currentCatalogRecord = await loadCatalog(context.env.R2, true);
+  const currentCatalog = currentCatalogRecord.data;
+  if (Number(currentCatalog.revision || 0) !== expectedCatalogRevision) {
+    throw new ApiError(409, "RESTORE_CONFLICT", "恢复期间系统目录已被其他操作修改，请刷新后重试。");
+  }
+
+  const targetClassIds = Object.keys(targetCatalog.classes || {});
+  if (targetClassIds.length > 0 && typeof context.env.R2.list === "function") {
+    const existingClassObjects = await listAllR2Objects(context.env.R2, "classes/");
+    const existingKeySet = new Set(existingClassObjects.map((o) => o.key));
+    const missingClasses = targetClassIds.filter((id) => !existingKeySet.has(classKey(id)));
+    if (missingClasses.length > 0) {
+      throw new ApiError(409, "RESTORE_INCOMPLETE", `仍有 ${missingClasses.length} 个目标班级数据未落盘，已中止提交。`, { missingClasses });
+    }
+  }
+
+  targetCatalog.security = mergeRestoredCatalogSecurity(currentCatalog, targetCatalog);
+  targetCatalog.revision = Math.max(Number(currentCatalog.revision || 0), Number(targetCatalog.revision || 0)) + 1;
+  targetCatalog.updatedAt = nowIso();
+  targetCatalog.lastWriteAtMs = Date.now();
+  const catalogCondition = currentCatalogRecord.etag
+    ? { etagMatches: currentCatalogRecord.etag }
+    : new Headers({ "If-None-Match": "*" });
+  const written = await putJsonObject(context.env.R2, CATALOG_KEY, targetCatalog, catalogCondition);
+  if (!written) {
+    throw new ApiError(409, "RESTORE_CONFLICT", "恢复提交时目录发生并发修改，请刷新后重试。");
+  }
+
+  if (body.restoreAnnouncement && rawAnnouncement && typeof rawAnnouncement === "object") {
+    try {
+      const sanitized = sanitizeAnnouncement(rawAnnouncement);
+      await putJsonObject(context.env.R2, ANNOUNCEMENT_KEY, sanitized);
+    } catch {}
+  }
+
+  return okResponse({
+    restored: true,
+    summary: {
+      classesCount: targetClassIds.length,
+      teachersCount: Object.keys(targetCatalog.teachers || {}).length,
+      revision: targetCatalog.revision,
+      sessionEpoch: targetCatalog.security.sessionEpoch,
+    },
+  });
 }
 
 // --- Full-Site Cross-Account Migration Engine ---
@@ -2301,9 +3308,9 @@ function classifyPortableMigrationKey(key) {
   if (key === CATALOG_KEY) return { kind: "catalog" };
   if (key === ANNOUNCEMENT_KEY) return { kind: "announcement" };
   if (key === SNAPSHOTS_KEY) return { kind: "admin_snapshots_index" };
-  let match = /^snapshots\/([A-Za-z0-9_-]{3,80})\.json$/.exec(key);
+  let match = /^snapshots\/(snap_[A-Za-z0-9_-]{3,80})\.json$/.exec(key);
   if (match) return { kind: "admin_snapshot", snapshotId: match[1] };
-  match = /^classes\/snapshots\/([a-z0-9][a-z0-9_-]{0,31})_([A-Za-z0-9_-]{3,80})\.json$/.exec(key);
+  match = /^classes\/snapshots\/([a-z0-9][a-z0-9_-]{0,31})_(snap_[A-Za-z0-9_-]{3,80})\.json$/.exec(key);
   if (match && !RESERVED_OBJECT_KEYS.has(match[1])) {
     return { kind: "class_snapshot", classId: match[1], snapshotId: match[2] };
   }
@@ -2327,7 +3334,7 @@ function isPortableMigrationKey(key) {
 }
 
 function isEphemeralRuntimeKey(key) {
-  return typeof key === "string" && /^(?:sessions|captchas|guards)\/[A-Za-z0-9_-]{3,128}\.json$/.test(key);
+  return typeof key === "string" && /^(?:sessions|captchas|captchas_rl|guards)\/[A-Za-z0-9_-]{3,128}\.json$/.test(key);
 }
 
 function isPurgeableMigrationKey(key, selfTokenHash) {
@@ -2453,7 +3460,7 @@ function isJsonWhitespaceByte(byte) {
   return byte === 0x20 || byte === 0x09 || byte === 0x0a || byte === 0x0d;
 }
 
-function assertLooksLikeJsonObjectBytes(bytes, key) {
+function assertLooksLikeJsonObjectBytes(bytes, key, classified = null) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 2) {
     throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
   }
@@ -2463,6 +3470,21 @@ function assertLooksLikeJsonObjectBytes(bytes, key) {
   while (end >= start && isJsonWhitespaceByte(bytes[end])) end -= 1;
   if (start >= end || bytes[start] !== 0x7b || bytes[end] !== 0x7d) {
     throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 不是有效 JSON 对象。`);
+  }
+  let text;
+  try {
+    text = utf8Decoder.decode(bytes);
+  } catch {
+    throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 不是有效 UTF-8 编码。`);
+  }
+  if (classified?.kind === "admin_snapshot") {
+    if (!text.includes('"meta"') || !text.includes('"catalog"') || !text.includes('"classes"')) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `全局快照文件 ${key} 缺少必要字段。`);
+    }
+  } else if (classified?.kind === "class_snapshot") {
+    if (!text.includes('"meta"') || !text.includes('"class"')) {
+      throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `班级快照文件 ${key} 缺少必要字段。`);
+    }
   }
 }
 
@@ -2545,6 +3567,43 @@ function summarizeSiteObjects(objects, catalogData, announcementData) {
   };
 }
 
+function validateDraftItems(items, errorCode = "INVALID_DRAFT_ITEMS") {
+  if (!Array.isArray(items)) {
+    throw new ApiError(400, errorCode, "草稿修改项必须为数组。");
+  }
+  if (items.length > 500) {
+    throw new ApiError(400, errorCode, "草稿修改项不能超过 500 项。");
+  }
+  const normalized = [];
+  for (const entry of items) {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new ApiError(400, errorCode, "草稿修改项条目格式无效。");
+    }
+    const [itemKey, itemVal] = entry;
+    if (typeof itemKey !== "string" || !itemKey.trim() || itemKey.length > 200) {
+      throw new ApiError(400, errorCode, "草稿单元格键无效。");
+    }
+    if (
+      RESERVED_OBJECT_KEYS.has(itemKey.toLowerCase()) ||
+      itemKey.split(":").some((segment) => RESERVED_OBJECT_KEYS.has(segment.toLowerCase()))
+    ) {
+      throw new ApiError(400, errorCode, "草稿单元格键包含保留关键字。");
+    }
+    if (!itemVal || typeof itemVal !== "object" || Array.isArray(itemVal)) {
+      throw new ApiError(400, errorCode, "草稿单元格值格式无效。");
+    }
+    if (typeof itemVal.text !== "string" || itemVal.text.length > MAX_CELL_LENGTH) {
+      throw new ApiError(400, errorCode, `草稿单元格文本无效或超过 ${MAX_CELL_LENGTH} 字符。`);
+    }
+    const baseRev = itemVal.baseCellRevision;
+    if (!Number.isInteger(baseRev) || baseRev < 0) {
+      throw new ApiError(400, errorCode, "草稿单元格基础版本号无效。");
+    }
+    normalized.push([itemKey, { text: itemVal.text, baseCellRevision: baseRev }]);
+  }
+  return normalized;
+}
+
 function validatePortableObjectForImport(key, classified, rawData) {
   if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
     throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
@@ -2602,51 +3661,96 @@ function validatePortableObjectForImport(key, classified, rawData) {
     if (draftKey(normClassId, normUsername) !== key) {
       throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `草稿对象 ${key} 与内部归属标识不匹配。`);
     }
-    return rawData;
+    const items = validateDraftItems(rawData.items, "INVALID_MIGRATION_OBJECT");
+    if (rawData.periodId !== undefined && rawData.periodId !== null && rawData.periodId !== "") {
+      if (typeof rawData.periodId !== "string" || rawData.periodId.length > 64 || RESERVED_OBJECT_KEYS.has(rawData.periodId.toLowerCase())) {
+        throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `草稿对象 ${key} 的期次标识无效。`);
+      }
+    }
+    return {
+      classId: normClassId,
+      username: normUsername,
+      periodId: (typeof rawData.periodId === "string" && rawData.periodId) ? rawData.periodId : null,
+      revision: Number.isInteger(Number(rawData.revision)) && Number(rawData.revision) >= 0 ? Number(rawData.revision) : 0,
+      structureRevision: Number.isInteger(Number(rawData.structureRevision)) && Number(rawData.structureRevision) >= 0 ? Number(rawData.structureRevision) : 0,
+      items,
+      updatedAt: typeof rawData.updatedAt === "string" && rawData.updatedAt.trim() ? rawData.updatedAt : nowIso(),
+    };
   }
   throw new ApiError(400, "INVALID_MIGRATION_KEY", `不支持导入的迁移键：${key}`);
 }
 
-function validateAndBuildMigrationCatalog(rawCatalog, targetWasEmpty, expectedTargetRevision) {
+function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIGRATION_CATALOG") {
   if (!rawCatalog || typeof rawCatalog !== "object" || Array.isArray(rawCatalog)) {
-    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包中的 system/catalog.json 格式无效。");
+    throw new ApiError(400, errorCode, "系统目录 system/catalog.json 格式无效。");
   }
   if (Number(rawCatalog.schemaVersion || 1) > APP_SCHEMA_VERSION) {
-    throw new ApiError(503, "SCHEMA_TOO_NEW", "迁移包数据版本高于当前程序支持版本。");
+    throw new ApiError(503, "SCHEMA_TOO_NEW", "目录数据版本高于当前程序支持版本。");
   }
   if (rawCatalog.security !== undefined && (!rawCatalog.security || typeof rawCatalog.security !== "object" || Array.isArray(rawCatalog.security))) {
-    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包安全配置段格式无效。");
+    throw new ApiError(400, errorCode, "目录安全配置段格式无效。");
   }
   const security = rawCatalog.security ? { ...rawCatalog.security } : {};
   if (security.backupMasterKey !== undefined) {
     if (typeof security.backupMasterKey !== "string" || !/^[0-9a-fA-F]{64}$/.test(security.backupMasterKey)) {
-      throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包中的加密根密钥 (backupMasterKey) 格式无效。");
+      throw new ApiError(400, errorCode, "目录中的加密根密钥 (backupMasterKey) 格式无效。");
     }
     security.backupMasterKey = security.backupMasterKey.toLowerCase();
+  }
+  if (security.sessionEpoch !== undefined) {
+    const parsedEpoch = Number(security.sessionEpoch);
+    if (!Number.isInteger(parsedEpoch) || parsedEpoch < 0) {
+      throw new ApiError(400, errorCode, "目录中的会话纪元 (sessionEpoch) 格式无效。");
+    }
+    security.sessionEpoch = parsedEpoch;
   }
 
   const normalizedTeachers = {};
   if (rawCatalog.teachers && typeof rawCatalog.teachers === "object" && !Array.isArray(rawCatalog.teachers)) {
     for (const [key, teacher] of Object.entries(rawCatalog.teachers)) {
       const username = normalizeIdentifier(key, "教师账号");
-      if (!teacher || typeof teacher !== "object" || !teacher.password || typeof teacher.password.hash !== "string" || !teacher.password.hash) {
-        throw new ApiError(400, "INVALID_MIGRATION_CATALOG", `迁移包中教师 ${username} 的密码哈希记录无效。`);
+      if (username === "admin") {
+        throw new ApiError(400, errorCode, "教师目录中不得包含保留账号 admin。");
+      }
+      if (!teacher || typeof teacher !== "object" || Array.isArray(teacher)) {
+        throw new ApiError(400, errorCode, `教师 ${username} 记录格式无效。`);
+      }
+      if (teacher.uid !== undefined && teacher.uid !== null && (typeof teacher.uid !== "string" || teacher.uid.length > 64)) {
+        throw new ApiError(400, errorCode, `教师 ${username} 的唯一标识 (uid) 格式无效。`);
+      }
+      const pwd = teacher.password;
+      if (!pwd || typeof pwd !== "object" || Array.isArray(pwd) || typeof pwd.hash !== "string" || !pwd.hash || typeof pwd.salt !== "string" || !pwd.salt) {
+        throw new ApiError(400, errorCode, `教师 ${username} 的密码哈希记录无效。`);
+      }
+      if (pwd.iterations !== undefined) {
+        const iters = Number(pwd.iterations);
+        if (!Number.isInteger(iters) || iters < 50_000 || iters > 600_000) {
+          throw new ApiError(400, errorCode, `教师 ${username} 的密码迭代次数无效。`);
+        }
+      }
+      let classIds = [];
+      if (teacher.classIds !== undefined) {
+        if (!Array.isArray(teacher.classIds)) {
+          throw new ApiError(400, errorCode, `教师 ${username} 的班级绑定格式无效。`);
+        }
+        classIds = [...new Set(teacher.classIds.map((cid) => normalizeIdentifier(cid, "班级号")))];
       }
       normalizedTeachers[username] = {
         ...teacher,
         username,
+        classIds,
       };
     }
   } else if (rawCatalog.teachers !== undefined) {
-    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包教师目录格式无效。");
+    throw new ApiError(400, errorCode, "目录教师列表格式无效。");
   }
 
   const normalizedClasses = {};
   if (rawCatalog.classes && typeof rawCatalog.classes === "object" && !Array.isArray(rawCatalog.classes)) {
     for (const [key, item] of Object.entries(rawCatalog.classes)) {
       const classId = normalizeIdentifier(key, "班级号");
-      if (!item || typeof item !== "object") {
-        throw new ApiError(400, "INVALID_MIGRATION_CATALOG", `迁移包班级 ${classId} 元数据无效。`);
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new ApiError(400, errorCode, `班级 ${classId} 元数据无效。`);
       }
       normalizedClasses[classId] = {
         ...item,
@@ -2654,15 +3758,19 @@ function validateAndBuildMigrationCatalog(rawCatalog, targetWasEmpty, expectedTa
       };
     }
   } else if (rawCatalog.classes !== undefined) {
-    throw new ApiError(400, "INVALID_MIGRATION_CATALOG", "迁移包班级目录格式无效。");
+    throw new ApiError(400, errorCode, "目录班级列表格式无效。");
   }
 
-  const migrated = migrateCatalog({
+  return migrateCatalog({
     ...rawCatalog,
     security,
     teachers: normalizedTeachers,
     classes: normalizedClasses,
   });
+}
+
+function validateAndBuildMigrationCatalog(rawCatalog, targetWasEmpty, expectedTargetRevision) {
+  const migrated = validateAndNormalizeCatalogPayload(rawCatalog, "INVALID_MIGRATION_CATALOG");
   const incomingRevision = Number.isInteger(Number(rawCatalog.revision)) && Number(rawCatalog.revision) >= 0 ? Number(rawCatalog.revision) : 0;
   migrated.revision = targetWasEmpty ? incomingRevision : Math.max(incomingRevision, Number(expectedTargetRevision || 0) + 1);
   migrated.lastWriteAtMs = Date.now();
@@ -2689,7 +3797,7 @@ async function handleAdminMigrationStatusGet(context) {
 
 async function handleAdminMigrationExportInit(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
 
   const { keyHex, catalogRecord } = await getOrInitBackupMasterKey(context.env);
@@ -2724,7 +3832,7 @@ async function handleAdminMigrationExportInit(context) {
 
 async function handleAdminMigrationExportBatch(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request);
   const keys = Array.isArray(body.keys) ? [...new Set(body.keys)] : null;
@@ -2812,7 +3920,7 @@ async function handleAdminMigrationExportBatch(context) {
 
 async function handleAdminMigrationImportPrepare(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
   const manifestKeysRaw = Array.isArray(body.manifestKeys) ? [...new Set(body.manifestKeys)] : null;
@@ -2864,7 +3972,7 @@ async function handleAdminMigrationImportPrepare(context) {
 
 async function handleAdminMigrationImportBatch(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const contentType = (context.request.headers.get("content-type") || "").split(";", 1)[0].trim().toLowerCase();
 
@@ -2893,10 +4001,10 @@ async function handleAdminMigrationImportBatch(context) {
       const allowRawSingle = (
         frames.length === 1 &&
         payloadBytes.byteLength > MIGRATION_INLINE_PARSE_MAX_BYTES &&
-        (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot" || classified.kind === "class")
+        (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot")
       );
       if (allowRawSingle) {
-        assertLooksLikeJsonObjectBytes(payloadBytes, key);
+        assertLooksLikeJsonObjectBytes(payloadBytes, key, classified);
         await putRawJsonBytes(context.env.R2, key, payloadBytes);
         writtenKeys.push(key);
         continue;
@@ -2909,7 +4017,7 @@ async function handleAdminMigrationImportBatch(context) {
         throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
       }
       const normalized = validatePortableObjectForImport(key, classified, rawData);
-      if (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot" || classified.kind === "draft") {
+      if (classified.kind === "admin_snapshot" || classified.kind === "class_snapshot") {
         await putRawJsonBytes(context.env.R2, key, payloadBytes);
       } else {
         await putJsonObject(context.env.R2, key, normalized);
@@ -2947,7 +4055,7 @@ async function handleAdminMigrationImportBatch(context) {
 
 async function handleAdminMigrationImportPurge(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
   const keys = Array.isArray(body.keys) ? [...new Set(body.keys)] : null;
@@ -2966,7 +4074,7 @@ async function handleAdminMigrationImportPurge(context) {
 
 async function handleAdminMigrationImportCommit(context) {
   const auth = await authenticate(context.env, context.request, "admin");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
   const manifestKeys = Array.isArray(body.manifestKeys) ? [...new Set(body.manifestKeys)] : null;
@@ -3002,8 +4110,29 @@ async function handleAdminMigrationImportCommit(context) {
     !/^[0-9a-fA-F]{64}$/.test(curCat.security?.backupMasterKey || "")
   );
   const committedCatalog = validateAndBuildMigrationCatalog(body.catalog, targetCatalogWasEmpty, currentRevision);
+  for (const classId of Object.keys(committedCatalog.classes || {})) {
+    const classKey = `classes/${classId}.json`;
+    if (!existingSet.has(classKey)) {
+      throw new ApiError(409, "MIGRATION_INCOMPLETE", `目标 R2 尚缺少目录引用的班级数据文件，无法原子提交：${classKey}`);
+    }
+  }
+  if (!targetCatalogWasEmpty) {
+    committedCatalog.security = {
+      ...(committedCatalog.security || {}),
+      sessionEpoch: Math.max(
+        Number(committedCatalog.security?.sessionEpoch || 0),
+        Number(curCat?.security?.sessionEpoch || 0),
+      ) + 1,
+    };
+  }
   const committedCatalogBytes = encoder.encode(JSON.stringify(committedCatalog));
-  await putRawJsonBytes(context.env.R2, CATALOG_KEY, committedCatalogBytes);
+  const catalogCondition = currentCatalogRec
+    ? { etagMatches: currentCatalogRec.etag }
+    : new Headers({ "If-None-Match": "*" });
+  const writtenCatalog = await putRawJsonBytes(context.env.R2, CATALOG_KEY, committedCatalogBytes, catalogCondition);
+  if (!writtenCatalog) {
+    throw new ApiError(409, "MIGRATION_CONFLICT", "提交目录时目标站点发生并发变更，请重新验证后提交。");
+  }
 
   const strayKeys = [];
   for (const obj of existingObjects) {
@@ -3055,20 +4184,55 @@ function bytesToHex(bytes) {
 }
 
 async function getOrInitBackupMasterKey(env) {
-  const catalogRecord = await loadCatalog(env.R2, true);
-  const catalog = catalogRecord.data;
-  if (!catalog.security) catalog.security = {};
-  if (typeof catalog.security.backupMasterKey === "string" && catalog.security.backupMasterKey.length === 64) {
-    return { keyHex: catalog.security.backupMasterKey, catalogRecord };
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const catalogRecord = await loadCatalog(env.R2, true);
+    const catalog = catalogRecord.data;
+    const existingKey = catalog?.security?.backupMasterKey;
+    if (typeof existingKey === "string" && /^[0-9a-fA-F]{64}$/.test(existingKey)) {
+      return { keyHex: existingKey.toLowerCase(), catalogRecord };
+    }
+    const hex = bytesToHex(randomBytes(32));
+    const nextCatalog = {
+      ...catalog,
+      security: {
+        ...(catalog.security || {}),
+        backupMasterKey: hex,
+      },
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(catalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    const condition = catalogRecord.etag
+      ? { etagMatches: catalogRecord.etag }
+      : new Headers({ "If-None-Match": "*" });
+    let written = null;
+    try {
+      written = await putJsonObject(env.R2, CATALOG_KEY, nextCatalog, condition);
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "初始化备份根密钥失败，请稍后重试。");
+      }
+      await wait(1100 + secureRandomInt(300));
+      continue;
+    }
+    if (written) {
+      return {
+        keyHex: hex,
+        catalogRecord: {
+          data: nextCatalog,
+          etag: written.etag,
+          httpEtag: written.httpEtag || `"${written.etag}"`,
+        },
+      };
+    }
+    await wait(100 + secureRandomInt(150));
   }
-  const keyBytes = randomBytes(32);
-  const hex = bytesToHex(keyBytes);
-  catalog.security.backupMasterKey = hex;
-  catalog.updatedAt = nowIso();
-  await throttleHotObject(catalog.lastWriteAtMs);
-  catalog.lastWriteAtMs = Date.now();
-  await putJsonObject(env.R2, CATALOG_KEY, catalog);
-  return { keyHex: hex, catalogRecord };
+  const finalRecord = await loadCatalog(env.R2, false);
+  const finalKey = finalRecord?.data?.security?.backupMasterKey;
+  if (typeof finalKey === "string" && /^[0-9a-fA-F]{64}$/.test(finalKey)) {
+    return { keyHex: finalKey.toLowerCase(), catalogRecord: finalRecord };
+  }
+  throw new ApiError(409, "CATALOG_CONFLICT", "系统目录并发更新中，请稍后重试。");
 }
 
 async function deriveClassBackupKey(masterKeyHex, classId) {
@@ -3085,7 +4249,7 @@ async function deriveClassBackupKey(masterKeyHex, classId) {
       name: "HKDF",
       hash: "SHA-256",
       salt: encoder.encode(String(classId)),
-      info: encoder.encode("cloud-score-teacher-backup-v1"),
+      info: encoder.encode("cloud-score-teacher-backup-v2"),
     },
     baseKey,
     { name: "AES-GCM", length: 256 },
@@ -3094,55 +4258,91 @@ async function deriveClassBackupKey(masterKeyHex, classId) {
   );
 }
 
+function buildClassBackupEnvelopeAad(envelope) {
+  return encoder.encode(canonicalJsonString({
+    app: envelope.app,
+    format: envelope.format,
+    type: envelope.type,
+    version: envelope.version,
+    classId: envelope.classId,
+    className: envelope.className,
+    createdAt: envelope.createdAt,
+    createdBy: envelope.createdBy,
+    summary: envelope.summary && typeof envelope.summary === "object" && !Array.isArray(envelope.summary)
+      ? envelope.summary
+      : {},
+  }));
+}
+
 async function encryptClassBackupEnvelope(env, classPayload, classId, className, operatorUsername) {
   const { keyHex } = await getOrInitBackupMasterKey(env);
   const derivedKey = await deriveClassBackupKey(keyHex, classId);
   const iv = randomBytes(12);
   const plaintextBytes = encoder.encode(JSON.stringify(classPayload));
-  const ciphertextBuffer = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    derivedKey,
-    plaintextBytes
-  );
-
-  return {
+  const envelopeMeta = {
     app: "Cloud-Score",
     format: "cloud-score-encrypted-class-backup",
     type: "class_backup_envelope",
-    version: 1,
+    version: 2,
     classId,
     className: className || classId,
     createdAt: nowIso(),
     createdBy: operatorUsername,
     summary: classPayload.meta?.summary || {},
+  };
+  const aad = buildClassBackupEnvelopeAad(envelopeMeta);
+  const ciphertextBuffer = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: aad },
+    derivedKey,
+    plaintextBytes
+  );
+
+  return {
+    ...envelopeMeta,
     iv: bytesToBase64Url(iv),
     ciphertext: bytesToBase64Url(new Uint8Array(ciphertextBuffer)),
   };
 }
 
 async function decryptClassBackupEnvelope(env, envelope, expectedClassId) {
-  if (!envelope || typeof envelope !== "object") {
+  if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) {
     throw new ApiError(400, "INVALID_BACKUP_FILE", "备份文件格式无效。");
   }
-  if (envelope.app !== "Cloud-Score" || envelope.format !== "cloud-score-encrypted-class-backup") {
+  if (
+    envelope.app !== "Cloud-Score" ||
+    envelope.format !== "cloud-score-encrypted-class-backup" ||
+    envelope.type !== "class_backup_envelope"
+  ) {
     throw new ApiError(400, "INVALID_BACKUP_FORMAT", "非本系统有效班级加密备份文件 (.csbak)。");
+  }
+  if (envelope.version !== 2) {
+    throw new ApiError(400, "UNSUPPORTED_BACKUP_VERSION", "备份文件版本已过时或不受支持，请重新导出。");
   }
   if (envelope.classId !== expectedClassId) {
     throw new ApiError(400, "CLASS_ID_MISMATCH", `此备份文件属于班级【${envelope.className || envelope.classId}】，禁止导入到当前班级！`);
   }
-  if (!envelope.iv || !envelope.ciphertext) {
-    throw new ApiError(400, "INVALID_BACKUP_CIPHER", "备份文件密文损坏或不完整。");
+  if (
+    typeof envelope.className !== "string" ||
+    typeof envelope.createdAt !== "string" ||
+    typeof envelope.createdBy !== "string" ||
+    !envelope.summary ||
+    typeof envelope.summary !== "object" ||
+    Array.isArray(envelope.summary)
+  ) {
+    throw new ApiError(400, "INVALID_BACKUP_FORMAT", "备份文件元数据不完整或格式无效。");
   }
+
+  const iv = parseBase64UrlStrict(envelope.iv, 12, 12);
+  const ciphertext = parseBase64UrlStrict(envelope.ciphertext, null, 16);
 
   const { keyHex } = await getOrInitBackupMasterKey(env);
   const derivedKey = await deriveClassBackupKey(keyHex, expectedClassId);
-  const iv = base64UrlToBytes(envelope.iv);
-  const ciphertext = base64UrlToBytes(envelope.ciphertext);
+  const aad = buildClassBackupEnvelopeAad(envelope);
 
   let decryptedBuffer;
   try {
     decryptedBuffer = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
+      { name: "AES-GCM", iv, additionalData: aad },
       derivedKey,
       ciphertext
     );
@@ -3152,7 +4352,7 @@ async function decryptClassBackupEnvelope(env, envelope, expectedClassId) {
 
   let classPayload;
   try {
-    const jsonStr = new TextDecoder("utf-8").decode(decryptedBuffer);
+    const jsonStr = utf8Decoder.decode(decryptedBuffer);
     classPayload = JSON.parse(jsonStr);
   } catch {
     throw new ApiError(400, "BACKUP_CORRUPT", "解密后数据格式损坏。");
@@ -3160,6 +4360,12 @@ async function decryptClassBackupEnvelope(env, envelope, expectedClassId) {
 
   if (classPayload.meta?.classId !== expectedClassId) {
     throw new ApiError(400, "CLASS_ID_MISMATCH", "解密数据校验失败：内嵌班级标识与当前班级不符。");
+  }
+  const innerSummary = classPayload.meta?.summary && typeof classPayload.meta.summary === "object" && !Array.isArray(classPayload.meta.summary)
+    ? classPayload.meta.summary
+    : {};
+  if (canonicalJsonString(innerSummary) !== canonicalJsonString(envelope.summary)) {
+    throw new ApiError(400, "BACKUP_TAMPERED", "备份文件校验失败：摘要与加密载荷不一致。");
   }
 
   return classPayload;
@@ -3182,22 +4388,34 @@ function defaultClassSnapshotsIndex(classId) {
   };
 }
 
-async function loadClassSnapshotsIndex(bucket, classId) {
+async function loadClassSnapshotsIndexWithMeta(bucket, classId) {
   const record = await readJsonObject(bucket, classSnapshotsKey(classId));
   if (!record || !record.data || typeof record.data !== "object") {
-    return defaultClassSnapshotsIndex(classId);
+    return { data: defaultClassSnapshotsIndex(classId), etag: null, exists: false };
   }
   return {
-    schemaVersion: 1,
-    classId,
-    updatedAt: record.data.updatedAt || nowIso(),
-    snapshots: Array.isArray(record.data.snapshots) ? record.data.snapshots : [],
+    data: {
+      schemaVersion: 1,
+      classId,
+      updatedAt: record.data.updatedAt || nowIso(),
+      snapshots: Array.isArray(record.data.snapshots) ? record.data.snapshots : [],
+    },
+    etag: record.etag || null,
+    exists: true,
   };
 }
 
-async function saveClassSnapshotsIndex(bucket, classId, indexData) {
+async function loadClassSnapshotsIndex(bucket, classId) {
+  const loaded = await loadClassSnapshotsIndexWithMeta(bucket, classId);
+  return loaded.data;
+}
+
+async function saveClassSnapshotsIndex(bucket, classId, indexData, expectedEtag = undefined) {
   indexData.updatedAt = nowIso();
-  await putJsonObject(bucket, classSnapshotsKey(classId), indexData);
+  const condition = expectedEtag === undefined
+    ? undefined
+    : (expectedEtag ? { etagMatches: expectedEtag } : new Headers({ "If-None-Match": "*" }));
+  return putJsonObject(bucket, classSnapshotsKey(classId), indexData, condition);
 }
 
 function createClassBackupPayload(classData, options = {}) {
@@ -3244,7 +4462,11 @@ async function createClassSnapshot(env, classId, className, note, createdBy, isA
   const dataKey = classSnapshotDataKey(classId, snapshotId);
   const sizeBytes = encoder.encode(JSON.stringify(payload)).byteLength;
 
-  const indexData = await loadClassSnapshotsIndex(env.R2, classId);
+  const initialLoaded = await loadClassSnapshotsIndexWithMeta(env.R2, classId);
+  if (!isAuto && initialLoaded.data.snapshots.filter((s) => !s.isAuto).length >= 10) {
+    throw new ApiError(400, "SNAPSHOT_LIMIT_EXCEEDED", "当前班级手动快照已达 10 个上限，请先清理旧快照。");
+  }
+
   const metaEntry = {
     id: snapshotId,
     classId,
@@ -3256,62 +4478,120 @@ async function createClassSnapshot(env, classId, className, note, createdBy, isA
     summary: payload.meta.summary,
   };
 
-  if (isAuto) {
-    // Keep at most 2 auto emergency snapshots (new one + 1 previous)
-    const existingAuto = indexData.snapshots.filter((s) => s.isAuto);
-    const existingManual = indexData.snapshots.filter((s) => !s.isAuto);
-    const toDelete = existingAuto.slice(1);
-    for (const snap of toDelete) {
-      try { await env.R2.delete(classSnapshotDataKey(classId, snap.id)); } catch {}
+  await putJsonObject(env.R2, dataKey, payload, new Headers({ "If-None-Match": "*" }));
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = attempt === 0 ? initialLoaded : await loadClassSnapshotsIndexWithMeta(env.R2, classId);
+    const nextIndex = { ...loaded.data };
+    let toDelete = [];
+    if (isAuto) {
+      const existingAuto = loaded.data.snapshots.filter((s) => s.isAuto);
+      const existingManual = loaded.data.snapshots.filter((s) => !s.isAuto);
+      toDelete = existingAuto.slice(1);
+      const keptAuto = existingAuto.slice(0, 1);
+      nextIndex.snapshots = [metaEntry, ...keptAuto, ...existingManual];
+    } else {
+      const manualCount = loaded.data.snapshots.filter((s) => !s.isAuto).length;
+      if (manualCount >= 10) {
+        try { await env.R2.delete(dataKey); } catch {}
+        throw new ApiError(400, "SNAPSHOT_LIMIT_EXCEEDED", "当前班级手动快照已达 10 个上限，请先清理旧快照。");
+      }
+      nextIndex.snapshots = [metaEntry, ...loaded.data.snapshots];
     }
-    const keptAuto = existingAuto.slice(0, 1);
-    indexData.snapshots = [metaEntry, ...keptAuto, ...existingManual];
-  } else {
-    // Hard limit: max 10 manual snapshots per class
-    const manualCount = indexData.snapshots.filter((s) => !s.isAuto).length;
-    if (manualCount >= 10) {
-      throw new ApiError(400, "SNAPSHOT_LIMIT_EXCEEDED", "当前班级手动快照已达 10 个上限，请先清理旧快照。");
+
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
+      if (written) {
+        for (const snap of toDelete) {
+          try { await env.R2.delete(classSnapshotDataKey(classId, snap.id)); } catch {}
+        }
+        return metaEntry;
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        try { await env.R2.delete(dataKey); } catch {}
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存班级快照索引失败，请稍后重试。");
+      }
     }
-    indexData.snapshots.unshift(metaEntry);
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
   }
 
-  await putJsonObject(env.R2, dataKey, payload);
-  await saveClassSnapshotsIndex(env.R2, classId, indexData);
-  return metaEntry;
+  try { await env.R2.delete(dataKey); } catch {}
+  throw new ApiError(409, "SNAPSHOT_CONFLICT", "班级快照索引正在并发更新，请稍后重试。");
 }
 
 async function deleteClassSnapshot(env, classId, snapshotId) {
-  const indexData = await loadClassSnapshotsIndex(env.R2, classId);
-  const found = indexData.snapshots.find((s) => s.id === snapshotId);
-  if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+  const safeId = normalizeSnapshotId(snapshotId);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = await loadClassSnapshotsIndexWithMeta(env.R2, classId);
+    const found = loaded.data.snapshots.find((s) => s.id === safeId);
+    if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
 
-  try {
-    await env.R2.delete(classSnapshotDataKey(classId, snapshotId));
-  } catch {}
-
-  indexData.snapshots = indexData.snapshots.filter((s) => s.id !== snapshotId);
-  await saveClassSnapshotsIndex(env.R2, classId, indexData);
-  return { deleted: true, id: snapshotId, classId };
+    const nextIndex = {
+      ...loaded.data,
+      snapshots: loaded.data.snapshots.filter((s) => s.id !== safeId),
+    };
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
+      if (written) {
+        try {
+          await env.R2.delete(classSnapshotDataKey(classId, safeId));
+        } catch {}
+        return { deleted: true, id: safeId, classId };
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "删除班级快照索引失败，请稍后重试。");
+      }
+    }
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
+  }
+  throw new ApiError(409, "SNAPSHOT_CONFLICT", "班级快照索引正在并发更新，请稍后重试。");
 }
 
 async function updateClassSnapshotNote(env, classId, snapshotId, newNote) {
-  const indexData = await loadClassSnapshotsIndex(env.R2, classId);
-  const found = indexData.snapshots.find((s) => s.id === snapshotId);
-  if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
-
+  const safeId = normalizeSnapshotId(snapshotId);
   const note = cleanLabel(newNote, "快照备注", 100);
-  found.note = note;
+  let updatedEntry = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const loaded = await loadClassSnapshotsIndexWithMeta(env.R2, classId);
+    const found = loaded.data.snapshots.find((s) => s.id === safeId);
+    if (!found) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+
+    const nextEntry = { ...found, note };
+    const nextIndex = {
+      ...loaded.data,
+      snapshots: loaded.data.snapshots.map((s) => (s.id === safeId ? nextEntry : s)),
+    };
+    const expectedEtag = loaded.exists ? loaded.etag : null;
+    try {
+      const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
+      if (written) {
+        updatedEntry = nextEntry;
+        break;
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "更新班级快照备注失败，请稍后重试。");
+      }
+    }
+    if (attempt < 3) await wait(50 + secureRandomInt(80));
+  }
+  if (!updatedEntry) {
+    throw new ApiError(409, "SNAPSHOT_CONFLICT", "班级快照索引正在并发更新，请稍后重试。");
+  }
 
   try {
-    const snapRecord = await readJsonObject(env.R2, classSnapshotDataKey(classId, snapshotId));
+    const snapRecord = await readJsonObject(env.R2, classSnapshotDataKey(classId, safeId));
     if (snapRecord?.data?.meta) {
       snapRecord.data.meta.note = note;
-      await putJsonObject(env.R2, classSnapshotDataKey(classId, snapshotId), snapRecord.data);
+      await putJsonObject(env.R2, classSnapshotDataKey(classId, safeId), snapRecord.data, { etagMatches: snapRecord.etag });
     }
   } catch {}
 
-  await saveClassSnapshotsIndex(env.R2, classId, indexData);
-  return found;
+  return updatedEntry;
 }
 
 async function restoreClassPayload(env, targetClassId, payload, operatorUsername) {
@@ -3353,6 +4633,22 @@ async function restoreClassPayload(env, targetClassId, payload, operatorUsername
   targetClassData.lastWriteAtMs = Date.now();
 
   await putJsonObject(env.R2, classKey(targetClassId), targetClassData);
+
+  // 4. Clean up all cloud drafts belonging to this class (F-08) to prevent stale draft rebound
+  let knownClassIds = [targetClassId];
+  try {
+    const catRec = await readJsonObject(env.R2, CATALOG_KEY);
+    if (catRec?.data?.classes && typeof catRec.data.classes === "object") {
+      knownClassIds = [...new Set([targetClassId, ...Object.keys(catRec.data.classes)])];
+    }
+  } catch {}
+  try {
+    await deleteClassAuxiliaryObjects(env, targetClassId, {
+      draftsOnly: true,
+      knownClassIds,
+      operatorUsername,
+    });
+  } catch {}
 
   return {
     restored: true,
@@ -3399,7 +4695,7 @@ async function handleClassSnapshotsGet(context, classId) {
 
 async function handleClassSnapshotsPost(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   const access = await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request);
@@ -3410,12 +4706,11 @@ async function handleClassSnapshotsPost(context, classId) {
 
 async function handleClassSnapshotsPatch(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body?.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const note = cleanLabel(body?.note || "", "快照备注", 100);
   const updated = await updateClassSnapshotNote(context.env, classId, snapshotId, note);
   return okResponse({ snapshot: updated });
@@ -3423,24 +4718,22 @@ async function handleClassSnapshotsPatch(context, classId) {
 
 async function handleClassSnapshotsDelete(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body?.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const result = await deleteClassSnapshot(context.env, classId, snapshotId);
   return okResponse(result);
 }
 
 async function handleClassSnapshotsRestore(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request);
-  const snapshotId = typeof body?.snapshotId === "string" ? body.snapshotId.trim() : "";
-  if (!snapshotId) throw new ApiError(400, "INVALID_ID", "快照 ID 不能为空。");
+  const snapshotId = normalizeSnapshotId(body?.snapshotId);
   const record = await readJsonObject(context.env.R2, classSnapshotDataKey(classId, snapshotId));
   if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
   const result = await restoreClassPayload(context.env, classId, record.data, auth.session.username);
@@ -3451,7 +4744,9 @@ async function handleClassBackupExport(context, classId) {
   const auth = await authenticate(context.env, context.request);
   const access = await assertClassAccess(context.env, auth, classId, "any");
   const url = new URL(context.request.url);
-  const snapshotId = url.searchParams.get("snapshotId");
+  const snapshotId = url.searchParams.has("snapshotId")
+    ? normalizeSnapshotId(url.searchParams.get("snapshotId"))
+    : null;
   let payload;
   if (snapshotId) {
     const record = await readJsonObject(context.env.R2, classSnapshotDataKey(classId, snapshotId));
@@ -3469,7 +4764,7 @@ async function handleClassBackupExport(context, classId) {
 
   const envelope = await encryptClassBackupEnvelope(context.env, payload, classId, access.classMeta.name, auth.session.username);
   const filename = formatClassBackupFilename(access.classMeta.name, classId, auth.session.username, snapshotId);
-  const asciiFallback = `cloud-score-backup_${classId}_${auth.session.username}.csbak`;
+  const asciiFallback = `cloud-score-backup_${classId}_${auth.session.username}.csbak`.replace(/[^A-Za-z0-9_.-]/g, "_");
   const utf8Filename = encodeURIComponent(filename);
 
   return new Response(JSON.stringify(envelope, null, 2), {
@@ -3477,14 +4772,16 @@ async function handleClassBackupExport(context, classId) {
     headers: apiHeaders({
       "Content-Type": "application/octet-stream",
       "Content-Disposition": `attachment; filename="${asciiFallback}"; filename*=UTF-8''${utf8Filename}`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "X-Download-Options": "noopen",
     }),
   });
 }
 
 async function handleClassBackupImport(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   assertSameOrigin(context.request);
   await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
@@ -3504,7 +4801,7 @@ async function handleClassGet(context, classId) {
 
 async function handleClassStructurePatch(context, classId) {
   const auth = await authenticate(context.env, context.request);
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   const access = await assertClassAccess(context.env, auth, classId, "any");
   const clientEtag = requireIfMatch(context.request);
   const body = await readRequestJson(context.request);
@@ -3546,13 +4843,69 @@ async function handleClassStructurePatch(context, classId) {
     }
   }
   if (!written) throw new ApiError(409, "CLASS_CONFLICT", "班级已被其他操作更新，请刷新后重试。" );
+  if (operations.some((op) => op?.type === "class.purgeStudents")) {
+    const knownClassIds = [...new Set([classId, ...Object.keys(access.catalogRecord?.data?.classes || {})])];
+    try {
+      await deleteClassAuxiliaryObjects(context.env, classId, {
+        draftsOnly: true,
+        knownClassIds,
+        operatorUsername: auth.session.username,
+      });
+    } catch {
+      // Non-critical cloud draft cleanup after structure commit
+    }
+  }
   return okResponse({ class: publicClassData(next), replayed: false }, { revision: next.revision, etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
+}
+
+function revokedSessionResponse(request, message = "原密码连续错误次数过多，当前会话已失效，请重新登录。") {
+  const response = errorResponse(new ApiError(401, "SESSION_REVOKED", message));
+  for (const cookie of clearSessionCookies(request)) response.headers.append("Set-Cookie", cookie);
+  return response;
+}
+
+async function recordPasswordChangeFailure(env, request, tokenHash) {
+  const sessionKey = `sessions/${tokenHash}.json`;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const record = await readJsonObject(env.R2, sessionKey);
+    if (!record || Number(record.data?.expiresAt || 0) <= Date.now()) {
+      return revokedSessionResponse(request, "登录会话已失效，请重新登录。");
+    }
+    const nextFailures = Number(record.data.pwdFailures || 0) + 1;
+    if (nextFailures >= PASSWORD_CHANGE_FAILURE_LIMIT) {
+      try {
+        await env.R2.delete(sessionKey);
+      } catch (error) {
+        if (isRetryableR2Error(error) && attempt < 4) {
+          await wait(50 + secureRandomInt(50));
+          continue;
+        }
+        throw new ApiError(503, "R2_WRITE_FAILED", "安全状态更新失败，请稍后重试。");
+      }
+      return revokedSessionResponse(request);
+    }
+    try {
+      const saved = await putJsonObject(
+        env.R2,
+        sessionKey,
+        { ...record.data, pwdFailures: nextFailures },
+        { etagMatches: record.etag },
+      );
+      if (saved) return null;
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 4) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "安全状态更新失败，请稍后重试。");
+      }
+    }
+    if (attempt < 4) await wait(50 + secureRandomInt(50));
+  }
+  throw new ApiError(503, "SESSION_UPDATE_BUSY", "操作过于频繁，请稍后重试。");
 }
 
 async function handlePasswordChange(context) {
   assertSameOrigin(context.request);
-  const auth = await authenticate(context.env, context.request, "teacher");
-  assertCsrf(context.request, auth.session);
+  const auth = await authenticate(context.env, context.request, "teacher", { allowUnchangedPassword: true });
+  await assertCsrf(context.request, auth.session);
   const body = await readRequestJson(context.request);
   const currentPassword = String(body.currentPassword ?? "").slice(0, 128);
   if (!currentPassword) {
@@ -3563,10 +4916,18 @@ async function handlePasswordChange(context) {
   if (!teacher || !teacher.active) {
     throw new ApiError(401, "SESSION_REVOKED", "账号已停用，请联系管理员。");
   }
-  const newPassword = validatePasswordWithPolicy(body.newPassword, catalogRecord.data.passwordPolicy);
   const valid = await verifyPasswordRecord(currentPassword, teacher.password);
   if (!valid) {
+    const revokedResponse = await recordPasswordChangeFailure(context.env, context.request, auth.tokenHash);
+    if (revokedResponse) return revokedResponse;
     throw new ApiError(400, "INVALID_CREDENTIALS", "当前密码不正确。");
+  }
+  if (typeof body.newPassword === "string" && body.newPassword === currentPassword) {
+    throw new ApiError(400, "PASSWORD_UNCHANGED", "新密码不能与当前密码相同，请设置新的密码。");
+  }
+  const newPassword = validatePasswordWithPolicy(body.newPassword, catalogRecord.data.passwordPolicy);
+  if (newPassword === currentPassword) {
+    throw new ApiError(400, "PASSWORD_UNCHANGED", "新密码不能与当前密码相同，请设置新的密码。");
   }
   const newPasswordRecord = await createPasswordRecord(newPassword);
   const nextAuthVersion = Number(teacher.authVersion || 0) + 1;
@@ -3603,20 +4964,38 @@ async function handlePasswordChange(context) {
     }
   }
   if (!written) throw new ApiError(409, "CATALOG_CONFLICT", "账号信息已被其他操作更新，请刷新后重试。");
-  const newSession = await createSession(context.env, context.request, "teacher", auth.session.username, nextAuthVersion);
+  const sessionEpoch = Number(nextCatalog.security?.sessionEpoch || 0);
+  const newSession = await createSession(context.env, context.request, "teacher", auth.session.username, nextAuthVersion, sessionEpoch, teacher.uid || null);
   try {
     await context.env.R2.delete(`sessions/${auth.tokenHash}.json`);
   } catch {
     // Non-critical cleanup
   }
-  return okResponse({ message: "密码已成功修改。", initialPasswordChanged: true }, {}, 200, { "Set-Cookie": newSession.cookie });
+  return okResponse(
+    { message: "密码已成功修改。", initialPasswordChanged: true, csrf: newSession.session.csrf },
+    {},
+    200,
+    { "Set-Cookie": newSession.cookie },
+  );
 }
 
 async function verifyFreshTeacherAccess(env, session, classId) {
   const fresh = await loadCatalog(env.R2, false);
   const teacher = fresh.data.teachers[session.username];
-  if (!teacher?.active || Number(teacher.authVersion || 0) !== Number(session.authVersion || 0)) {
+  const catalogEpoch = Number(fresh.data.security?.sessionEpoch || 0);
+  const sessionEpoch = Number(session.sessionEpoch || 0);
+  const teacherUid = teacher?.uid || null;
+  const sessionUid = session.teacherUid || null;
+  if (
+    !teacher?.active ||
+    Number(teacher.authVersion || 0) !== Number(session.authVersion || 0) ||
+    sessionEpoch !== catalogEpoch ||
+    teacherUid !== sessionUid
+  ) {
     throw new ApiError(401, "SESSION_REVOKED", "账号权限已变更，请重新登录。" );
+  }
+  if (migratePasswordPolicy(fresh.data.passwordPolicy).promptMode === "mandatory" && teacher.initialPasswordChanged === false) {
+    throw new ApiError(403, "PASSWORD_CHANGE_REQUIRED", "管理员已启用强制改密策略，请先修改初始密码后再继续操作。");
   }
   if (!fresh.data.classes[classId]?.active || !(teacher.classIds || []).includes(classId)) {
     throw new ApiError(403, "CLASS_FORBIDDEN", "该账号已不再绑定此班级。" );
@@ -3625,14 +5004,20 @@ async function verifyFreshTeacherAccess(env, session, classId) {
 
 async function handleClassScoresPatch(context, classId) {
   const auth = await authenticate(context.env, context.request, "teacher");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   const access = await assertClassAccess(context.env, auth, classId, "teacher");
   const clientEtag = requireIfMatch(context.request);
   const body = await readRequestJson(context.request);
   const mutationId = assertMutationId(body.mutationId);
   const baseRevision = requireBaseRevision(body.baseRevision);
   const baseStructureRevision = requireBaseRevision(body.baseStructureRevision);
-  const periodId = body.periodId ? String(body.periodId) : null;
+  let periodId = null;
+  if (body.periodId !== undefined && body.periodId !== null && body.periodId !== "") {
+    if (typeof body.periodId !== "string") {
+      throw new ApiError(400, "INVALID_PERIOD_ID", "期次标识无效。");
+    }
+    periodId = body.periodId;
+  }
   const changes = Array.isArray(body.changes) ? body.changes : [];
   if (changes.length < 1 || changes.length > 500) throw new ApiError(400, "INVALID_CHANGES", "积分修改数量须为 1–500。" );
   const payloadHash = await mutationHash(auth.session.username, `class:${classId}:scores`, body);
@@ -3641,7 +5026,9 @@ async function handleClassScoresPatch(context, classId) {
     const current = await loadClass(context.env.R2, classId, access.classMeta.name);
     const receipt = checkReceipt(current.data, mutationId, payloadHash, auth.session.username);
     if (receipt) {
-      try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+      if (!body.keepCloudDraft) {
+        try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+      }
       return okResponse({ class: publicClassData({ ...current.data, name: access.classMeta.name }), replayed: true, merged }, { revision: current.data.revision, etag: current.httpEtag }, 200, { ETag: current.httpEtag });
     }
     if (baseStructureRevision !== Number(current.data.structureRevision || 0)) {
@@ -3675,7 +5062,9 @@ async function handleClassScoresPatch(context, classId) {
     try {
       const written = await putJsonObject(context.env.R2, classKey(classId), next, { etagMatches: current.etag });
       if (written) {
-        try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+        if (!body.keepCloudDraft) {
+          try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+        }
         return okResponse({ class: publicClassData(next), replayed: false, merged }, { revision: next.revision, etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
       }
     } catch (error) {
@@ -3704,12 +5093,16 @@ async function handleClassDraftGet(context, classId) {
 
 async function handleClassDraftPut(context, classId) {
   const auth = await authenticate(context.env, context.request, "teacher");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   await assertClassAccess(context.env, auth, classId, "teacher");
   const body = await readRequestJson(context.request);
-  const items = Array.isArray(body.items) ? body.items : [];
-  if (items.length > 500) {
-    throw new ApiError(400, "INVALID_DRAFT_ITEMS", "草稿修改项不能超过 500 项。");
+  const items = validateDraftItems(body.items, "INVALID_DRAFT_ITEMS");
+  let periodId = null;
+  if (body.periodId !== undefined && body.periodId !== null && body.periodId !== "") {
+    if (typeof body.periodId !== "string" || body.periodId.length > 64 || RESERVED_OBJECT_KEYS.has(body.periodId.toLowerCase())) {
+      throw new ApiError(400, "INVALID_DRAFT_ITEMS", "草稿期次标识无效。");
+    }
+    periodId = body.periodId;
   }
   const key = draftKey(classId, auth.session.username);
   if (items.length === 0) {
@@ -3717,12 +5110,14 @@ async function handleClassDraftPut(context, classId) {
     return okResponse({ message: "草稿已清空", exists: false });
   }
   const now = new Date().toISOString();
+  const revision = Number.isInteger(Number(body.revision)) && Number(body.revision) >= 0 ? Number(body.revision) : 0;
+  const structureRevision = Number.isInteger(Number(body.structureRevision)) && Number(body.structureRevision) >= 0 ? Number(body.structureRevision) : 0;
   const draftData = {
     classId,
     username: auth.session.username,
-    periodId: body.periodId ? String(body.periodId) : null,
-    revision: Number(body.revision || 0),
-    structureRevision: Number(body.structureRevision || 0),
+    periodId,
+    revision,
+    structureRevision,
     items,
     updatedAt: now,
   };
@@ -3732,7 +5127,7 @@ async function handleClassDraftPut(context, classId) {
 
 async function handleClassDraftDelete(context, classId) {
   const auth = await authenticate(context.env, context.request, "teacher");
-  assertCsrf(context.request, auth.session);
+  await assertCsrf(context.request, auth.session);
   await assertClassAccess(context.env, auth, classId, "teacher");
   const key = draftKey(classId, auth.session.username);
   try {
@@ -3777,7 +5172,7 @@ export async function onRequest(context) {
       return methodNotAllowed(["GET"]);
     }
     if (path === "/api/admin/announcement") {
-      if (method === "GET") return await handleAnnouncementGet(context);
+      if (method === "GET") return await handleAnnouncementGet(context, "admin");
       if (method === "PUT") return await handleAdminAnnouncementPut(context);
       return methodNotAllowed(["GET", "PUT"]);
     }
@@ -3806,6 +5201,22 @@ export async function onRequest(context) {
     }
     if (path === "/api/admin/backup/import") {
       if (method === "POST") return await handleAdminBackupImport(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/restore/prepare") {
+      if (method === "POST") return await handleAdminRestorePrepare(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/restore/batch") {
+      if (method === "POST") return await handleAdminRestoreBatch(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/restore/cleanup") {
+      if (method === "POST") return await handleAdminRestoreCleanup(context);
+      return methodNotAllowed(["POST"]);
+    }
+    if (path === "/api/admin/restore/commit") {
+      if (method === "POST") return await handleAdminRestoreCommit(context);
       return methodNotAllowed(["POST"]);
     }
     if (path === "/api/admin/migration/status") {
@@ -3900,6 +5311,7 @@ export const __test = Object.freeze({
   validatePasswordWithPolicy,
   defaultPasswordPolicy,
   migratePasswordPolicy,
+  planCatalogOperations,
   applyCatalogOperations,
   maskIp,
   loadSnapshotsIndex,
@@ -3908,9 +5320,15 @@ export const __test = Object.freeze({
   createSnapshot,
   deleteSnapshot,
   updateSnapshotNote,
+  prepareFullBackupPayload,
+  mergeRestoredCatalogSecurity,
+  applyRestoredClassRevisions,
+  deleteDraftsForClasses,
   restoreFullBackupPayload,
   getOrInitBackupMasterKey,
   deriveClassBackupKey,
+  parseBase64UrlStrict,
+  buildClassBackupEnvelopeAad,
   encryptClassBackupEnvelope,
   decryptClassBackupEnvelope,
   loadClassSnapshotsIndex,
@@ -3921,6 +5339,7 @@ export const __test = Object.freeze({
   restoreClassPayload,
   createClassBackupPayload,
   formatClassBackupFilename,
+  deleteClassAuxiliaryObjects,
   draftKey,
   DRAFT_EXPIRY_MS,
   classifyPortableMigrationKey,
@@ -3938,17 +5357,48 @@ export const __test = Object.freeze({
   canonicalJsonString,
   getMasterKeyFingerprint,
   validateAndBuildMigrationCatalog,
+  isLocalRequest,
+  normalizeClientIp,
+  toGuardNetworkKey,
+  incrementLoginGuardCounter,
+  normalizeSnapshotId,
+  validateDraftItems,
+  validateAndNormalizeCatalogPayload,
+  verifyFreshTeacherAccess,
+  deleteDraftsForTeachers,
+  assertCsrf,
+  MAX_ADMIN_AUTO_SNAPSHOTS,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.
+const PAGE_CSP = {
+  "/login": "default-src 'self'; script-src 'sha256-Jeh6ZLH3uDJiiS8BBjEUFxvPDXvnmy/+I+JfSeTwISQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/login.html": "default-src 'self'; script-src 'sha256-Jeh6ZLH3uDJiiS8BBjEUFxvPDXvnmy/+I+JfSeTwISQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin": "default-src 'self'; script-src 'sha256-IXsXRUm+4aHGdn06SSmeW4QT25GuzKJFRyJAfMmOkkM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin.html": "default-src 'self'; script-src 'sha256-IXsXRUm+4aHGdn06SSmeW4QT25GuzKJFRyJAfMmOkkM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher": "default-src 'self'; script-src 'sha256-ZrddfD2wYLL8dP33C9K+je3XLyz/il+wv+L1cC8gqfk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher.html": "default-src 'self'; script-src 'sha256-ZrddfD2wYLL8dP33C9K+je3XLyz/il+wv+L1cC8gqfk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+};
+
 const advancedModeWorker = {
   async fetch(request, env, executionContext) {
     const url = new URL(request.url);
     const pathname = url.pathname.replace(new RegExp("/+$"), "") || "/";
+    const method = request.method.toUpperCase();
+    const isRead = method === "GET" || method === "HEAD";
+
+    const edgeRedirect = (targetPath, cookies = []) => {
+      const headers = new Headers({
+        Location: new URL(targetPath, url).toString(),
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      });
+      for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+      return new Response(null, { status: 302, headers });
+    };
 
     // 1. Root redirect
-    if ((request.method === "GET" || request.method === "HEAD") && (pathname === "/" || pathname === "/index.html" || pathname === "/index")) {
-      return Response.redirect(new URL("/login.html", url), 302);
+    if (isRead && (pathname === "/" || pathname === "/index.html" || pathname === "/index")) {
+      return edgeRedirect("/login.html");
     }
 
     // 2. API routing
@@ -3959,7 +5409,11 @@ const advancedModeWorker = {
         params: {},
         data: {},
         functionPath: "/api/[[path]]",
-        waitUntil: (promise) => executionContext.waitUntil(promise),
+        waitUntil: (promise) => {
+          if (executionContext && typeof executionContext.waitUntil === "function") {
+            executionContext.waitUntil(promise);
+          }
+        },
         passThroughOnException: () => {},
         next: () => env.ASSETS.fetch(request),
       });
@@ -3974,7 +5428,33 @@ const advancedModeWorker = {
 
     if (!allowedPages.has(pathname)) {
       // Strictly redirect any unauthorized or unknown non-API path to /login.html
-      return Response.redirect(new URL("/login.html", url), 302);
+      return edgeRedirect("/login.html");
+    }
+
+    // 4. Server-side session & role gate for protected pages (/admin* and /teacher*)
+    const isAdminPage = pathname === "/admin" || pathname === "/admin.html";
+    const isTeacherPage = pathname === "/teacher" || pathname === "/teacher.html";
+    if (isAdminPage || isTeacherPage) {
+      const allowLocalDemo = isTeacherPage && isLocalRequest(request) && url.searchParams.get("demo") === "1";
+      if (!allowLocalDemo) {
+        if (!env?.R2 || typeof env.ADMIN !== "string" || !env.ADMIN) {
+          const hasAnyCookie = Boolean(request.headers.get("cookie"));
+          return edgeRedirect("/login.html", hasAnyCookie ? clearSessionCookies(request) : []);
+        }
+        let auth;
+        try {
+          auth = await authenticate(env, request, null, { allowUnchangedPassword: true });
+        } catch (error) {
+          const shouldClearCookie = !(error instanceof ApiError && error.code === "AUTH_REQUIRED");
+          return edgeRedirect("/login.html", shouldClearCookie ? clearSessionCookies(request) : []);
+        }
+        if (isAdminPage && auth.session.role !== "admin") {
+          return edgeRedirect("/teacher.html");
+        }
+        if (isTeacherPage && auth.session.role !== "teacher") {
+          return edgeRedirect("/admin.html");
+        }
+      }
     }
 
     if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
@@ -3982,9 +5462,14 @@ const advancedModeWorker = {
     }
     const asset = await env.ASSETS.fetch(request);
     if (asset.status === 404) {
-      return Response.redirect(new URL("/login.html", url), 302);
+      return edgeRedirect("/login.html");
     }
     const headers = new Headers(asset.headers);
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    if (PAGE_CSP[pathname]) {
+      headers.set("Content-Security-Policy", PAGE_CSP[pathname]);
+    }
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("X-Frame-Options", "DENY");
     headers.set("Referrer-Policy", "no-referrer");

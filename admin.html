@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CRhuee8WnWbCtnHvgW2o4f1Cae56hBqQ36ij2tD/+KU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IXsXRUm+4aHGdn06SSmeW4QT25GuzKJFRyJAfMmOkkM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>系统管理 · Cloud Score</title>
   <style>
     :root{color-scheme:light;--ink:#18332f;--muted:#687a77;--paper:#f4f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#deefea;--amber:#bd7b25;--amber-soft:#fff0d7;--danger:#b3473d;--danger-soft:#fbe8e4;--blue:#365d83;--shadow:0 18px 50px rgba(24,51,47,.1);--radius:17px;--control-bg:#fff;--hover-bg:#f1f5f2;--panel-header-bg:#f4f7f4;--tag-bg:#eef3f0;--tag-color:#455e59;--code-bg:#eef2ef;--dialog-backdrop:rgba(15,33,30,.45)}
@@ -121,7 +121,7 @@
         <div class="panel-head">
           <div>
             <h2>数据备份与快照管理</h2>
-            <p>支持下载全量本地备份、上传覆盖恢复，以及云端时光机快照与一键回滚。数据覆盖操作受三重高危防线保护。</p>
+            <p>支持下载全量本地备份、上传覆盖恢复，以及云端时光机快照与一键回滚。数据覆盖操作受四重高危防线保护。</p>
           </div>
           <div class="head-actions">
             <span class="status-line"><span class="status-dot" id="snapshotDot"></span><span id="snapshotCountStatus">未获取</span></span>
@@ -373,6 +373,15 @@
         <div id="restoreAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
       </div>
 
+      <div id="restoreProgressWrap" class="progress-wrap hidden" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:750">
+          <span id="restoreProgressText">正在执行恢复…</span>
+          <span id="restoreProgressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="restoreProgressFill"></div></div>
+      </div>
+      <div class="modal-error hidden" id="restoreError" role="alert"></div>
+
       <div class="modal-actions">
         <button class="btn" id="restoreCancelBtn" type="button">取消</button>
         <button class="btn danger" id="restoreConfirmBtn" type="button" disabled>⚠️ 确认全量覆盖数据</button>
@@ -491,7 +500,7 @@
     "use strict";
     const $ = (id) => document.getElementById(id);
     const state = { session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false, snapshots: [], snapshotsCurrent: null, snapshotsLoaded: false, migrationStatus: null, migrationBusy: false };
-    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav"), migrationNav: $("migrationNav"), migrationDot: $("migrationDot"), migrationStatusText: $("migrationStatusText"), migrationSiteSummary: $("migrationSiteSummary"), refreshMigrationStatusBtn: $("refreshMigrationStatusBtn"), migEncryptCheck: $("migEncryptCheck"), migPassphraseBox: $("migPassphraseBox"), migExportPass1: $("migExportPass1"), migExportPass2: $("migExportPass2"), migPlaintextWarn: $("migPlaintextWarn"), migExportProgressWrap: $("migExportProgressWrap"), migExportProgressText: $("migExportProgressText"), migExportProgressPct: $("migExportProgressPct"), migExportProgressFill: $("migExportProgressFill"), exportMigrationBtn: $("exportMigrationBtn"), importMigrationBtn: $("importMigrationBtn"), importMigrationFileInput: $("importMigrationFileInput"), migrationPassphraseDialog: $("migrationPassphraseDialog"), migPassModalForm: $("migPassModalForm"), migPassModalDesc: $("migPassModalDesc"), migImportPassInput: $("migImportPassInput"), migDecryptError: $("migDecryptError"), migPassCloseBtn: $("migPassCloseBtn"), migPassCancelBtn: $("migPassCancelBtn"), migPassSubmitBtn: $("migPassSubmitBtn"), migrationConfirmDialog: $("migrationConfirmDialog"), migConfirmCloseBtn: $("migConfirmCloseBtn"), migConfirmBanner: $("migConfirmBanner"), migDiffTbody: $("migDiffTbody"), migOverwriteCheckWrap: $("migOverwriteCheckWrap"), migOverwriteCheck: $("migOverwriteCheck"), migCountdownBox: $("migCountdownBox"), migMathQuestion: $("migMathQuestion"), migAnswerInput: $("migAnswerInput"), migAnswerHint: $("migAnswerHint"), migRefreshMathBtn: $("migRefreshMathBtn"), migImportProgressWrap: $("migImportProgressWrap"), migImportProgressText: $("migImportProgressText"), migImportProgressPct: $("migImportProgressPct"), migImportProgressFill: $("migImportProgressFill"), migImportError: $("migImportError"), migCancelBtn: $("migCancelBtn"), migConfirmBtn: $("migConfirmBtn") };
+    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreProgressWrap: $("restoreProgressWrap"), restoreProgressText: $("restoreProgressText"), restoreProgressPct: $("restoreProgressPct"), restoreProgressFill: $("restoreProgressFill"), restoreError: $("restoreError"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav"), migrationNav: $("migrationNav"), migrationDot: $("migrationDot"), migrationStatusText: $("migrationStatusText"), migrationSiteSummary: $("migrationSiteSummary"), refreshMigrationStatusBtn: $("refreshMigrationStatusBtn"), migEncryptCheck: $("migEncryptCheck"), migPassphraseBox: $("migPassphraseBox"), migExportPass1: $("migExportPass1"), migExportPass2: $("migExportPass2"), migPlaintextWarn: $("migPlaintextWarn"), migExportProgressWrap: $("migExportProgressWrap"), migExportProgressText: $("migExportProgressText"), migExportProgressPct: $("migExportProgressPct"), migExportProgressFill: $("migExportProgressFill"), exportMigrationBtn: $("exportMigrationBtn"), importMigrationBtn: $("importMigrationBtn"), importMigrationFileInput: $("importMigrationFileInput"), migrationPassphraseDialog: $("migrationPassphraseDialog"), migPassModalForm: $("migPassModalForm"), migPassModalDesc: $("migPassModalDesc"), migImportPassInput: $("migImportPassInput"), migDecryptError: $("migDecryptError"), migPassCloseBtn: $("migPassCloseBtn"), migPassCancelBtn: $("migPassCancelBtn"), migPassSubmitBtn: $("migPassSubmitBtn"), migrationConfirmDialog: $("migrationConfirmDialog"), migConfirmCloseBtn: $("migConfirmCloseBtn"), migConfirmBanner: $("migConfirmBanner"), migDiffTbody: $("migDiffTbody"), migOverwriteCheckWrap: $("migOverwriteCheckWrap"), migOverwriteCheck: $("migOverwriteCheck"), migCountdownBox: $("migCountdownBox"), migMathQuestion: $("migMathQuestion"), migAnswerInput: $("migAnswerInput"), migAnswerHint: $("migAnswerHint"), migRefreshMathBtn: $("migRefreshMathBtn"), migImportProgressWrap: $("migImportProgressWrap"), migImportProgressText: $("migImportProgressText"), migImportProgressPct: $("migImportProgressPct"), migImportProgressFill: $("migImportProgressFill"), migImportError: $("migImportError"), migCancelBtn: $("migCancelBtn"), migConfirmBtn: $("migConfirmBtn") };
     let dialogSubmit = null;
 
     function element(tag, className, text) {
@@ -868,6 +877,7 @@
         state.catalog = result.body.data.catalog;
         state.catalogRevision = result.body.revision;
         state.catalogEtag = result.etag;
+        state.snapshotsCurrent = null;
         notify(successMessage);
         if (state.classId && !state.catalog.classes.find((item) => item.id === state.classId && item.active)) { state.classId = ""; state.classData = null; }
       } catch (error) {
@@ -890,6 +900,7 @@
         state.classData = result.body.data.class;
         state.classRevision = result.body.revision;
         state.classEtag = result.etag;
+        state.snapshotsCurrent = null;
         notify(successMessage);
       } catch (error) {
         if (error.status === 409 && error.details?.class) {
@@ -1047,13 +1058,35 @@
       listEl.append(loading);
       try {
         const res = await api("/api/admin/security/guards");
-        const guards = res.body?.data?.guards || [];
+        const data = res.body?.data || {};
+        const guards = data.guards || [];
+        const truncated = Boolean(data.truncated);
+        const totalListed = Number(data.totalListed || 0);
         listEl.replaceChildren();
         if (!guards.length) {
+          if (truncated) {
+            const warn = element(
+              "div",
+              "",
+              `⚠️ 前 35 条过期记录已自动清理，后台仍有更多风控记录（已列举 ${totalListed} 条以上）尚未展示。请点击【刷新列表】继续查看，或点击【一键解除全部锁定】批量清理。`
+            );
+            warn.style.cssText = "padding:20px 16px;background:var(--amber-soft);color:var(--amber);font-size:13px;line-height:1.6";
+            listEl.append(warn);
+            return;
+          }
           const empty = element("div", "", "✅ 当前没有被限制的账号或网络出口，系统运行正常。");
           empty.style.cssText = "padding:32px;text-align:center;color:var(--muted);font-size:13px";
           listEl.append(empty);
           return;
+        }
+        if (truncated) {
+          const banner = element(
+            "div",
+            "",
+            `⚠️ 单次最多读取前 35 条风控记录（已列举 ${totalListed} 条以上），当前列表已被截断。解封后请点击【刷新列表】查看后续条目，或直接【一键解除全部锁定】。`
+          );
+          banner.style.cssText = "padding:10px 14px;background:var(--amber-soft);color:var(--amber);font-size:12px;line-height:1.5;border-bottom:1px solid var(--line)";
+          listEl.append(banner);
         }
         const container = element("div");
         container.style.cssText = "display:grid;gap:1px;background:var(--line)";
@@ -1484,7 +1517,13 @@
           headers: { "X-CSRF-Token": state.session.csrf },
           body: { all: true },
         });
-        notify(`已解除所有锁定（共清除 ${res.body?.data?.cleared || 0} 项）`);
+        const cleared = Number(res.body?.data?.cleared || 0);
+        const remaining = Number(res.body?.data?.remaining || 0);
+        if (remaining > 0) {
+          notify(`已清除 ${cleared} 项锁定，仍有 ${remaining} 项待清理，请再次点击“一键解除全部锁定”继续清除`);
+        } else {
+          notify(`已解除所有锁定（共清除 ${cleared} 项）`);
+        }
         await loadSecurityGuards();
       } catch (err) {
         alert("解除失败：" + err.message);
@@ -1646,6 +1685,12 @@
       $("purgeStudentsDialog")?.close();
     }
 
+    $("purgeStudentsDialog")?.addEventListener("close", () => {
+      if (adminPurgeCountdownTimer) {
+        clearInterval(adminPurgeCountdownTimer);
+        adminPurgeCountdownTimer = null;
+      }
+    });
     $("purgeStudentsClose")?.addEventListener("click", closeAdminPurgeModal);
     $("purgeCancelBtn")?.addEventListener("click", closeAdminPurgeModal);
     $("purgeRefreshMathBtn")?.addEventListener("click", () => {
@@ -1781,6 +1826,10 @@
       try {
         const path = "/api/admin/backup/export" + (snapshotId ? `?snapshotId=${encodeURIComponent(snapshotId)}` : "");
         const res = await fetch(path, { credentials: "same-origin", headers: { Accept: "application/json" } });
+        if (res.status === 401) {
+          location.replace("/login.html");
+          return;
+        }
         if (!res.ok) throw new Error(`导出失败（HTTP ${res.status}）`);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
@@ -1930,16 +1979,25 @@
       }
     }
 
+    let restoreBusy = false;
+
+    function setRestoreProgress(pct, text) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      if (ui.restoreProgressWrap) ui.restoreProgressWrap.classList.remove("hidden");
+      if (ui.restoreProgressText) ui.restoreProgressText.textContent = text;
+      if (ui.restoreProgressPct) ui.restoreProgressPct.textContent = `${clamped}%`;
+      if (ui.restoreProgressFill) ui.restoreProgressFill.style.width = `${clamped}%`;
+    }
+
     async function openRestoreConfirmModal(data) {
       pendingRestoreData = data;
+      restoreBusy = false;
       if (restoreCountdownTimer) clearInterval(restoreCountdownTimer);
 
-      if (!state.snapshotsCurrent) {
-        try {
-          const res = await api("/api/admin/snapshots");
-          state.snapshotsCurrent = res.body?.data?.current || null;
-        } catch {}
-      }
+      try {
+        const res = await api("/api/admin/snapshots");
+        state.snapshotsCurrent = res.body?.data?.current || null;
+      } catch {}
 
       const currentStats = state.snapshotsCurrent || {
         classesCount: state.catalog?.classes?.length || 0,
@@ -1956,6 +2014,17 @@
         ? `即将回滚至快照【${data.snapshotNote || "历史快照"}】状态，当前数据将被覆盖。`
         : "即将使用所选本地备份文件全量覆盖当前系统数据。";
       ui.restoreAnnouncementCheck.checked = false;
+      ui.restoreAnnouncementCheck.disabled = false;
+      if (ui.restoreCancelBtn) ui.restoreCancelBtn.disabled = false;
+      if (ui.restoreConfirmClose) ui.restoreConfirmClose.disabled = false;
+      if (ui.restoreRefreshMathBtn) ui.restoreRefreshMathBtn.disabled = false;
+      if (ui.restoreProgressWrap) ui.restoreProgressWrap.classList.add("hidden");
+      if (ui.restoreProgressFill) ui.restoreProgressFill.style.width = "0%";
+      if (ui.restoreError) {
+        ui.restoreError.textContent = "";
+        ui.restoreError.classList.add("hidden");
+      }
+      ui.restoreConfirmBtn.textContent = "⚠️ 确认全量覆盖数据";
 
       generateRestoreMathChallenge();
 
@@ -1986,6 +2055,7 @@
     }
 
     function closeRestoreConfirmModal() {
+      if (restoreBusy) return;
       if (restoreCountdownTimer) {
         clearInterval(restoreCountdownTimer);
         restoreCountdownTimer = null;
@@ -2103,46 +2173,176 @@
       }
     });
 
+    ui.restoreConfirmDialog?.addEventListener("cancel", (e) => {
+      if (restoreBusy) e.preventDefault();
+    });
+    ui.restoreConfirmDialog?.addEventListener("close", () => {
+      if (restoreCountdownTimer) {
+        clearInterval(restoreCountdownTimer);
+        restoreCountdownTimer = null;
+      }
+      if (!restoreBusy) pendingRestoreData = null;
+    });
     ui.restoreConfirmClose?.addEventListener("click", closeRestoreConfirmModal);
     ui.restoreCancelBtn?.addEventListener("click", closeRestoreConfirmModal);
     ui.restoreRefreshMathBtn?.addEventListener("click", () => {
+      if (restoreBusy) return;
       generateRestoreMathChallenge();
       if (!ui.restoreAnswerInput.disabled) ui.restoreAnswerInput.focus();
     });
     ui.restoreAnswerInput?.addEventListener("input", checkRestoreAnswer);
 
     ui.restoreConfirmBtn?.addEventListener("click", async () => {
-      if (!pendingRestoreData) return;
+      if (!pendingRestoreData || restoreBusy) return;
       const typeLabel = pendingRestoreData.type === "snapshot" ? "快照回滚" : "本地备份覆盖";
       if (!confirm(`【终极二次确认】\n\n您确定要执行${typeLabel}吗？\n当前系统所有数据将被全量覆写，所有在线教师将被强制注销。\n系统将在操作前自动为您生成急救快照。确定继续吗？`)) {
         return;
       }
 
+      restoreBusy = true;
+      const restoreData = pendingRestoreData;
+      const restoreAnnouncement = ui.restoreAnnouncementCheck.checked;
+      const csrfHeaders = { "X-CSRF-Token": state.session.csrf };
       ui.restoreConfirmBtn.disabled = true;
+      ui.restoreConfirmBtn.textContent = "正在分阶段恢复…";
+      if (ui.restoreCancelBtn) ui.restoreCancelBtn.disabled = true;
+      if (ui.restoreConfirmClose) ui.restoreConfirmClose.disabled = true;
+      if (ui.restoreAnnouncementCheck) ui.restoreAnnouncementCheck.disabled = true;
+      if (ui.restoreAnswerInput) ui.restoreAnswerInput.disabled = true;
+      if (ui.restoreRefreshMathBtn) ui.restoreRefreshMathBtn.disabled = true;
+      if (ui.restoreError) {
+        ui.restoreError.textContent = "";
+        ui.restoreError.classList.add("hidden");
+      }
+
       try {
-        const restoreAnnouncement = ui.restoreAnnouncementCheck.checked;
-        if (pendingRestoreData.type === "snapshot") {
-          await api("/api/admin/snapshots/restore", {
+        // Step 1: 独立拍摄覆盖前急救快照
+        setRestoreProgress(8, "步骤 1/5：正在自动拍摄覆盖前急救快照…");
+        await api("/api/admin/snapshots", {
+          method: "POST",
+          headers: csrfHeaders,
+          body: { note: "[系统自动] 覆盖前急救快照", isAuto: true },
+        });
+
+        // Step 2: 恢复准备与目录预检
+        setRestoreProgress(18, "步骤 2/5：正在校验目标备份与计算恢复批次…");
+        const prepareBody = restoreData.type === "snapshot"
+          ? { snapshotId: restoreData.snapshotId }
+          : {
+              meta: restoreData.backup?.meta,
+              catalog: restoreData.backup?.catalog,
+              classIds: Object.keys(restoreData.backup?.classes || {}),
+            };
+        const prepRes = await api("/api/admin/restore/prepare", {
+          method: "POST",
+          headers: csrfHeaders,
+          body: prepareBody,
+        });
+        const prep = prepRes.body?.data || {};
+        const expectedCatalogRevision = prep.expectedCatalogRevision;
+        const targetClassIds = Array.isArray(prep.targetClassIds) ? prep.targetClassIds : [];
+        const orphanedClassIds = Array.isArray(prep.orphanedClassIds) ? prep.orphanedClassIds : [];
+        const batchLimit = Math.max(1, Math.min(8, Number(prep.batchLimit || 8)));
+        const orphanBatchLimit = Math.max(1, Math.min(5, Number(prep.orphanBatchLimit || 5)));
+
+        // Step 3: 分批写入目标班级
+        if (targetClassIds.length > 0) {
+          const totalBatches = Math.ceil(targetClassIds.length / batchLimit);
+          for (let i = 0; i < targetClassIds.length; i += batchLimit) {
+            const slice = targetClassIds.slice(i, i + batchLimit);
+            const batchIndex = Math.floor(i / batchLimit) + 1;
+            const pct = 20 + Math.round(((batchIndex - 1) / totalBatches) * 50);
+            setRestoreProgress(pct, `步骤 3/5：正在写入班级数据（第 ${batchIndex}/${totalBatches} 批，共 ${targetClassIds.length} 个班）…`);
+            let batchBody;
+            if (restoreData.type === "snapshot") {
+              batchBody = { snapshotId: restoreData.snapshotId, classIds: slice };
+            } else {
+              const classesMap = {};
+              const classNames = {};
+              for (const cid of slice) {
+                classesMap[cid] = restoreData.backup?.classes?.[cid] || null;
+                const metaName = restoreData.backup?.catalog?.classes?.[cid]?.name;
+                if (typeof metaName === "string" && metaName) classNames[cid] = metaName;
+              }
+              batchBody = { classes: classesMap, classNames };
+            }
+            await api("/api/admin/restore/batch", {
+              method: "POST",
+              headers: csrfHeaders,
+              body: batchBody,
+            });
+          }
+        }
+        setRestoreProgress(72, "步骤 4/5：正在清理目标班与孤立班残留草稿及旧班级对象…");
+
+        // Step 4: 清理草稿与孤立班级
+        const allDraftClassIds = [...new Set([...targetClassIds, ...orphanedClassIds])];
+        if (allDraftClassIds.length > 0) {
+          await api("/api/admin/restore/cleanup", {
             method: "POST",
-            headers: { "X-CSRF-Token": state.session.csrf },
-            body: { snapshotId: pendingRestoreData.snapshotId, restoreAnnouncement },
-          });
-        } else {
-          await api("/api/admin/backup/import", {
-            method: "POST",
-            headers: { "X-CSRF-Token": state.session.csrf },
-            body: { backup: pendingRestoreData.backup, restoreAnnouncement },
+            headers: csrfHeaders,
+            body: { phase: "drafts", classIds: allDraftClassIds },
           });
         }
+        if (orphanedClassIds.length > 0) {
+          const totalOrphanBatches = Math.ceil(orphanedClassIds.length / orphanBatchLimit);
+          for (let i = 0; i < orphanedClassIds.length; i += orphanBatchLimit) {
+            const slice = orphanedClassIds.slice(i, i + orphanBatchLimit);
+            const batchIndex = Math.floor(i / orphanBatchLimit) + 1;
+            const pct = 78 + Math.round((batchIndex / totalOrphanBatches) * 12);
+            setRestoreProgress(pct, `步骤 4/5：正在清理孤立班级与快照（第 ${batchIndex}/${totalOrphanBatches} 批）…`);
+            await api("/api/admin/restore/cleanup", {
+              method: "POST",
+              headers: csrfHeaders,
+              body: { phase: "orphans", classIds: slice, targetClassIds },
+            });
+          }
+        }
 
+        // Step 5: 原子提交目录并吊销所有教师会话
+        setRestoreProgress(94, "步骤 5/5：正在校验落盘并原子提交系统目录…");
+        const commitBody = restoreData.type === "snapshot"
+          ? { snapshotId: restoreData.snapshotId, restoreAnnouncement, expectedCatalogRevision }
+          : {
+              catalog: restoreData.backup?.catalog,
+              announcement: restoreData.backup?.announcement || null,
+              restoreAnnouncement,
+              expectedCatalogRevision,
+            };
+        await api("/api/admin/restore/commit", {
+          method: "POST",
+          headers: csrfHeaders,
+          body: commitBody,
+        });
+        setRestoreProgress(100, "恢复完成！");
+
+        // 彻底清空所有过时前端缓存
+        state.classId = "";
+        state.classData = null;
+        state.classRevision = 0;
+        state.classEtag = "";
+        state.announcementLoaded = false;
+        state.snapshotsCurrent = null;
+
+        restoreBusy = false;
         closeRestoreConfirmModal();
         notify("🎉 数据已全量覆盖恢复！系统已自动生成覆盖前急救快照，所有教师会话已注销。");
         await loadCatalog();
         await loadSnapshotsData();
       } catch (err) {
+        restoreBusy = false;
+        if (ui.restoreError) {
+          ui.restoreError.textContent = "覆盖恢复失败：" + err.message;
+          ui.restoreError.classList.remove("hidden");
+        }
         notify("覆盖恢复失败：" + err.message);
-      } finally {
-        ui.restoreConfirmBtn.disabled = false;
+        ui.restoreConfirmBtn.textContent = "⚠️ 确认全量覆盖数据";
+        if (ui.restoreCancelBtn) ui.restoreCancelBtn.disabled = false;
+        if (ui.restoreConfirmClose) ui.restoreConfirmClose.disabled = false;
+        if (ui.restoreAnnouncementCheck) ui.restoreAnnouncementCheck.disabled = false;
+        if (ui.restoreRefreshMathBtn) ui.restoreRefreshMathBtn.disabled = false;
+        if (ui.restoreAnswerInput) ui.restoreAnswerInput.disabled = false;
+        checkRestoreAnswer();
       }
     });
 
@@ -2152,6 +2352,7 @@
     // --- 全站跨账号迁移前端引擎 ---
     const MIGRATION_BUNDLE_FORMAT = "cloud-score-site-migration-v1";
     const MIGRATION_ENC_FORMAT = "cloud-score-site-migration-enc-v1";
+    const MIGRATION_ENC_FORMAT_V2 = "cloud-score-site-migration-enc-v2";
     const MIGRATION_FRAME_FORMAT = "framed-v1";
     const MIGRATION_SAFE_BATCH_COUNT = 8;
     const MIGRATION_SAFE_BATCH_BYTES = 512 * 1024;
@@ -2381,6 +2582,26 @@
       );
     }
 
+    function buildMigrationEnvelopeAadV2(envelope) {
+      return MIGRATION_TEXT_ENCODER.encode(canonicalJsonString({
+        app: envelope?.app,
+        type: envelope?.type,
+        format: envelope?.format,
+        exportedAt: envelope?.exportedAt,
+        compression: envelope?.compression,
+        kdf: {
+          name: envelope?.kdf?.name,
+          hash: envelope?.kdf?.hash,
+          iterations: envelope?.kdf?.iterations,
+          salt: envelope?.kdf?.salt,
+        },
+        cipher: {
+          name: envelope?.cipher?.name,
+          iv: envelope?.cipher?.iv,
+        },
+      }));
+    }
+
     async function encryptMigrationBundle(bundle, passphrase) {
       const rawBytes = MIGRATION_TEXT_ENCODER.encode(JSON.stringify(bundle));
       const { compression, bytes: payloadBytes } = await gzipBytes(rawBytes);
@@ -2388,28 +2609,36 @@
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const iterations = 200000;
       const key = await deriveMigrationAesKey(passphrase, salt, iterations, "encrypt");
+      const envelopeHeader = {
+        app: "Cloud-Score",
+        type: "full_site_migration_encrypted",
+        format: MIGRATION_ENC_FORMAT_V2,
+        exportedAt: bundle.meta.exportedAt,
+        compression,
+        kdf: { name: "PBKDF2", hash: "SHA-256", iterations, salt: bytesToBase64(salt) },
+        cipher: { name: "AES-GCM", iv: bytesToBase64(iv) },
+      };
       const ciphertext = new Uint8Array(
         await crypto.subtle.encrypt(
-          { name: "AES-GCM", iv, additionalData: MIGRATION_TEXT_ENCODER.encode(MIGRATION_ENC_FORMAT) },
+          { name: "AES-GCM", iv, additionalData: buildMigrationEnvelopeAadV2(envelopeHeader) },
           key,
           payloadBytes
         )
       );
       return {
-        app: "Cloud-Score",
-        type: "full_site_migration_encrypted",
-        format: MIGRATION_ENC_FORMAT,
-        exportedAt: bundle.meta.exportedAt,
-        compression,
-        kdf: { name: "PBKDF2", hash: "SHA-256", iterations, salt: bytesToBase64(salt) },
-        cipher: { name: "AES-GCM", iv: bytesToBase64(iv) },
+        ...envelopeHeader,
         ciphertext: bytesToBase64(ciphertext),
       };
     }
 
     async function decryptMigrationEnvelope(envelope, passphrase) {
-      if (envelope?.format !== MIGRATION_ENC_FORMAT || !envelope?.kdf?.salt || !envelope?.cipher?.iv || !envelope?.ciphertext) {
+      const isV2 = envelope?.format === MIGRATION_ENC_FORMAT_V2;
+      const isV1 = envelope?.format === MIGRATION_ENC_FORMAT;
+      if ((!isV2 && !isV1) || !envelope?.kdf?.salt || !envelope?.cipher?.iv || !envelope?.ciphertext) {
         throw new Error("加密迁移包文件结构无效或不受支持。");
+      }
+      if (envelope.compression !== "gzip" && envelope.compression !== "none") {
+        throw new Error("加密迁移包压缩格式不受支持。");
       }
       const iterations = Number(envelope.kdf.iterations);
       if (!Number.isInteger(iterations) || iterations < 50000 || iterations > 1000000) {
@@ -2419,11 +2648,14 @@
       const iv = base64ToBytes(envelope.cipher.iv);
       const ciphertext = base64ToBytes(envelope.ciphertext);
       const key = await deriveMigrationAesKey(passphrase, salt, iterations, "decrypt");
+      const additionalData = isV2
+        ? buildMigrationEnvelopeAadV2(envelope)
+        : MIGRATION_TEXT_ENCODER.encode(MIGRATION_ENC_FORMAT);
       let decrypted;
       try {
         decrypted = new Uint8Array(
           await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv, additionalData: MIGRATION_TEXT_ENCODER.encode(MIGRATION_ENC_FORMAT) },
+            { name: "AES-GCM", iv, additionalData },
             key,
             ciphertext
           )
@@ -2727,11 +2959,12 @@
         }
         validatePortableObjectStructureClient(key, objects[key]);
         const expectedSha = bundle.manifest?.objects?.[key]?.sha256;
-        if (expectedSha) {
-          const actualSha = await sha256HexClient(canonicalJsonString(objects[key]));
-          if (actualSha !== expectedSha) {
-            throw new Error(`迁移包对象 ${key} 完整性校验失败，文件可能已损坏或被篡改。`);
-          }
+        if (typeof expectedSha !== "string" || !/^[0-9a-f]{64}$/i.test(expectedSha)) {
+          throw new Error(`迁移包对象 ${key} 缺少有效 SHA-256 校验摘要，文件可能已损坏或被篡改。`);
+        }
+        const actualSha = await sha256HexClient(canonicalJsonString(objects[key]));
+        if (actualSha !== expectedSha.toLowerCase()) {
+          throw new Error(`迁移包对象 ${key} 完整性校验失败，文件可能已损坏或被篡改。`);
         }
       }
 
@@ -2900,6 +3133,12 @@
       const { bundle, manifestKeys } = pendingImportBundle;
       const objects = bundle.objects;
       const targetEmpty = Boolean(state.migrationStatus?.isEmpty);
+      const confirmMsg = targetEmpty
+        ? "【终极确认】\n\n即将向当前空 R2 存储桶写入全站迁移数据（包含班级、教师原密码、历史快照、有效云草稿与 .csbak 加密根密钥）。\n当前管理员密码继续使用本 Pages 项目的 ADMIN 环境变量。\n\n确定立即执行全站导入吗？"
+        : "【终极确认 · 严格镜像覆盖】\n\n即将使用迁移包全量镜像覆盖当前非空目标 R2 存储桶！\n目标站中不在迁移包内的旧班级、旧快照、旧草稿将被永久物理删除，且所有在线教师将被强制注销。\n此操作不可撤销，确定立即执行吗？";
+      if (!confirm(confirmMsg)) {
+        return;
+      }
 
       state.migrationBusy = true;
       ui.migConfirmBtn.disabled = true;
@@ -3010,6 +3249,7 @@
         state.classRevision = 0;
         state.classEtag = "";
         state.snapshotsLoaded = false;
+        state.snapshotsCurrent = null;
         state.announcementLoaded = false;
 
         state.migrationBusy = false;
@@ -3042,7 +3282,7 @@
         } catch {
           throw new Error("所选文件不是有效的 JSON / .csmigrate 格式。");
         }
-        if (parsedJson?.format === MIGRATION_ENC_FORMAT || parsedJson?.type === "full_site_migration_encrypted") {
+        if (parsedJson?.format === MIGRATION_ENC_FORMAT_V2 || parsedJson?.format === MIGRATION_ENC_FORMAT || parsedJson?.type === "full_site_migration_encrypted") {
           pendingEncryptedEnvelope = parsedJson;
           ui.migImportPassInput.value = "";
           ui.migDecryptError.classList.add("hidden");
@@ -3117,6 +3357,13 @@
       } else {
         closeMigrationConfirmModal();
       }
+    });
+    ui.migrationConfirmDialog?.addEventListener("close", () => {
+      if (migCountdownTimer) {
+        clearInterval(migCountdownTimer);
+        migCountdownTimer = null;
+      }
+      if (!state.migrationBusy) pendingImportBundle = null;
     });
     ui.migRefreshMathBtn?.addEventListener("click", generateMigrationMathChallenge);
     ui.migAnswerInput?.addEventListener("input", checkMigrationConfirmReady);
