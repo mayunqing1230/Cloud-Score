@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="https://github.com/mayunqing1230/Cloud-Score"><img src="https://img.shields.io/badge/GitHub-mayunqing1230%2FCloud--Score-blue?logo=github" alt="GitHub Repo"></a>
-  <img src="https://img.shields.io/badge/Version-v1.16.0-brightgreen.svg" alt="Version: v1.16.0">
+  <img src="https://img.shields.io/badge/Version-v1.19.1-brightgreen.svg" alt="Version: v1.19.1">
   <img src="https://img.shields.io/badge/Architecture-Serverless%20%7C%204--Files-orange.svg" alt="Serverless">
-  <img src="https://img.shields.io/badge/Tests-85%2F85%20Pass-success.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-96%2F96%20Pass-success.svg" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
 </p>
 
@@ -21,16 +21,52 @@
 ## 🌟 Key Features
 
 ### 1. Pure Serverless & Zero Framework
-- **4 Core Files, Zero External Runtime Dependencies**: The entire platform runs on strictly 4 vanilla files (`_worker.js`, `login.html`, `admin.html`, `teacher.html`). Built with modern ES2022 JavaScript, semantic HTML5, and responsive CSS3 variables without node_modules bundles, build step artifacts, or third-party CDN scripts. Instant sub-second loading speeds.
+- **4 Core Files, Zero External Runtime Dependencies**: The entire platform runs on strictly 4 vanilla files (`_worker.js`, `login.html`, `admin.html`, `teacher.html`). Built with modern ES2022 JavaScript, semantic HTML5, responsive CSS3 variables, and a 100% offline inline SVG Data URI browser favicon — zero node_modules bundles, zero build artifacts, zero external CDN scripts or icon links, with instant sub-second loading speeds.
 - **Strongly Consistent R2 Storage**: Uses private Cloudflare R2 Standard strongly consistent object storage. Leverages object ETag optimistic concurrency control to prevent accidental data overwrites during simultaneous multi-teacher grading.
 - **Minimalist Operations**: Only a single encrypted secret `ADMIN` is required in Cloudflare Dashboard; R2 binding name is fixed as `R2`. Zero database instances to maintain, running permanently within Cloudflare's free tier for standard school usage.
 
 ### 2. Dual-Role Architecture & Strict Permission Isolation
-- **Super Administrator (`admin`)**: Manages teacher accounts (create, reset passwords, archive/restore, delete permanently), maintains class rosters, configures many-to-many teacher-class bindings, maintains periods globally, adjusts global password security policies, and publishes system announcements.
-- **Teacher**: Supports self-service password changes. Manages students, scoring projects, groups, and periods within authorized classes (add, edit, reorder, soft-archive, delete permanently, and whole-class graduation purge).
+- **Super Administrator (`admin`)**: Manages teacher accounts (create, reset passwords, archive/restore, delete permanently), maintains class rosters (including one-click A-Z Pinyin sorting and one-per-line batch student import via textarea, clipboard button, or `Ctrl+V`), configures many-to-many teacher-class bindings, maintains groups and custom group colors (including one-click random distinct coloring), maintains periods globally, adjusts global password security policies, publishes system announcements, and verifies offline seating watermarks.
+- **Teacher**: Supports self-service password changes. Manages students (including one-click A-Z sorting and one-per-line batch import that preserves unsaved score drafts), scoring projects, groups & custom colors, and periods within authorized classes (add, edit, reorder, 4-entry quick/batch student grouping, soft-archive, delete permanently, and whole-class graduation purge).
 - **Strict Path Whitelist & Mutual Isolation**: Only `/login`, `/admin`, `/teacher`, and `/api/*` are accessible. All unauthorized probes, hidden files, and root path requests are strictly 302 redirected to `/login.html`. Teachers cannot access the admin console; admins cannot access the teacher ledger; unauthenticated requests are strictly blocked.
 
-### 3. Administrator Full-Site Migration Export & Cross-Account / Cross-R2 Rebuild (v1.15.1 Free-Tier Optimized, v1.16.0 Hardened)
+### 🆕 Teacher Cloud Multi-Chart Seating Planner, Fullscreen Projection & 4-Layer Anti-Screenshot Watermarking (v1.18.0–v1.19.1)
+- **Cloud Multi-Chart Storage & Auto-Locking History**:
+  - Stores up to **30 seating charts per class** inside `classes/{classId}.json` (`seatingCharts[]` + `currentSeatingChartId`), shared across all teachers bound to the class; mutations only increment `revision` and **never bump `structureRevision`** (zero interference with unsaved score drafts), and are automatically preserved across `.csbak v2`, 5-stage admin restores, and `.csmigrate v2` full-site migrations.
+  - Creating a new chart offers 3 templates (keep physical layout & clear students / clone chart with students / fresh `6×6` classroom) and **automatically locks all older charts as read-only historical records** with embedded `rosterSnapshot` fidelity (viewable, unlockable, renameable, or directly exportable from History).
+- **Split-Screen Scoreboard (Always-On Advanced Sort), Productivity Assistants & Fullscreen Projection**:
+  - Left resizable/collapsible mini **[Personal | Group]** scoreboard synced live with the active period / term-end summary and unsaved drafts, featuring an **always-visible [⚡ Advanced Sort] button** and a **[Total Desc]** toggle that activates single-rule Advanced Sort (`desc ↓ → asc ↑ → default` with mandatory Pinyin A-Z / natural group tie-breaker), plus search, unseated-only filter, multi-line wrapping expanded project chips, drag-and-drop & click-to-seat, and seat-to-seat swap.
+  - **Classroom Fullscreen Projection Mode (v1.19.1)**: Native Fullscreen API with seamless CSS viewport-fullscreen fallback; hides topbars, sidebars, and editing controls while proportionally maximizing the `100:72` stage and scaling student name fonts & axes for projectors; includes a minimal top control strip with 1-click 180° perspective flip, `Esc` exit, and automatic Layer 4 anti-screenshot watermark refresh.
+  - Built-in assistants: ① 50-step Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), keyboard `Delete` shortcut, and 1-click **Clear Current Chart** (retains layout and is undoable), ② column aisle presets & per-gap toggles, ③ special cells (**Reserved**: roaming/observer/spare/custom & **Obstacle**: pillar/AC/broken desk), ④ Group **Highlight** & sequential **Quick-Place**, ⑤ automatic previous-chart seat hint (`Last: B4`), ⑥ 1-click **Auto-Fill by Score**, and ⑦ quick seat tag presets for the 9 subject representatives plus Monitor (`班长`).
+- **Realistic Classroom Canvas, 180° Perspective Flip & Irregular/Isolated Group Topology**:
+  - Default `6×6` layout features a slim bottom podium spanning leftmost to rightmost desks, a bright warm-orange computer desk between right-side columns 2 & 3, front/back doors, clean `窗` window labels, and enlarged bold projector-friendly `ABCD`/`1234` axes; customizable up to `1–15 × 1–16` with lossless **180° Podium ↔ Student View Flip**.
+  - Multiple doors and windows draggable along walls with corner resize handles; independent **[+ Podium]** (up to **96% width**, `4–40%` height) and **[+ Computer Desk]** buttons; mouse-draggable and corner-resizable standalone extra seats whether empty or occupied.
+  - 4-neighbor aisle-aware topology outlines arbitrary `2×3` / L-shaped groups, marks detached `5+1` / `6+1` isolated members with dashed contours and hover-sync group pulse, assigns deterministic Redmean temporary colors with 1-click atomic sync, and supports optional score display (off by default).
+- **Large Auto-Fit Dual-Mode HD Export, Live Webpage Anti-Screenshot Watermark (Layer 4) & 4-Layer Offline Verification**:
+  - High-res `2048×1440` PNG exports are **100% decoupled from browser light/dark theme**: **Color Sharing Edition** (`#f8faf8` clean paper base + vivid group contours + warm-orange desk) and **Ink-Saving B&W Print Edition** (`#fafafa` pure white zero-gray base + crisp pure black borders and circled badges), with **auto-fit huge bold student names** (supporting 2/3/4/5+ char names across grid and extra seats).
+  - Mandatory visible watermarks + faint diagonal grid anti-screenshot micro-watermarks stamp the **bound Cloudflare Pages domain (`location.host`)**, project name, GitHub URL, class name, teacher username, and **minute-precision timestamp (`YYYY-MM-DD HH:MM`)**.
+  - **Mandatory 4-Layer Pure-Client Offline Watermarking**: Exports embed **Layer 1 PNG `iTXt`** + **Layer 2 7-Copy Pixel LSB** + **Layer 3 Luminance-Only `Y` `8×8` DCT-QIM Anti-Compression Watermark**; the **live webpage seating editor overlays Layer 4 visible + physical-pixel `256×256` periodic spread-spectrum invisible watermarks** (`2D FFT` arbitrary-crop self-sync + `RS(64,48)` 8-byte error correction + `MutationObserver` guard). Both Teacher and Admin consoles ship an offline **Verify Watermark** modal supporting file upload and instant **`Ctrl+V` clipboard image paste**.
+
+### 3. Redesigned Group Scoring, Group Common Honor & Custom Group Colors (v1.17.0 Officially Enabled)
+- **Multi-Format Group Names & Natural Numeral Sorting**: Supports arbitrary formats such as `1`, `1组`, `一组`, `希望小组` (1–40 chars) with smart Arabic + Chinese numeral natural ordering (`1 < 1组 < 2组 < 二组 < 十组 < 希望小组`) plus Pinyin collation.
+- **Built-In Fixed Project 【Group Common Honor / 小组共同荣誉】 & Exact Arithmetic**:
+  - Built-in fixed system project `p_sys_group_honor` positioned second-to-last (right before `Group Total / 小组总分`), using the same signed `+/-` text score parser;
+  - **Group Total** = sum of all active members' personal project scores + `Group Common Honor` (counted **once**, never multiplied by member count; archived students excluded; empty groups score their common honor);
+  - **Personal Total** = student's personal project scores + their current group's `Group Common Honor` (`0` if ungrouped), **always included in Personal Total even when the column is hidden**.
+- **Personal Ledger Integration**:
+  - Independent toolbar toggles `[✓] Show Group Common Honor` (default on) and `[✓] Show Group Total`; ungrouped students display `—` and **always sink to the bottom** when sorting by group columns (even below negative-score groups);
+  - Clicking a grouped student's common honor cell opens an in-place editor with an explicit multi-member impact prompt, live-updating all groupmates;
+  - **[⚡ Advanced Sort]** always retains `Group Total` and `Group Common Honor` even when those columns are unchecked/hidden.
+- **Dual-Mode Group Ledger**:
+  - **Groups + Students (Default)**: Groups members together with vertically merged `rowSpan` cells for Group Name, Common Honor, and Group Total (**no horizontal dividers between members**); personal project cells in the middle are **directly clickable/editable with real-time Group Total refresh**; clicking the Student Name header sorts members within each group (`A-Z → Z-A → default`) without breaking grouping; ungrouped students appear in a pinned bottom section;
+  - **Groups Only**: Compact 1-row-per-group overview showing aggregated personal project sums (with member breakdown tooltips on hover), editable Common Honor, Group Total, and a pinned bottom read-only Ungrouped summary row.
+- **2×2 Term-End Grand Summary Expansion**: Full **[Personal | Group] × [By Period | By Project]** matrix in **[📊 Term-End Grand Summary]**, reflecting each student's current group in real time across periods, including Common Honor in personal project view & totals, and supporting both Group views + pinned ungrouped rows.
+- **Optional Custom Group Colors & 【🎲 One-Click Random Colors】 (Teacher & Admin Parity)**:
+  - Each group optionally defines a hex `#rrggbb` color: **unset** follows the default theme and visual accessibility palette; **set** overrides visual accessibility on Group Name / Common Honor / Group Total & group chips (while keeping middle personal cells standard and adapting text contrast automatically across light/dark & negative scores);
+  - Both Teacher and Admin panels provide a single-group picker (12 curated presets, native picker, **【🎲 Random One】**, restore default) and a batch **【🎲 One-Click Random Colors】** dialog powered by Redmean perceptual color distance maximization + Golden-Angle sampling (All Random / Fill Uncolored Only / Reset All, previewed and saved in a single atomic `PATCH`).
+- **4-Entry Teacher Student Grouping**: ① Clickable student group chip on the main ledger (preserving valid drafts), ② Batch inline dropdowns in Class Settings → Students, ③ Per-group member checkbox modal in Class Settings → Groups, and ④ Single-student edit modal.
+
+### 4. Administrator Full-Site Migration Export & Cross-Account / Cross-R2 Rebuild (v1.15.1 Free-Tier Optimized, v1.16.0 Hardened)
 - **Built for Cloudflare Account Migration, Fresh Pages Deployments & New R2 Buckets**:
   - Adds a dedicated **[🌐 Full-Site Migration]** navigation tab in `/admin.html` (strictly separate from daily **[💾 Data Backup & Snapshots]**), allowing administrators to package and rebuild an entire school deployment onto a brand-new Cloudflare account, Pages project, and R2 bucket.
 - **Complete Portable Site Asset Coverage (Including Master Key Entropy)**:
@@ -44,11 +80,11 @@
   - Prefix-scoped discovery (`system/`, `snapshots/`, `classes/`, `drafts/`) insulates status checks and exports from transient `guards/` or `captchas/` keys, while `R2Bucket.delete(keys[])` clears up to `50` keys in a single R2 subrequest and skips redundant post-commit `list` scans;
   - Supports both **brand-new empty R2 initialization** and **strict mirror overwrite on non-empty R2 buckets** (purging orphan classes, snapshots, stale drafts, and other sessions/guards while keeping the operating administrator's own session alive), normalizing drafts via strict whitelisting, verifying every `catalog.classes` object exists on disk, and committing `system/catalog.json` last via ETag CAS — guarded by a diff table, explicit overwrite checkbox, 10-second calm countdown, math challenge, and native `confirm()` dialog.
 
-### 4. Teacher Ledger Excel-like Column Drag Resizing & Adaptive Narrow-Cell Display (v1.14.0 New, Pure Frontend)
+### 5. Teacher Ledger Excel-like Column Drag Resizing & Adaptive Narrow-Cell Display (v1.14.0 New, Pure Frontend)
 - **Excel-Style Border Dragging Without Sibling Column Stretching**:
   - Drag the right vertical border handle of any supported column header directly with a mouse or stylus; shows a live vertical guide line and pixel-width pill during dragging, followed by a `200ms` post-drag click guard that prevents accidental column sorting;
   - Combines `<colgroup>` with `.has-custom-widths` to lift `min-width: 100%` constraints once customized, so shrinking one column narrows the total table width just like Excel instead of stretching neighboring columns;
-  - Covers regular ledger views (Student/Group Name, Group Total, Evaluation Projects, Personal/Group Total) as well as **[📊 Term-End Grand Summary]** (both By-Period mode and By-Project mode, sharing persisted `project.id` widths).
+  - Covers regular ledger views (Student/Group Name, Group Common Honor, Group Total, Evaluation Projects, Personal/Group Total) as well as **[📊 Term-End Grand Summary]** (full 2×2 Personal/Group × By-Period/By-Project views, sharing persisted `project.id` and `groupHonor` widths).
 - **Productivity Shortcuts & Content Auto-Fit**:
   - Hold **`Shift + Drag`** on any project/period divider to batch-resize all scoring project/period columns to the exact same width;
   - **Double-click** any column divider to auto-fit column width to its widest header or cell text via Canvas measurement; double-click a second time to toggle straight back to default width;
@@ -60,7 +96,7 @@
 - **Per-Viewport Local Persistence (Zero R2 Writes)**:
   - Strictly client-side inside `teacher.html` with zero backend API/R2 changes; persisted separately per teacher account, class, and breakpoint bucket (`desktop >= 768px` / `mobile < 768px`) in browser `localStorage` (`cloud-score:col-widths:${username}:${classId}`).
 
-### 5. Teacher Cloud Draft & Dual Breathing Pulse Unsaved Alert System (v1.13.0, v1.16.0 Hardened)
+### 6. Teacher Cloud Draft & Dual Breathing Pulse Unsaved Alert System (v1.13.0, v1.16.0 Hardened)
 - **Visual Dual Breathing Pulse Alert**:
   - The status indicator is upgraded to an eye-catching 【⚠️ N Unsaved Cells】 alert pill, synchronized with the primary 【Save (N)】 button in an 1.5s sine-wave dual breathing pulse animation (`pill-pulse` & `save-pulse`) to continually prompt teachers to save unsaved score inputs;
   - **Whole-Button Dynamic Color Breathing**: The Save button undergoes a comprehensive color breathing cycle across its entire background, border, and radiant glow between the default brand palette and the unsaved alert tone; the alert pill synchronously pulses between a subtle background and a solid high-contrast warning state (with white `#fff` text) to ensure prominent visibility across both light and dark themes;
@@ -81,10 +117,10 @@
 - **Atomic Cloud Draft Deletion on Official Save**:
   - Upon successful official score save, the backend atomically deletes the corresponding cloud draft in R2 (multi-period batch saves pass `keepCloudDraft: true` on intermediate batches to keep remaining periods protected), preventing stale draft rebound.
 
-### 6. Teacher Tutorial Center & Mobile Anti-Line-Break Adaptation (v1.9.0 New, v1.12.1 Enhanced)
+### 7. Teacher Tutorial Center & Mobile Anti-Line-Break Adaptation (v1.9.0 New, v1.12.1 Enhanced, v1.17.0 Group Guide, v1.18.0 Seating Guide)
 - **Zero Backend Changes & Pure Frontend**: 100% natively implemented in `teacher.html` with zero external dependencies, zero additional network round-trips, and zero R2 storage overhead.
-- **Teacher-Centric Plain Language (Zero Cryptographic Jargon)**: Eliminates confusing terms like AES-256-GCM, explaining backups and snapshots through an intuitive "Safe & Time Machine" lens: signed number scoring, unsigned number filtering, bi-weekly clean-slate cycles, term-end dual summaries, post-meeting locking & unlocking, roster management with soft archiving, graduation cohort purges, multi-level priority sorting with Pinyin fallback, tamper-proof class backup downloads, restore overwrites, and automatic emergency snapshot undo.
-- **8 Fast Navigation Topic Pills with Responsive Flex-Wrap**: Quick Start, Scoring & Periods, Locking & Anti-Misclick, Class Management, Graduation Purge, Leaderboard & FAQs, Backup & Snapshots, and Visual Accessibility; wrapped seamlessly so no pills are hidden or truncated.
+- **Teacher-Centric Plain Language (Zero Cryptographic Jargon)**: Eliminates confusing terms like AES-256-GCM, explaining backups and snapshots through an intuitive "Safe & Time Machine" lens: signed number scoring, unsigned number filtering, bi-weekly clean-slate cycles, 2×2 term-end grand summaries, dual-mode group scoring, Group Common Honor, custom group colors & one-click random coloring, 4-entry quick student grouping, post-meeting locking & unlocking, roster management with soft archiving, graduation cohort purges (with optional Group Common Honor clearing and blank seating layout retention), multi-level priority sorting with Pinyin fallback, tamper-proof class backup downloads/restores, and the **v1.18.0 【🪑 Seating Planner】 guide (freeform layout, HD exports & offline watermark verification)**.
+- **9 Fast Navigation Topic Pills with Responsive Flex-Wrap**: Quick Start, Scoring & Periods, Locking & Anti-Misclick, Class Management, Graduation Purge, Leaderboard & FAQs, Backup & Snapshots, Visual Accessibility, and **🪑 Seating Chart**; wrapped seamlessly so no pills are hidden or truncated.
 - **Precision Mobile Header Anti-Line-Break Tuning**:
   - Notification badge relocated to `top: -2px; right: -2px` with pointer-events disabled, preventing text occlusion on mobile;
   - All topbar buttons enforce `white-space: nowrap` and `flex-shrink: 0`, completely preventing awkward 2-line vertical text wrapping;
@@ -92,7 +128,7 @@
   - Automatically collapses redundant username pills on $\le 480\text{px}$ viewports to liberate 40px+ horizontal space.
 - **Effortless Instant Exit**: Closeable via top-right `×` button, bottom primary button, keyboard `Esc`, or touching the dark modal backdrop anytime without mandatory multi-step tutorials.
 
-### 7. Visual Accessibility & Custom Color Themes for Teachers (v1.10.0 New)
+### 8. Visual Accessibility & Custom Color Themes for Teachers (v1.10.0 New)
 - **Scientific Color-Blindness-Friendly Palettes (Based on Okabe-Ito / CUD Standards)**:
   Designed to support teachers with red-green blindness/weakness, blue-yellow blindness, or total color blindness/low vision, featuring 4 research-backed presets endorsed by international scientific literature (e.g. *Nature Methods*):
   - **Classic Default**: Forest Green for positive / Crimson Red for negative (Light: `#176b61` / `#b3473d`; Dark: `#29a091` / `#e06053`);
@@ -105,10 +141,10 @@
   The modal embeds a high-fidelity miniature scoreboard preview card (displaying headers, positive/negative scores, draft dots, and grand total) permanently pinned directly beneath the title outside the scroll container. This completely eliminates viewport cutoffs and vertical scrolling on desktop, providing instantaneous, zero-obstruction feedback as adjustments are made; tuning colors immediately reflects in both the preview card and the main background scoreboard ledger in real time.
 - **Smart Dark Mode Contrast Boost (HSL Lightness Mapping)**:
   When switching to dark mode, custom colors with low lightness are automatically boosted to a safe threshold (Lightness $\ge$ 68%), ensuring text is never dim or unreadable against dark backgrounds.
-- **Teacher Account Isolation & Zero Backend Overhead**:
-  Color preferences are persisted independently in client `localStorage` via `cloud-score:a11y-theme:${username}`, keeping accounts on shared school laptops completely isolated. Driven purely by CSS variables with zero R2/KV latency and a 1-click reset to default.
+- **Teacher Account Isolation, Group Color Precedence & Zero Backend Overhead**:
+  Color preferences are persisted independently in client `localStorage` via `cloud-score:a11y-theme:${username}`, keeping accounts on shared school laptops completely isolated. Driven purely by CSS variables with zero R2/KV latency and a 1-click reset to default. **Precedence with Custom Group Colors (v1.17.0)**: Groups without a custom color follow the active visual accessibility theme seamlessly; once a group is assigned a custom hex color, its Group Name / Group Common Honor / Group Total cells and group chips prioritize that custom color (overriding visual accessibility for clear visual separation), while middle personal project cells continue to honor visual accessibility.
 
-### 8. Administrator Data Backup & Snapshot Rollback System (v1.11.0 New, v1.16.0 Staged Batched Engine)
+### 9. Administrator Data Backup & Snapshot Rollback System (v1.11.0 New, v1.16.0 Staged Batched Engine)
 - **Cloud Snapshots & Staged Linear Single-Timeline Rollback (Fits 20 Classes Within Workers Free 50-Subrequest Limit)**:
   - Administrators can capture named snapshots on-demand in the dedicated **[💾 Data Backup & Snapshots]** view; supports snapshot inspection, note editing, and deletion;
   - Atomically captures complete system state (teacher credentials, class rosters, evaluation projects, multi-period scores, password policies, announcements, and audit logs) with class/student/teacher/period counts;
@@ -127,7 +163,7 @@
 - **Cloudflare Free Tier Quota Safety**:
   - Each backup or snapshot operation requires only 1 Class A/B R2 request, and R2 egress is $0 free. Consumes less than 0.1% of free monthly allowances with zero risk of quota exhaustion.
 
-### 9. Teacher Class Data Encrypted Backup & Snapshot Rollback System (v1.12.0 New)
+### 10. Teacher Class Data Encrypted Backup & Snapshot Rollback System (v1.12.0 New)
 - **Class-Scoped Isolation & Anti-Corruption Security**:
   - Teachers operate via the dedicated **[💾 Backup & Snapshots]** button on the top toolbar (placed right beside **[Class Settings]**); operations are strictly confined to authorized classes;
   - Backups and snapshots are strictly bound to `classId`. Transferring, unbinding, or reassigning teachers never corrupts data, and cross-class imports are strictly blocked (backend strictly verifies `classId` match, rejecting unauthorized attempts with 403/400);
@@ -148,7 +184,7 @@
   - Dynamic addition/subtraction mental arithmetic challenge;
   - Native browser confirmation dialog.
 
-### 10. Periodic Score Archiving, Bi-directional Locking & Term-End Summary Views (v1.7.1 Upgraded, v1.16.0 Hardened)
+### 11. Periodic Score Archiving, Bi-directional Locking & Term-End Summary Views (v1.7.1 Upgraded, v1.16.0 Hardened, v1.17.0 2×2 Group Summary)
 - **Bi-Weekly Cycles & Fresh Starts**: Tailored for schools conducting class meetings every two weeks. When reviewing is complete, teachers tap **[+ New Period]** (guarded against unsaved drafts; up to 50 periods per class, always preserving at least 1 active period). The previous cycle is automatically locked, all rosters and custom evaluation projects are inherited, and score cells start fresh from zero.
 - **Bi-directional Period Locking & Active Misclick Prevention (v1.7.1 New)**:
   - **Persistent Topbar Lock Button**: Driven strictly by server state, displaying `🔓 Editable (Click to Lock)` when unlocked, `🔒 Locked (Click to Unlock)` when locked, and read-only `📦 Archived` for archived periods (must be restored in ⚙ Period Settings before editing);
@@ -156,19 +192,19 @@
   - **Active Cycle Freezing**: Teachers can actively lock the current active period once a grading cycle concludes, preventing accidental cell edits before a new cycle is formally created;
   - **Unsaved Draft Safety Barrier**: The system actively intercepts locking or creating a new period if unsaved score drafts are present, prompting teachers to save first to avoid data loss;
   - **Period Settings Modal (⚙) Quick Toggle**: Features dedicated lock/unlock actions matching current status; clicking a locked cell or pressing Enter automatically prompts for 1-click unlocking.
-- **Dual-Mode Term-End Comprehensive Views**: In the period selector, choose **[📊 Term-End Grand Summary]** to review semester-long cumulative student performance across two dedicated perspectives; archived periods are clearly annotated as `（已归档）` in column headers and counted in the summary bar while keeping cumulative totals intact:
-  - **Mode A (By Period Comparison)**: Columns display each period's net total alongside the grand cumulative semester score (`Name | Period 1 | Period 2 | ... | Grand Total`);
-  - **Mode B (By Project Cumulative)**: Columns display semester-long totals grouped by individual evaluation projects (`Name | Chinese Total | Math Total | ... | Grand Total`).
+- **2×2 Term-End Grand Summary Views (Personal / Group × By Period / By Project)**: In the period selector, choose **[📊 Term-End Grand Summary]** to review semester-long cumulative performance across **[Personal | Group]** and two aggregation perspectives (2×2 matrix), all supporting header-click and multi-level Advanced Sort; archived periods are clearly annotated as `（已归档）` in column headers and counted in the summary bar while keeping cumulative totals intact:
+  - **Mode A (By Period Comparison)**: Personal view shows each period's net total (including Group Common Honor) and grand semester total; Group view shows each period's Group Total across both **Groups Only** and **Groups + Students** modes with a pinned bottom Ungrouped block;
+  - **Mode B (By Project Cumulative)**: Personal view sums each evaluation project plus **Group Common Honor** across all periods; Group view aggregates per-project group totals, cumulative Common Honor, and grand Group Total.
 - **Seamless Backwards Compatibility**: Legacy classes are automatically and non-destructively migrated to "Period 1 (Initial Period)" on first read, guaranteeing zero data loss.
 
-### 11. Full-Entity Physical Deletion & Graduation Purge Security Lock (v1.7.0 New)
+### 12. Full-Entity Physical Deletion & Graduation Purge Security Lock (v1.7.0 New, v1.17.0 Group Honor Option, v1.18.0 Seating Template Retention)
 - **Complete Permanent Physical Deletion**:
   - Supports permanent physical deletion of students, evaluation projects, groups, periods, teacher accounts, and class directories for student graduation, transfers, teacher turnover, or test data cleanup;
   - **Direct Deletion Without Archiving**: In active lists, a **[Delete]** button sits directly beside **[Archive]** for immediate cleanup, alongside permanent deletion options in archived views;
-  - **Single-Request Atomic Cascading Cleanup**: Deleting a student, project, or group atomically purges all corresponding score records across current and historical periods, unbinding student group assignments in a single R2 request. Deleting a class invokes `R2.delete` to release storage completely.
+  - **Single-Request Atomic Cascading Cleanup**: Deleting a student, project, or group atomically purges all corresponding score records across current and historical periods, unbinding student group assignments in a single R2 request (archiving/deleting a student also frees unlocked seating chart slots while keeping locked historical charts intact); deleting a period checks both personal scores and Group Common Honor records to prevent accidental loss; deleting a class invokes `R2.delete` to release storage completely.
 - **Class Graduation Purge Security Lock**:
   - Designed for graduating senior cohorts (e.g. Grade 9 / Grade 12 departures), providing an atomic **[Class Graduation Purge]** action in Class Settings;
-  - Atomically purges all student rosters, historical personal scores across all periods, and associated cloud/local student drafts, while fully preserving scoring projects, periods, and class structures for incoming cohorts.
+  - Atomically purges all student rosters, historical personal scores across all periods, and associated cloud/local student drafts; includes default-checked options to clear all periods' **Group Common Honor** scores (preserving group names & colors) and clear seating chart history while **retaining 1 blank physical classroom layout template** (doors, windows, podiums, aisles, and reserved/obstacle cells preserved for incoming cohorts).
 - **Triple Security Guardrail Against Accidental Purge**:
   - **Guardrail 1: 10-Second Mandatory Calm Delay**, inputs and submit buttons remain strictly disabled until the countdown finishes (pressing `Esc` cleanly stops active countdown timers without leaks);
   - **Guardrail 2: Dynamic Arithmetic Challenge**, generates dynamic mixed math equations (e.g. `23 + 19 = ?` or `7 × 8 = ?`), enabling submission only upon correct calculation;
@@ -177,7 +213,7 @@
   - Admin class management fully includes a **[Periods]** tab supporting creation, editing, lock toggling, archiving, and deletion;
   - All direct deletion and graduation purge actions are equally accessible in both teacher and admin panels.
 
-### 12. Global Password Security Policy & Initial Password Tracking (v1.5.0 New)
+### 13. Global Password Security Policy & Initial Password Tracking (v1.5.0 New)
 - **Configurable Global Password Strength Policy**: Administrators can enable/disable password complexity requirements on demand with modular rules:
   - Minimum length (customizable between 6–32 characters);
   - Require uppercase letters (A-Z);
@@ -189,32 +225,33 @@
 - **Teacher Login Password Modal & Backend Enforcement**: Unmodified accounts automatically trigger a password change modal upon login. Supports both **Reminder Mode** (skippable) and **Mandatory Mode** (blocks exit/Esc on UI, enforces `403 PASSWORD_CHANGE_REQUIRED` across all teacher business API routes on backend, and rejects identical passwords with `400 PASSWORD_UNCHANGED`). Features real-time dynamic checkmarks (✓/○) beneath the input field as criteria are satisfied.
 - **Emergency Bulk Reset Operation**: Provides a protected **[⚠️ Require All Teachers to Reset Password]** action with double confirmation, resetting all active accounts in one click for school-wide security compliance.
 
-### 13. Pure Frontend Multi-Level Custom Sorting & Fallback Pinyin Collation (v1.4.0 New)
+### 14. Pure Frontend Multi-Level Custom Sorting, Natural Group Ordering & Zero-Cache Defaults (v1.4.0 New, v1.16.1–v1.19.0 Enhanced)
 - **Pure Frontend Execution**: Sorting calculations run 100% in client-side memory and rendering pipelines without extra API requests or backend storage overhead.
-- **Multi-Level Custom Priority Rules**: Teachers can open the **[⚡ Advanced Sort]** modal to configure multiple sorting levels (Personal Total, Group Total, or any custom scoring project) with independent ascending/descending directions, reordering priority via intuitive [↑] and [↓] controls.
+- **Header-Click Direct Advanced Sort**: Clicking any numeric score column header in `teacher.html` (regular view scoring projects, Group Common Honor, personal/group totals, as well as 2×2 term-end summary periods, projects, and grand total) automatically activates single-rule **[⚡ Advanced Sort]** (`desc ↓ → asc ↑ → default order`) so tied scores are **always broken by Chinese Pinyin A-Z ascending**; clicking the Student Name column cycles Pinyin `A-Z → Z-A → default` (sorting intra-group only in expanded Group mode without breaking group clustering); clicking the Group Name column applies smart Arabic + Chinese natural numeral ordering (`1 < 1组 < 2组 < 二组 < 十组 < 希望小组`); inside the Seating Planner left mini-scoreboard, **[⚡ Advanced Sort]** stays permanently visible and **[Total Desc]** invokes the exact same cycle.
+- **Multi-Level Custom Priority Rules & Ungrouped Bottom-Sinking**: Teachers can open the **[⚡ Advanced Sort]** modal (pre-filling any active header-clicked column as Priority 1; keeping `Group Total` and `Group Common Honor` available in Personal mode even when unchecked/hidden) to configure multiple priority levels with independent ascending/descending directions; when sorting by `Group Total` or `Group Common Honor` in Personal view, **ungrouped students always sink to the very bottom** (even below negative-score groups).
 - **Mandatory Chinese Pinyin A-Z Fallback**: When records tie on all specified sorting levels, the system automatically applies an internationalized Chinese Pinyin (`Intl.Collator("zh-Hans-CN")`) ascending collation fallback, guaranteeing deterministic and stable roster ordering.
-- **Visual Status Badge & Mutual Exclusion**: A colorful status badge appears above the table displaying active priority rules with a 1-click `[×]` clear button. Clicking any single column header gracefully takes precedence. Rules are persisted locally per class and automatically reset to default when switching classes.
+- **Zero-Cache Session-Only Behavior & Synchronized Header Highlight (v1.19.0)**: A colorful status badge appears above the table displaying active priority rules (`⚡ Field(↓/↑) > Pinyin(A-Z) [×]`) while single-rule header clicks keep the active column's `↓`/`↑` icon and `aria-sort` synchronized. Advanced Sort operates **strictly in-memory for the current page session with zero `localStorage` persistence** (actively clearing legacy cached keys) so teachers always land on their Class Settings default order upon entering or switching classes (paired with one-click persistent A-Z student sorting in both Teacher and Admin Class Settings).
 
-### 14. System Announcements & Changelog Timeline (v1.3.0 New)
+### 15. System Announcements & Changelog Timeline (v1.3.0 New)
 - **Dual Modules (Notice & Timeline)**: Admins can publish pinned announcements (plain multi-line text) and release changelog cards (version number, date, detailed change log).
 - **Active Release vs. Silent Update**: Choose between **Publish as New Announcement** (re-triggers popup for all teachers) or **Silent Update** (fixes typos without re-prompting).
 - **Native Modal with Serialized Queue & Anti-Fatigue Cookies**: Startup dialogs open strictly in sequence (password change → announcement → cloud draft recovery) using native `<dialog>` elements without stacking. Supports "Do not show again unless new announcement" remembered via teacher-isolated `SameSite=Strict` (+ `Secure` on HTTPS) cookies. A permanent **[📢 Announcements]** topbar button with an unread indicator allows on-demand review anytime.
 
-### 15. Excel-like Intelligent Scoring & Conflict Resolution
+### 16. Excel-like Intelligent Scoring & Conflict Resolution
 - **Natural Language Score Parsing**: Table cells accept mixed Chinese/English text comments and score values (e.g., `[Active in class +2] Late -1` $\rightarrow$ net score `+1`). Only numbers with explicit `+` or `-` signs are summed; unsigned numbers (e.g. dates like `20260901`) are safely ignored with a friendly visual yellow badge; signed numbers with more than 2 decimal places (e.g., `+1.234`) are explicitly rejected on both frontend and backend instead of silently zeroing.
 - **Local Draft Caching & Anti-Loss Protection**: Unsaved edits are immediately preserved in `sessionStorage`, seamlessly restored after unexpected page reloads or network drops. Active uncommitted drafts trigger standard browser `beforeunload` dialogs to prevent accidental tab closing.
 - **Optimistic Concurrency Conflict Arbitration**: When multiple teachers update the same student cell simultaneously, an interactive conflict resolution panel lets teachers inspect side-by-side differences and choose between server latest vs. local draft values item-by-item.
 
-### 16. Desktop & Mobile Responsive Experience with Dark Mode
-- **Universal Dark Mode**: Defaults to system color scheme (`prefers-color-scheme: dark`) with a manual ☀️/🌙/🌓 three-state toggle persisted to `localStorage`. All screens and modals feature hand-tuned eye-protective color palettes.
-- **Desktop (PC)**: Sticky frozen columns (Student Name on left, Total on right, Header on top); O(1) arrow-key and `Tab` cell focus navigation without full-table redraws; centered popup drawers.
-- **Mobile Responsive Layout (v1.5.1 Anti-Anomaly Design)**:
+### 17. Desktop & Mobile Responsive Experience with Dark Mode
+- **Universal Dark Mode & Topbar Navigation (v1.19.1 Refined)**: Defaults to system color scheme (`prefers-color-scheme: dark`) with a manual three-state toggle (`Auto / Dark / Light`) persisted to `localStorage`. All screens and modals feature hand-tuned eye-protective color palettes. Clicking the top-left brand title smoothly returns to the console home view (exiting seating/summary without dropping drafts), while the adjacent open-source repository notice opens GitHub in a new tab.
+- **Desktop (PC)**: Sticky frozen columns (Student/Group Name on left, Total on right, Header on top; expanded Group view pins both Group & Student Name on left); O(1) arrow-key and `Tab` cell focus navigation without full-table redraws (fully `rowSpan`-aware); centered popup drawers.
+- **Mobile Responsive Layout (v1.5.1 Anti-Anomaly Design, v1.17.0 Expanded Group Support)**:
   - 44px topbar hides long URLs to prevent line breaks, overflow, or button clipping;
   - Lightweight 20px status row at the top of content scrolls out of view naturally, leaving 100% screen height for grading;
-  - Compact floating toolbar (~68px height) displaying **6+ scoring projects simultaneously** with smooth horizontal swipe;
+  - Compact floating toolbar (~68px height) displaying **6+ scoring projects simultaneously** with smooth horizontal swipe; on `<= 768px` screens, expanded Group view lets the leftmost Group column scroll horizontally while pinning Student Name at `left: 0` with a 3px group-color left bar;
   - Top-anchored score editing drawer (`top: 12px`) completely avoiding virtual software keyboard occlusion.
 
-### 17. Enterprise-Grade Security (v1.8.0 Upgraded, v1.15.2–v1.16.0 Hardened)
+### 18. Enterprise-Grade Security (v1.8.0 Upgraded, v1.15.2–v1.16.0 Hardened)
 - **Stateless HMAC Pure Mathematics Challenge Captcha (v1.16.0 Upgraded)**: Dynamic arithmetic challenges (addition, subtraction, multiplication) are issued as stateless HMAC-SHA-256 signed tokens (`cap2_<jti>.<expiresAt>.<sig>`, **zero R2 writes on `GET /api/auth/captcha`**, retaining read-only `guards/ip_*` blocking to eliminate campus-NAT unauthenticated DoS and R2 hot-key contention); upon verified login submission, `captchas/used_<jti>.json` (`If-None-Match: "*"`) atomically prevents single-token replay.
 - **Compound Anti-Brute-Force & Campus Network Misblock Prevention**:
   - **`IP + Account` Composite Key Lock (IPv4 `/32` + IPv6 `/64` Normalization)**: Normalizes IPv4/IPv6 addresses and aggregates IPv6 clients by `/64` prefix; 8 consecutive failures lock only that account for 2 minutes (automatically resetting the `windowAnchor` once cooldown expires so a single typo afterward does not instantly re-lock), leaving other teachers sharing the campus outbound NAT/prefix unaffected; protected by 5-attempt Fail-Closed CAS updates;
@@ -234,9 +271,9 @@ The entire production system is composed of strictly 4 pure native core files wi
 
 ```text
 ├── _worker.js         # Cloudflare Pages Advanced Mode backend API router, edge gating & security engine
-├── login.html         # Login page with theme toggle & math challenge captcha
-├── admin.html         # Administrator control panel (teachers, classes, periods, full-site migration, backup, login security, policy, announcements)
-├── teacher.html       # Teacher score ledger (drag-resizable columns, cloud draft pulse alerts, visual a11y, period lock & summary, sorting)
+├── login.html         # Login page with offline inline SVG favicon, theme toggle & math challenge captcha
+├── admin.html         # Administrator control panel (teachers, classes, batch student import & A-Z sort, groups & colors, periods, full-site migration, backup, login security, policy, announcements & 4-layer offline watermark verifier)
+├── teacher.html       # Teacher score ledger (personal & dual-mode group scoring, common honor, batch student import & A-Z sort, custom/random group colors, 4-entry grouping, drag-resizable columns, cloud draft pulse, 2×2 summary, cloud seating planner, fullscreen projection & 4-layer anti-screenshot/export watermark verifier)
 ├── LICENSE            # MIT License text (root repo only; omitted in GitHub/ minimal sync bundle)
 ├── README.md          # Comprehensive Chinese Documentation
 └── README.en.md       # Comprehensive English Documentation
@@ -249,7 +286,7 @@ system/catalog.json            # Teacher accounts, PBKDF2 hashes, class catalog,
 system/announcement.json       # System announcements, version changelog timeline & release versions
 system/snapshots.json          # Admin cloud snapshot index and stats metadata (linear timeline)
 snapshots/{snapshotId}.json    # Admin cloud snapshot full payload objects
-classes/{classId}.json         # Class stable structure, periods, personal/group scores, revisions & receipts
+classes/{classId}.json         # Class stable structure (incl. group.color), periods, personal scores & Group Common Honor (p_sys_group_honor), cloud seating charts (seatingCharts, up to 30), revisions & receipts
 classes/{classId}_snapshots.json # Class snapshot index (quota: 10 manual snapshots, FIFO: 2 auto emergency snapshots)
 classes/snapshots/{classId}_{snapshotId}.json # Class snapshot data payload (structure, periods & score matrix)
 drafts/{classId}_{username}.json # Teacher private cloud draft storage (per-teacher isolation, 7-day auto-expiry)
@@ -275,9 +312,10 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 | **Active Classes** | Up to 20 classes | Suitable for multi-class grade levels |
 | **Teacher Accounts** | Up to 100 teachers | Supports many-to-many permission bindings |
 | **Students per Class** | Up to 100 students | Accommodates oversized classroom cohorts |
-| **Projects per Class** | Up to 30 projects | Multi-dimensional evaluations |
-| **Groups per Class** | Up to 20 groups | Cooperative learning group evaluations |
+| **Projects per Class** | Up to 30 projects | Multi-dimensional evaluations (built-in **Group Common Honor** does not consume quota) |
+| **Groups per Class** | Up to 20 groups | Multi-format names, optional custom colors, one-click random coloring & dual-mode evaluation |
 | **Periods per Class** | Up to 50 periods per class (5–15 per semester typical) | Supports bi-weekly evaluation cycles and term summaries |
+| **Cloud Seating Charts** | Up to 30 charts per class; default `6×6` (`1–15 × 1–16`), 20 doors/windows, 15 podiums/desks (width `6–96%`), 30 extra seats, 120 special cells | Auto-locks older charts with `rosterSnapshot`, never bumps `structureRevision`, supports fullscreen projection, dual-mode `2048×1440` large-font PNG export & 4-layer anti-screenshot/export watermarking |
 | **Cell Content Limit** | Max 500 characters, score sum max `1,000,000` | Room for detailed feedback notes |
 | **Batch Save Limit** | Max 500 cell updates per API request | Handles full-class bulk submissions |
 | **Backup & Full-Site Migration** | Max 25MB request body; safe 8 objects / 512 KB per export/import batch (`framed-v1` + auto-split retry), 50 keys per single-subrequest purge batch | Fits strictly within Workers Free `10ms` CPU and `50`-subrequest ceilings for `.csmigrate` cross-account rebuilds |
@@ -357,7 +395,7 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 
 ### Q4: How do I handle student graduation, transfers, or clearing a graduating cohort?
 - **Single Student Departure/Transfer**: In the Teacher Ledger (Class Settings) or Admin Console (Students Tab), tap **[Delete]** (or **[Permanent Delete]** in archives). The student is permanently removed and all historical scores across all periods are atomically purged.
-- **Graduating Cohort Departure (Graduation Purge)**: In Class Settings, tap **[Class Graduation Purge]**. After a 10-second mandatory calm delay and arithmetic challenge verification, all student names and historical scores across all periods are wiped cleanly, while all scoring projects and periods remain intact for the next class.
+- **Graduating Cohort Departure (Graduation Purge)**: In Class Settings, tap **[Class Graduation Purge]**. Keep the default-checked options to clear all periods' **Group Common Honor** scores (group names & colors are always preserved) and to clear seating chart history while retaining 1 blank physical classroom layout template. After a 10-second mandatory calm delay and arithmetic challenge verification, all student names and historical personal scores across all periods are wiped cleanly, while all scoring projects, groups, periods, and the classroom layout template remain intact for the next class.
 - **Class Deletion**: Administrators can tap **[Delete Class]** at the top of the Class Details panel in `/admin.html`. All teacher assignments are cleanly unlinked and the cloud R2 storage object is permanently deleted.
 
 ### Q5: What should I do if the platform loads slowly on school networks or specific regional ISPs?
@@ -375,9 +413,62 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 - **Cause**: To prevent bypassing custom-domain WAF or access policies via default `*.pages.dev` or preview hostnames, production `/api/*` requests to `*.pages.dev` are intentionally rejected with `421 CUSTOM_DOMAIN_REQUIRED`.
 - **Solution**: Bind a custom domain in Cloudflare Pages (**Custom domains**) and access the application exclusively via your custom domain. Also consider adding 1-day R2 Object Lifecycle Rules for `captchas/`, `guards/`, and `sessions/`.
 
+### Q8: How is 【Group Common Honor】 calculated in Group Total vs. Personal Total, and how do custom group colors interact with Visual Accessibility?
+- **Scoring Rules**: `Group Total` = sum of all active members' personal project scores + `Group Common Honor` (**counted once — never multiplied by member count**; archived members are excluded). `Personal Total` = the student's own personal project scores + their current group's `Group Common Honor` (`0` if ungrouped). Even if you uncheck and hide the Group Common Honor column on the Personal ledger, it is still always included in `Personal Total`.
+- **Color Precedence**: Custom group colors are completely optional. Groups without a custom color follow the system default and **[👁️ Visual Accessibility]** palette. When a custom color is set (manually or via **[🎲 One-Click Random Colors]**), that group's Group Name / Common Honor / Group Total cells and group chips prioritize the custom color for quick visual distinction, while middle personal project cells continue to honor Visual Accessibility; you can restore default colors anytime with one click.
+
+### Q9: Can exported seating charts or direct browser screenshots still be verified after WeChat/QQ JPEG compression, and does dark mode turn exports black?
+- **100% Decoupled from Browser Theme + Huge Box-Filling Names**: Regardless of whether light or dark mode is active in the browser, exported `2048×1440` charts always render on dedicated print/sharing palettes — **Color Sharing Edition** (`#f8faf8` clean paper base with vivid warm-orange computer desk) or **Ink-Saving B&W Print Edition** (`#fafafa` pure white zero-gray base with crisp pure black contours and circled group badges), with enlarged bold projector-friendly coordinates, auto-fit huge bold student names (supporting 2/3/4/5+ char names), and mandatory faint diagonal grid anti-screenshot visible watermarks stamped to the exact minute (`YYYY-MM-DD HH:MM`).
+- **4-Layer Robust Offline Verification + `Ctrl+V` Clipboard Paste (Minute-Precision Across All Layers)**: Every export embeds PNG `iTXt` (Layer 1), 7-copy pixel LSB (Layer 2), and luminance-only `Y` `8×8` DCT-QIM anti-compression watermarking (Layer 3, 80 blocks/bit soft voting). Starting in **`v1.19.0`**, the live webpage seating editor itself overlays **Layer 4 visible + physical-pixel `256×256` periodic spread-spectrum invisible watermarks (2D FFT crop self-sync + `RS(64,48)` 8-byte error correction + `MutationObserver` guard)**. Upload any file or simply press **`Ctrl+V`** inside **[Verify Watermark]** (in either Teacher or Admin console) to recover the school site domain, teacher username, class ID, and minute-precision timestamp (`YYYY-MM-DD HH:MM`) offline, plus toggle the high-pass contrast reveal preview.
+
 ---
 
-## 🆕 What's New in v1.16.0 (2026-11-20)
+## 🆕 What's New in v1.19.1 (2026-11-28)
+
+- **100% Offline Inline SVG Browser Tab Favicon (Zero Third-Party Dependencies)**:
+  - Embedded a crisp teal rounded-square SVG Data URI favicon (`<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,...">`) directly in `login.html`, `admin.html`, and `teacher.html` — zero external requests, zero extra static files (strictly preserving the 4-file runtime boundary), and natively permitted by the existing `img-src 'self' data:;` CSP.
+- **Classroom Projection Fullscreen Mode in Seating Editor**:
+  - Added a **[Fullscreen / 全屏显示]** mode in the seating workspace topbar using the native Fullscreen API with automatic CSS viewport-fullscreen fallback; hides topbars, side scoreboards, and editing controls while proportionally maximizing the `100:72` stage and scaling student name fonts & coordinates for projectors/interactive whiteboards;
+  - Ships a minimal fullscreen control strip with 1-click **Podium ↔ Student (180°)** perspective flip and **Exit Fullscreen**, cleanly handles `Esc`, `fullscreenchange`, class switches, and workspace exit, and automatically re-renders the Layer 4 live anti-screenshot watermark to fit the fullscreen stage.
+- **Batch Student Import (One Per Line) for Both Teacher & Admin**:
+  - Added a **[Batch Import Students / 批量导入学生]** dialog to Class Settings → Students in both `teacher.html` and `admin.html`, supporting multi-line textarea input/paste, a 1-click **Paste Clipboard** button, and instant **`Ctrl+V`** clipboard paste anywhere while the modal is open (compatible with Excel/WPS columns and chat rosters);
+  - Provides live line normalization, intra-batch deduplication, default-checked existing-student duplicate skipping, 50-char and 100-student capacity validation, optional default group assignment, and single-request atomic `PATCH /structure` submission (preserving valid unsaved score drafts on the teacher ledger).
+- **Topbar Brand Home Navigation & UI Optimization**:
+  - Clicking the top-left brand title in `teacher.html` / `admin.html` smoothly returns to the respective console home view (exiting seating/summary without discarding drafts), while only the adjacent open-source repository notice opens GitHub in a new tab; includes general UI optimization across the seating export dialog and controls, with automated tests expanded to **96/96 passing**.
+
+### Previous Milestone: v1.19.0 (2026-11-28)
+
+- **Live Webpage Seating Editor Anti-Screenshot Watermark (Layer 4) & `Ctrl+V` Clipboard Verification**:
+  - Overlays a 1:1 physical-pixel periodic spread-spectrum invisible watermark (`256×256` tile + `2D FFT` arbitrary-crop phase self-sync + `RS(64,48)` 8-byte error correction + edge-rejected high-pass filtering) and faint diagonal anti-crop visible watermark directly onto the live `#seatingStage`, protected by a `MutationObserver` guard and automatic 60-second minute refresh;
+  - Upgrades both Teacher and Admin **[Verify Watermark]** modals to support **full 4-layer offline decoding**, instant **`Ctrl+V` clipboard image paste**, and a collapsible high-pass contrast reveal preview.
+- **Redesigned Default Classroom Layout, Projector-Bold Axes & Subject-Rep Seat Presets**:
+  - Refreshes the default `6×6` layout with a slim bottom podium bar spanning leftmost to rightmost desks, a bright warm-orange computer desk centered between right-side columns 2 & 3, front door below row A, back door above the top row, and clean `窗` window labels;
+  - Enlarges and bolds `ABCD`/`1234` coordinates on both the live stage and exported PNGs for classroom projection; updates quick seat tag presets to the 9 subject representatives plus Monitor (`班长`).
+- **Critical Bug Fixes & UX/UI Optimization Across All Pages**:
+  - **Fixed Theme Toggle Bug in Seating Mode**: Switching light/dark/auto theme inside the seating editor no longer unhides the score ledger or loses the seating workspace;
+  - **Fixed Two Seating Sidebar Issues**: Expanded project chips now wrap cleanly into multi-line color-coded chips without horizontal scrollbar overlap; group score cards now enforce `flex: 0 0 auto` so multi-member groups scroll smoothly;
+  - **One-Click Student A-Z Sort & Zero-Cache Advanced Sort**: Added one-click Pinyin A-Z student sorting in both Teacher and Admin Class Settings; removed `localStorage` caching for Advanced Sort (and actively purged legacy keys) so opening the teacher ledger always defaults to Class Settings order;
+  - **Compact Laptop-Friendly Layout & UI Optimization**: Tightened sticky header/toolbar heights, auto-hid the title block in seating mode with collapsible canvas tools, completed site-wide UI optimization, added a subtle version badge, simplified revision phrasing to save count (`累计保存 N 次` / `已保存 N 次`) with exact `YYYY-MM-DD HH:MM` timestamps, and expanded automated tests to **95/95 passing**.
+
+### Previous Milestone: v1.18.0 (2026-11-27)
+
+- **Teacher Cloud Multi-Chart Seating Planner (`teacher.html` + `functions/api/[[path]].js`)**: Stores up to **30 cloud seating charts per class** (auto-locking older charts with `rosterSnapshot` on new chart creation, never bumping `structureRevision`, seamlessly preserved in `.csbak v2`, 5-stage admin restores, and `.csmigrate v2`); split-screen mini Personal/Group scoreboard with always-visible **[⚡ Advanced Sort]**, **[↓ Total Desc]** Advanced Sort toggle, 1-click **[🧹 Clear Current Chart]**, keyboard `Delete` shortcut, drag-and-drop & click-to-seat, full seating assistants, and a 9th tutorial section (**🪑 Seating Chart**).
+- **Freeform Classroom Layout, 180° View Flip & Irregular/Isolated Group Topology**: Default **`6×6`** customizable up to `1–15 × 1–16`, `1234`/`ABCD`/`hidden` bidirectional axes, lossless **180° Podium ↔ Student Flip**, independent **[+ Podium]** & **[+ Computer Desk]** buttons with ultra-wide podium stretching up to **96% width** (`4–40%` height), plus mouse-draggable and corner-resizable doors, windows, podiums, desks, and occupied/empty standalone extra seats; 4-neighbor aisle-aware topology outlines arbitrary `2×3`/L-shaped groups and flags detached `5+1`/`6+1` isolated members with optional tags; deterministic Redmean temporary group colors with 1-click atomic sync; Graduation Purge supports clearing seating history while retaining 1 blank physical classroom template.
+- **Large Auto-Fit Dual-Mode HD Export, Mandatory Anti-Screenshot Watermarks & Minute-Precision 3-Layer Offline Watermarking**: Theme-independent Color Sharing & Ink-Saving B&W Print `2048×1440` PNG exports with huge auto-fit student names (2/3/4/5+ char names across grid and extra seats); mandatory tight visible watermarks + forced faint diagonal grid anti-screenshot watermark embedding bound Cloudflare Pages domain (`location.host`), project name, GitHub link, class, teacher, and **minute-precision timestamp (`YYYY-MM-DD HH:MM`)**; mandatory 3-layer offline watermark (`iTXt` + 7-copy LSB + luminance-only `Y` `8×8` DCT-QIM 80× soft voting, minute-precision across all 3 layers) paired with offline **[🔍 Verify Watermark]** verifiers in both Teacher and Admin panels. All **94/94** automated tests pass (including real JPEG Q=50 quantization + pixel noise robustness stress testing).
+
+### Previous Milestone: v1.17.0 (2026-11-27)
+
+- **Redesigned Group Scoring Officially Enabled**: Supports multi-format group names (`1`, `1组`, `一组`, `希望小组`) with Arabic + Chinese natural sorting; introduces the fixed built-in **Group Common Honor** (`p_sys_group_honor`, right before Group Total) counted once in Group Total ($G_{\text{total}} = \sum \text{active members} + H(g)$) and automatically included in every member's Personal Total (even when the honor column is hidden).
+- **Dual-Mode Group Ledger & 2×2 Term-End Summary**: Switch seamlessly between **Groups + Students** (default; vertically merged `rowSpan` Group Name / Common Honor / Group Total with no intra-group horizontal dividers, directly clickable/editable personal project cells with real-time Group Total refresh, intra-group student sorting, and pinned bottom Ungrouped block) and **Groups Only**; expands **[📊 Term-End Grand Summary]** to full **[Personal | Group] × [By Period | By Project]** coverage.
+- **Personal Ledger Sync & 4-Entry Teacher Student Grouping**: Adds `[✓] Show Group Common Honor` (default checked) alongside `[✓] Show Group Total`, displays `—` and sinks ungrouped students to the bottom when sorting by group columns, supports in-place Common Honor editing with multi-member prompts, keeps group fields available in **[⚡ Advanced Sort]** even when hidden, and adds 4 atomic teacher grouping workflows (main-table quick chip, batch student dropdowns, group member checkboxes, and single-student edit).
+- **Optional Custom Group Colors & 【🎲 One-Click Random Colors】 (Teacher & Admin Parity)**: Custom `#rrggbb` group colors override visual accessibility on Group Name / Common Honor / Group Total & group chips (unset follows default/a11y), paired with Redmean perceptual-distance-maximized single-group **【🎲 Random One】** and batch **【🎲 One-Click Random Colors】** (All Random / Fill Uncolored Only / Reset All); Graduation Purge adds a default-checked option to clear all periods' Group Common Honor while preserving group names and colors. All **90/90** automated tests pass.
+
+### Previous Milestone: v1.16.1 (2026-11-22)
+
+- **Header-Click Direct Advanced Sort on Numeric Columns (`teacher.html` Pure Frontend)**: Clicking any numeric score column header in the teacher ledger (scoring projects, personal/group totals, and term-end summary periods, projects, and grand total) now directly activates single-rule **[⚡ Advanced Sort]** (`desc ↓ → asc ↑ → default order`) so tied scores are always broken by mandatory Chinese Pinyin A-Z ascending collation; clicking the Name column continues to cycle Pinyin `A-Z → Z-A → default order`.
+- **Synchronized Header Highlight & Multi-Level Chaining**: Active single-rule Advanced Sort keeps the clicked column header's `↓`/`↑` arrow and `aria-sort` synchronized, displays the `⚡` status pill with 1-click `[×]` clear, pre-fills Priority 1 when opening the **[⚡ Advanced Sort]** dialog for chaining secondary rules (also aligning the summary-view default draft field to `summary_grand_total`), updates the in-app teacher tutorial, and expands automated tests to **86/86 passing**.
+
+### Previous Milestone: v1.16.0 (2026-11-20)
 
 - **Campus-Safe Login & Edge Security Hardening**: Upgraded captchas to stateless HMAC short-lived tokens (`cap2_`) with single-use `captchas/used_<jti>.json` replay protection (zero R2 writes on `GET`); aligned `npm run deploy` and `wrangler.toml.example` to `./release` so `_worker.js` edge defenses are always active; enforced backend `403 PASSWORD_CHANGE_REQUIRED` & `400 PASSWORD_UNCHANGED` in mandatory mode; added unpredictable unique teacher `uid`s and post-deletion draft cleanup; upgraded all 29 mutating endpoints to constant-time `async assertCsrf`.
 - **5-Stage Batched Admin Full-Restore Engine**: Added `/api/admin/restore/{prepare,batch,cleanup,commit}` with live modal progress bar, keeping 20-class restores strictly ≤ 30 R2 subrequests per request (well inside Cloudflare Workers Free's 50-subrequest limit), preserving live `.csbak` `backupMasterKey`, cleaning target and orphaned cloud drafts, monotonically bumping class revisions, rotating auto emergency snapshots (FIFO 5), and deferring `class.delete` R2 cleanup until after catalog CAS commits.

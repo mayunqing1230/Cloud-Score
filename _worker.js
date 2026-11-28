@@ -31,7 +31,15 @@ const MAX_STUDENTS = 100;
 const MAX_PROJECTS = 30;
 const MAX_GROUPS = 20;
 const MAX_PERIODS = 50;
+const MAX_SEATING_CHARTS = 30;
+const MAX_SEATING_ROWS = 15;
+const MAX_SEATING_COLS = 16;
+const MAX_SEATING_PODIUMS = 15;
+const MAX_SEATING_OPENINGS = 20;
+const MAX_SEATING_EXTRA_SEATS = 30;
+const MAX_SEATING_SPECIAL_CELLS = 120;
 const MAX_ABS_CELL_SCORE = 1_000_000;
+const GROUP_HONOR_PROJECT_ID = "p_sys_group_honor";
 const ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 const MUTATION_PATTERN = /^[a-zA-Z0-9_-]{12,96}$/;
 const RESERVED_OBJECT_KEYS = new Set([
@@ -203,6 +211,468 @@ function cleanLabel(value, label, maxLength = 60) {
     throw new ApiError(400, "INVALID_LABEL", `${label}长度须为 1–${maxLength} 个字符。`);
   }
   return cleaned;
+}
+
+function normalizeGroupColor(value, { allowInvalidFallback = false } = {}) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value !== "string") {
+    if (allowInvalidFallback) return null;
+    throw new ApiError(400, "INVALID_GROUP_COLOR", "小组颜色格式无效，须为 #RRGGBB 或留空。");
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(trimmed);
+  if (!match) {
+    if (allowInvalidFallback) return null;
+    throw new ApiError(400, "INVALID_GROUP_COLOR", "小组颜色格式无效，须为 #RRGGBB 或留空。");
+  }
+  const hex = match[1].length === 3
+    ? match[1].split("").map((ch) => ch + ch).join("")
+    : match[1];
+  return `#${hex.toLowerCase()}`;
+}
+
+function normalizeSeatingChartId(value, { allowInvalidFallback = false } = {}) {
+  const id = typeof value === "string" ? value.trim() : "";
+  if (!id || !/^seat_[A-Za-z0-9_-]{8,64}$/.test(id) || RESERVED_OBJECT_KEYS.has(id.toLowerCase())) {
+    if (allowInvalidFallback) return null;
+    throw new ApiError(400, "INVALID_SEATING_CHART_ID", "座位表 ID 无效。");
+  }
+  return id;
+}
+
+function clampSeatingNumber(value, min, max, fallback, { integer = false } = {}) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  const clamped = Math.min(max, Math.max(min, num));
+  return integer ? Math.round(clamped) : Math.round(clamped * 10) / 10;
+}
+
+function cleanSeatingText(value, maxLength, fallback = "") {
+  const cleaned = String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ");
+  if (!cleaned) return fallback;
+  return cleaned.slice(0, maxLength);
+}
+
+function defaultSeatingLayout() {
+  return {
+    rows: 6,
+    cols: 6,
+    aisleAfterCols: [],
+    podiumZone: "bottom",
+    axes: {
+      colStyle: "number",
+      colDir: "ltr",
+      rowStyle: "alpha",
+      rowDir: "btt",
+    },
+    options: {
+      colorByGroup: true,
+      showScores: false,
+      showCoordWatermark: true,
+      showGroupNameOnSeat: true,
+    },
+    assignments: {},
+    seatTags: {},
+    specialCells: {},
+    extraSeats: [],
+    podiums: [
+      { id: "pod_1", kind: "podium", label: "讲台", x: 8.5, y: 94.5, w: 87, h: 4 },
+      { id: "desk_1", kind: "desk", label: "电脑桌", x: 59, y: 84, w: 14, h: 9.5 },
+    ],
+    openings: [
+      { id: "op_1", kind: "door", label: "后门", wall: "left", pos: 5.5, length: 9, thickness: 3.2 },
+      { id: "op_2", kind: "door", label: "前门", wall: "left", pos: 88.5, length: 10, thickness: 3.2 },
+      { id: "op_3", kind: "window", label: "窗", wall: "right", pos: 24, length: 16, thickness: 3.2 },
+      { id: "op_4", kind: "window", label: "窗", wall: "right", pos: 76, length: 16, thickness: 3.2 },
+    ],
+    rosterSnapshot: {},
+  };
+}
+
+function sanitizeSeatingChart(raw, classData, options = {}) {
+  const {
+    allowInvalidFallback = false,
+    preserveHistoricalRoster = false,
+    operator = "system",
+    existingChart = null,
+    forceId = null,
+  } = options;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    if (allowInvalidFallback) return null;
+    throw new ApiError(400, "INVALID_SEATING_CHART", "座位表数据格式无效。");
+  }
+  const id = forceId
+    ? normalizeSeatingChartId(forceId, { allowInvalidFallback })
+    : normalizeSeatingChartId(raw.id, { allowInvalidFallback });
+  if (!id) return null;
+
+  const rawName = cleanSeatingText(raw.name, 50, allowInvalidFallback ? "未命名座位表" : "");
+  if (!rawName) {
+    throw new ApiError(400, "INVALID_LABEL", "座位表名称长度须为 1–50 个字符。");
+  }
+  const note = cleanSeatingText(raw.note, 200, "");
+  let periodId = null;
+  if (typeof raw.periodId === "string" && raw.periodId.trim()) {
+    const pid = raw.periodId.trim();
+    if (pid.length <= 64 && !RESERVED_OBJECT_KEYS.has(pid.toLowerCase())) {
+      periodId = pid;
+    }
+  }
+  const locked = Boolean(raw.locked);
+  const rows = clampSeatingNumber(raw.rows, 1, MAX_SEATING_ROWS, 6, { integer: true });
+  const cols = clampSeatingNumber(raw.cols, 1, MAX_SEATING_COLS, 6, { integer: true });
+  const aisleSet = new Set();
+  if (Array.isArray(raw.aisleAfterCols)) {
+    for (const item of raw.aisleAfterCols) {
+      const idx = Math.round(Number(item));
+      if (Number.isInteger(idx) && idx >= 1 && idx < cols) aisleSet.add(idx);
+    }
+  }
+  const aisleAfterCols = [...aisleSet].sort((a, b) => a - b);
+  const podiumZone = raw.podiumZone === "top" ? "top" : "bottom";
+
+  const rawAxes = raw.axes && typeof raw.axes === "object" && !Array.isArray(raw.axes) ? raw.axes : {};
+  const axes = {
+    colStyle: rawAxes.colStyle === "alpha" || rawAxes.colStyle === "none" ? rawAxes.colStyle : "number",
+    colDir: rawAxes.colDir === "rtl" ? "rtl" : "ltr",
+    rowStyle: rawAxes.rowStyle === "number" || rawAxes.rowStyle === "none" ? rawAxes.rowStyle : "alpha",
+    rowDir: rawAxes.rowDir === "ttb" ? "ttb" : "btt",
+  };
+
+  const rawOptions = raw.options && typeof raw.options === "object" && !Array.isArray(raw.options) ? raw.options : {};
+  const chartOptions = {
+    colorByGroup: rawOptions.colorByGroup !== false,
+    showScores: Boolean(rawOptions.showScores),
+    showCoordWatermark: rawOptions.showCoordWatermark !== false,
+    showGroupNameOnSeat: rawOptions.showGroupNameOnSeat !== false,
+  };
+
+  const specialCells = {};
+  if (raw.specialCells && typeof raw.specialCells === "object" && !Array.isArray(raw.specialCells)) {
+    let specialCount = 0;
+    for (const [key, entry] of Object.entries(raw.specialCells)) {
+      if (specialCount >= MAX_SEATING_SPECIAL_CELLS) break;
+      if (!key || RESERVED_OBJECT_KEYS.has(key.toLowerCase())) continue;
+      const match = /^(\d+)_(\d+)$/.exec(key);
+      if (!match) continue;
+      const r = Number(match[1]);
+      const c = Number(match[2]);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+      const kind = entry.kind === "obstacle" ? "obstacle" : (entry.kind === "reserved" ? "reserved" : null);
+      if (!kind) continue;
+      const label = cleanSeatingText(entry.label, 10, kind === "reserved" ? "预留位" : "障碍");
+      specialCells[`${r}_${c}`] = { kind, label };
+      specialCount += 1;
+    }
+  }
+
+  const studentsList = Array.isArray(classData?.students) ? classData.students : [];
+  const groupsList = Array.isArray(classData?.groups) ? classData.groups : [];
+  const studentById = new Map();
+  for (const s of studentsList) {
+    if (s && typeof s === "object" && typeof s.id === "string" && s.id) studentById.set(s.id, s);
+  }
+  const groupById = new Map();
+  for (const g of groupsList) {
+    if (g && typeof g === "object" && typeof g.id === "string" && g.id) groupById.set(g.id, g);
+  }
+
+  const existingStudentIds = new Set();
+  if (existingChart && typeof existingChart === "object") {
+    if (existingChart.assignments && typeof existingChart.assignments === "object") {
+      for (const sid of Object.values(existingChart.assignments)) {
+        if (typeof sid === "string" && sid) existingStudentIds.add(sid);
+      }
+    }
+    if (Array.isArray(existingChart.extraSeats)) {
+      for (const es of existingChart.extraSeats) {
+        if (es && typeof es.studentId === "string" && es.studentId) existingStudentIds.add(es.studentId);
+      }
+    }
+  }
+
+  const usedStudentIds = new Set();
+  const assignments = {};
+  if (raw.assignments && typeof raw.assignments === "object" && !Array.isArray(raw.assignments)) {
+    for (const [key, rawSid] of Object.entries(raw.assignments)) {
+      if (!key || RESERVED_OBJECT_KEYS.has(key.toLowerCase())) continue;
+      const match = /^(\d+)_(\d+)$/.exec(key);
+      if (!match) continue;
+      const r = Number(match[1]);
+      const c = Number(match[2]);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      const normKey = `${r}_${c}`;
+      if (Object.prototype.hasOwnProperty.call(specialCells, normKey)) continue;
+      if (typeof rawSid !== "string") continue;
+      const sid = rawSid.trim();
+      if (!sid || sid.length > 80 || RESERVED_OBJECT_KEYS.has(sid.toLowerCase())) continue;
+      if (!preserveHistoricalRoster && !allowInvalidFallback && !studentById.has(sid) && !existingStudentIds.has(sid)) {
+        throw new ApiError(400, "INVALID_SEATING_STUDENT", "座位表中包含不属于当前班级的学生。");
+      }
+      if (usedStudentIds.has(sid)) continue;
+      usedStudentIds.add(sid);
+      assignments[normKey] = sid;
+    }
+  }
+
+  const seatTags = {};
+  if (raw.seatTags && typeof raw.seatTags === "object" && !Array.isArray(raw.seatTags)) {
+    for (const [key, val] of Object.entries(raw.seatTags)) {
+      if (!key || RESERVED_OBJECT_KEYS.has(key.toLowerCase())) continue;
+      if (!Object.prototype.hasOwnProperty.call(assignments, key)) continue;
+      const cleanedTag = cleanSeatingText(val, 6, "");
+      if (cleanedTag) seatTags[key] = cleanedTag;
+    }
+  }
+
+  const extraSeats = [];
+  const usedExtraSeatIds = new Set();
+  if (Array.isArray(raw.extraSeats)) {
+    for (let idx = 0; idx < raw.extraSeats.length && extraSeats.length < MAX_SEATING_EXTRA_SEATS; idx += 1) {
+      const item = raw.extraSeats[idx];
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const rawId = typeof item.id === "string" ? item.id.trim() : "";
+      let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedExtraSeatIds.has(rawId)
+        ? rawId
+        : `es_${extraSeats.length + 1}`;
+      while (usedExtraSeatIds.has(itemId)) itemId = `es_${extraSeats.length + 1}_${usedExtraSeatIds.size}`;
+      usedExtraSeatIds.add(itemId);
+
+      const seatKind = item.seatKind === "reserved" ? "reserved" : "student";
+      const label = cleanSeatingText(item.label, 12, seatKind === "reserved" ? "听课教师" : "独立座");
+      const x = clampSeatingNumber(item.x, 0, 94, 24);
+      const y = clampSeatingNumber(item.y, 0, 94, 82);
+      const w = clampSeatingNumber(item.w, 6, 35, 13);
+      const h = clampSeatingNumber(item.h, 5, 25, 10.5);
+      let studentId = null;
+      if (seatKind === "student" && typeof item.studentId === "string" && item.studentId.trim()) {
+        const sid = item.studentId.trim();
+        if (sid.length <= 80 && !RESERVED_OBJECT_KEYS.has(sid.toLowerCase())) {
+          if (!preserveHistoricalRoster && !allowInvalidFallback && !studentById.has(sid) && !existingStudentIds.has(sid)) {
+            throw new ApiError(400, "INVALID_SEATING_STUDENT", "独立座位中包含不属于当前班级的学生。");
+          }
+          if (!usedStudentIds.has(sid)) {
+            usedStudentIds.add(sid);
+            studentId = sid;
+          }
+        }
+      }
+      const seatTag = seatKind === "student" && studentId ? cleanSeatingText(item.seatTag, 6, "") : "";
+      extraSeats.push({ id: itemId, label, seatKind, x, y, w, h, studentId, seatTag });
+    }
+  }
+
+  const podiums = [];
+  const usedPodiumIds = new Set();
+  if (Array.isArray(raw.podiums)) {
+    for (let idx = 0; idx < raw.podiums.length && podiums.length < MAX_SEATING_PODIUMS; idx += 1) {
+      const item = raw.podiums[idx];
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const rawId = typeof item.id === "string" ? item.id.trim() : "";
+      let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedPodiumIds.has(rawId)
+        ? rawId
+        : `pod_${podiums.length + 1}`;
+      while (usedPodiumIds.has(itemId)) itemId = `pod_${podiums.length + 1}_${usedPodiumIds.size}`;
+      usedPodiumIds.add(itemId);
+
+      const kind = item.kind === "desk" ? "desk" : "podium";
+      const w = clampSeatingNumber(item.w, 6, 96, 16);
+      const h = clampSeatingNumber(item.h, 4, 40, 11);
+      podiums.push({
+        id: itemId,
+        kind,
+        label: cleanSeatingText(item.label, 16, kind === "desk" ? "电脑桌" : "讲台"),
+        x: clampSeatingNumber(item.x, 0, Math.max(0, 100 - w), 42),
+        y: clampSeatingNumber(item.y, 0, Math.max(0, 100 - h), 81),
+        w,
+        h,
+      });
+    }
+  }
+
+  const openings = [];
+  const usedOpeningIds = new Set();
+  if (Array.isArray(raw.openings)) {
+    for (let idx = 0; idx < raw.openings.length && openings.length < MAX_SEATING_OPENINGS; idx += 1) {
+      const item = raw.openings[idx];
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const rawId = typeof item.id === "string" ? item.id.trim() : "";
+      let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedOpeningIds.has(rawId)
+        ? rawId
+        : `op_${openings.length + 1}`;
+      while (usedOpeningIds.has(itemId)) itemId = `op_${openings.length + 1}_${usedOpeningIds.size}`;
+      usedOpeningIds.add(itemId);
+
+      const kind = item.kind === "window" ? "window" : "door";
+      const wall = item.wall === "right" || item.wall === "top" || item.wall === "bottom" ? item.wall : "left";
+      openings.push({
+        id: itemId,
+        kind,
+        label: cleanSeatingText(item.label, 12, kind === "window" ? "窗" : "门"),
+        wall,
+        pos: clampSeatingNumber(item.pos, 4, 96, 50),
+        length: clampSeatingNumber(item.length, 6, 85, 12),
+        thickness: clampSeatingNumber(item.thickness, 2.2, 20, 3.2),
+      });
+    }
+  }
+
+  const mergedOldSnapshot = {};
+  for (const snapSource of [existingChart?.rosterSnapshot, raw.rosterSnapshot]) {
+    if (!snapSource || typeof snapSource !== "object" || Array.isArray(snapSource)) continue;
+    for (const [sid, info] of Object.entries(snapSource)) {
+      if (!sid || RESERVED_OBJECT_KEYS.has(sid.toLowerCase())) continue;
+      if (!info || typeof info !== "object" || Array.isArray(info)) continue;
+      const snapName = cleanSeatingText(info.name, 50, "");
+      if (!snapName) continue;
+      const snapGroupId = typeof info.groupId === "string" && info.groupId.trim() && !RESERVED_OBJECT_KEYS.has(info.groupId.trim().toLowerCase())
+        ? info.groupId.trim().slice(0, 80)
+        : null;
+      mergedOldSnapshot[sid] = {
+        name: snapName,
+        groupId: snapGroupId,
+        groupName: cleanSeatingText(info.groupName, 40, ""),
+        groupColor: normalizeGroupColor(info.groupColor, { allowInvalidFallback: true }),
+      };
+    }
+  }
+
+  const rosterSnapshot = {};
+  for (const sid of usedStudentIds) {
+    const liveStudent = studentById.get(sid);
+    const liveGroup = liveStudent?.groupId ? groupById.get(liveStudent.groupId) : null;
+    const oldEntry = Object.prototype.hasOwnProperty.call(mergedOldSnapshot, sid) ? mergedOldSnapshot[sid] : null;
+    if (preserveHistoricalRoster && oldEntry) {
+      rosterSnapshot[sid] = oldEntry;
+    } else if (liveStudent) {
+      rosterSnapshot[sid] = {
+        name: cleanSeatingText(liveStudent.name, 50, "未命名学生"),
+        groupId: liveGroup ? liveGroup.id : (liveStudent.groupId || null),
+        groupName: liveGroup ? cleanSeatingText(liveGroup.name, 40, "") : "",
+        groupColor: liveGroup ? normalizeGroupColor(liveGroup.color, { allowInvalidFallback: true }) : null,
+      };
+    } else if (oldEntry) {
+      rosterSnapshot[sid] = oldEntry;
+    }
+  }
+
+  const stamp = nowIso();
+  return {
+    id,
+    name: rawName,
+    note,
+    periodId,
+    locked,
+    rows,
+    cols,
+    aisleAfterCols,
+    podiumZone,
+    axes,
+    options: chartOptions,
+    assignments,
+    seatTags,
+    specialCells,
+    extraSeats,
+    podiums,
+    openings,
+    rosterSnapshot,
+    createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : (existingChart?.createdAt || stamp),
+    createdBy: cleanSeatingText(raw.createdBy || existingChart?.createdBy || operator, 60, "system"),
+    updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : stamp,
+    updatedBy: cleanSeatingText(raw.updatedBy || operator, 60, "system"),
+  };
+}
+
+function clearSeatingChartOccupants(chart, stamp = nowIso()) {
+  const next = structuredClone(chart);
+  next.assignments = {};
+  next.seatTags = {};
+  next.rosterSnapshot = {};
+  next.extraSeats = (next.extraSeats || []).map((es) => ({
+    ...es,
+    studentId: null,
+    seatTag: "",
+  }));
+  next.updatedAt = stamp;
+  return next;
+}
+
+function pruneSeatingStudents(seatingCharts, currentSeatingChartId, options = {}) {
+  const {
+    studentIds = [],
+    purgeAll = false,
+    clearSeatingHistory = false,
+    operator = "system",
+  } = options;
+  const charts = Array.isArray(seatingCharts) ? seatingCharts.map((c) => structuredClone(c)) : [];
+  const stamp = nowIso();
+
+  if (purgeAll) {
+    if (clearSeatingHistory) {
+      if (charts.length === 0) {
+        return { seatingCharts: [], currentSeatingChartId: null };
+      }
+      const source = charts.find((c) => c.id === currentSeatingChartId) || charts[charts.length - 1];
+      const template = clearSeatingChartOccupants(source, stamp);
+      template.id = randomId("seat");
+      template.name = "空白教室布局模板";
+      template.note = "毕业清空保留的教室物理布局模板";
+      template.periodId = null;
+      template.locked = false;
+      template.createdAt = stamp;
+      template.createdBy = cleanSeatingText(operator, 60, "system");
+      template.updatedAt = stamp;
+      template.updatedBy = cleanSeatingText(operator, 60, "system");
+      return { seatingCharts: [template], currentSeatingChartId: template.id };
+    }
+    const updated = charts.map((chart) => (chart.locked === true ? chart : clearSeatingChartOccupants(chart, stamp)));
+    const nextCurrent = updated.some((c) => c.id === currentSeatingChartId)
+      ? currentSeatingChartId
+      : (updated.length > 0 ? updated[updated.length - 1].id : null);
+    return { seatingCharts: updated, currentSeatingChartId: nextCurrent };
+  }
+
+  const removeSet = new Set(Array.isArray(studentIds) ? studentIds : [...studentIds]);
+  if (removeSet.size === 0) {
+    return { seatingCharts: charts, currentSeatingChartId: currentSeatingChartId || null };
+  }
+  const updated = charts.map((chart) => {
+    if (chart.locked === true) return chart;
+    let changed = false;
+    if (chart.assignments && typeof chart.assignments === "object") {
+      for (const [key, sid] of Object.entries(chart.assignments)) {
+        if (removeSet.has(sid)) {
+          delete chart.assignments[key];
+          if (chart.seatTags && Object.prototype.hasOwnProperty.call(chart.seatTags, key)) {
+            delete chart.seatTags[key];
+          }
+          changed = true;
+        }
+      }
+    }
+    if (Array.isArray(chart.extraSeats)) {
+      for (const es of chart.extraSeats) {
+        if (es && es.studentId && removeSet.has(es.studentId)) {
+          es.studentId = null;
+          es.seatTag = "";
+          changed = true;
+        }
+      }
+    }
+    if (chart.rosterSnapshot && typeof chart.rosterSnapshot === "object") {
+      for (const sid of removeSet) {
+        if (Object.prototype.hasOwnProperty.call(chart.rosterSnapshot, sid)) {
+          delete chart.rosterSnapshot[sid];
+          changed = true;
+        }
+      }
+    }
+    if (changed) chart.updatedAt = stamp;
+    return chart;
+  });
+  return { seatingCharts: updated, currentSeatingChartId: currentSeatingChartId || null };
 }
 
 function validatePassword(password) {
@@ -423,6 +893,8 @@ function defaultClass(classId, name) {
     },
     personalScores: {},
     groupScores: {},
+    seatingCharts: [],
+    currentSeatingChartId: null,
     recentMutations: [],
     receipts: {},
     updatedAt: stamp,
@@ -474,7 +946,13 @@ function migrateClass(value, classId, fallbackName = classId) {
   const base = defaultClass(classId, fallbackName);
   const students = Array.isArray(value.students) ? value.students : [];
   const projects = Array.isArray(value.projects) ? value.projects : [];
-  const groups = Array.isArray(value.groups) ? value.groups : [];
+  const groups = Array.isArray(value.groups)
+    ? value.groups.map((item) => (
+        item && typeof item === "object" && !Array.isArray(item)
+          ? { ...item, color: normalizeGroupColor(item.color, { allowInvalidFallback: true }) }
+          : item
+      ))
+    : [];
   const personalScores = value.personalScores && typeof value.personalScores === "object" ? value.personalScores : {};
   const groupScores = value.groupScores && typeof value.groupScores === "object" ? value.groupScores : {};
 
@@ -566,6 +1044,25 @@ function migrateClass(value, classId, fallbackName = classId) {
     ? periodScores[currentPeriodId]
     : { personalScores: {}, groupScores: {} };
 
+  const migratedMeta = { students, groups };
+  const rawCharts = Array.isArray(value.seatingCharts) ? value.seatingCharts : [];
+  const seenChartIds = new Set();
+  const seatingCharts = [];
+  for (const item of rawCharts) {
+    if (seatingCharts.length >= MAX_SEATING_CHARTS) break;
+    const sanitized = sanitizeSeatingChart(item, migratedMeta, {
+      allowInvalidFallback: true,
+      preserveHistoricalRoster: Boolean(item?.locked),
+    });
+    if (!sanitized || seenChartIds.has(sanitized.id)) continue;
+    seenChartIds.add(sanitized.id);
+    seatingCharts.push(sanitized);
+  }
+  const rawCurrentChartId = normalizeSeatingChartId(value.currentSeatingChartId, { allowInvalidFallback: true });
+  const currentSeatingChartId = rawCurrentChartId && seatingCharts.some((c) => c.id === rawCurrentChartId)
+    ? rawCurrentChartId
+    : (seatingCharts.length > 0 ? seatingCharts[seatingCharts.length - 1].id : null);
+
   return {
     ...base,
     ...value,
@@ -579,6 +1076,8 @@ function migrateClass(value, classId, fallbackName = classId) {
     periodScores,
     personalScores: Object.keys(personalScores).length > 0 && !value.periodScores ? personalScores : (activePeriodScores.personalScores || {}),
     groupScores: Object.keys(groupScores).length > 0 && !value.periodScores ? groupScores : (activePeriodScores.groupScores || {}),
+    seatingCharts,
+    currentSeatingChartId,
     recentMutations: Array.isArray(value.recentMutations) ? value.recentMutations.slice(-50) : [],
     receipts: value.receipts && typeof value.receipts === "object" ? value.receipts : {},
   };
@@ -1603,6 +2102,8 @@ function publicClassData(value) {
     periodScores: value.periodScores,
     personalScores: value.personalScores,
     groupScores: value.groupScores,
+    seatingCharts: Array.isArray(value.seatingCharts) ? value.seatingCharts : [],
+    currentSeatingChartId: value.currentSeatingChartId || null,
     updatedAt: value.updatedAt,
   };
 }
@@ -1638,12 +2139,12 @@ function nextActiveOrder(items) {
 }
 
 function assertProjectNameAllowed(name) {
-  if (name === "个人总分" || name === "小组总分") {
-    throw new ApiError(409, "RESERVED_PROJECT_NAME", "该名称属于系统汇总列，请使用其他项目名称。" );
+  if (name === "个人总分" || name === "小组总分" || name === "小组共同荣誉") {
+    throw new ApiError(409, "RESERVED_PROJECT_NAME", "该名称属于系统固定列或汇总列，请使用其他项目名称。" );
   }
 }
 
-function applyStructureOperations(source, operations) {
+function applyStructureOperations(source, operations, operator = "system") {
   const value = structuredClone(source);
   for (const operation of operations) {
     const type = String(operation?.type || "");
@@ -1670,20 +2171,35 @@ function applyStructureOperations(source, operations) {
       if (value.groups.filter((item) => item.active).length >= MAX_GROUPS) throw new ApiError(409, "GROUP_LIMIT", `每班最多 ${MAX_GROUPS} 个有效小组。`);
       const name = cleanLabel(operation.name, "小组名称", 40);
       if (sameActiveLabel(value.groups, name)) throw new ApiError(409, "DUPLICATE_GROUP", "有效小组中已存在同名记录。" );
+      const color = normalizeGroupColor(operation.color);
       const timestamp = nowIso();
-      value.groups.push({ id: randomId("g"), name, active: true, order: nextActiveOrder(value.groups), version: 1, createdAt: timestamp, updatedAt: timestamp });
+      value.groups.push({ id: randomId("g"), name, color, active: true, order: nextActiveOrder(value.groups), version: 1, createdAt: timestamp, updatedAt: timestamp });
       continue;
     }
     if (type === "class.purgeStudents") {
       value.students = [];
       value.personalScores = {};
+      const clearGroupHonor = Boolean(operation.clearGroupHonor);
+      if (clearGroupHonor) {
+        value.groupScores = {};
+      }
       if (value.periodScores && typeof value.periodScores === "object") {
         for (const pId of Object.keys(value.periodScores)) {
           if (value.periodScores[pId]) {
             value.periodScores[pId].personalScores = {};
+            if (clearGroupHonor) {
+              value.periodScores[pId].groupScores = {};
+            }
           }
         }
       }
+      const prunedSeating = pruneSeatingStudents(
+        value.seatingCharts || [],
+        value.currentSeatingChartId || null,
+        { purgeAll: true, clearSeatingHistory: Boolean(operation.clearSeatingHistory), operator },
+      );
+      value.seatingCharts = prunedSeating.seatingCharts;
+      value.currentSeatingChartId = prunedSeating.currentSeatingChartId;
       continue;
     }
     if (type === "period.create") {
@@ -1799,9 +2315,11 @@ function applyStructureOperations(source, operations) {
         throw new ApiError(409, "PERIOD_CANNOT_DELETE_LAST_ACTIVE", "班级至少须保留一个使用中的期次，无法删除。");
       }
       const pScores = value.periodScores?.[id]?.personalScores || {};
-      const hasScores = Object.values(pScores).some((sub) => Object.keys(sub || {}).length > 0);
+      const gScores = value.periodScores?.[id]?.groupScores || {};
+      const hasScores = Object.values(pScores).some((sub) => Object.keys(sub || {}).length > 0)
+        || Object.values(gScores).some((sub) => Object.keys(sub || {}).length > 0);
       if (hasScores && !operation.force) {
-        throw new ApiError(409, "PERIOD_HAS_SCORES", "该期次已包含学生积分，若确认删除请启用强制确认。");
+        throw new ApiError(409, "PERIOD_HAS_SCORES", "该期次已包含积分记录，若确认删除请启用强制确认。");
       }
       value.periods.splice(periodIndex, 1);
       if (value.periodScores?.[id]) {
@@ -1841,8 +2359,16 @@ function applyStructureOperations(source, operations) {
         if (groupId && !findEntity(value.groups, groupId, "小组").active) throw new ApiError(409, "GROUP_ARCHIVED", "所选小组已归档。" );
         entity.groupId = groupId;
       }
+      if (kind === "group" && operation.color !== undefined) {
+        entity.color = normalizeGroupColor(operation.color);
+      }
     } else if (action === "archive") {
       entity.active = false;
+      if (kind === "student") {
+        const prunedSeating = pruneSeatingStudents(value.seatingCharts || [], value.currentSeatingChartId || null, { studentIds: [id] });
+        value.seatingCharts = prunedSeating.seatingCharts;
+        value.currentSeatingChartId = prunedSeating.currentSeatingChartId;
+      }
       if (kind === "group") {
         for (const student of value.students) {
           if (student.groupId !== entity.id) continue;
@@ -1879,6 +2405,9 @@ function applyStructureOperations(source, operations) {
             }
           }
         }
+        const prunedSeating = pruneSeatingStudents(value.seatingCharts || [], value.currentSeatingChartId || null, { studentIds: [id] });
+        value.seatingCharts = prunedSeating.seatingCharts;
+        value.currentSeatingChartId = prunedSeating.currentSeatingChartId;
       } else if (kind === "group") {
         for (const student of value.students) {
           if (student.groupId === id) {
@@ -1971,8 +2500,18 @@ function applyScoreChanges(source, changes, actor, targetPeriodId = null) {
     if (targets.has(targetKey)) throw new ApiError(400, "DUPLICATE_TARGET", "同一批次不能重复修改同一单元格。" );
     targets.add(targetKey);
     const subject = findEntity(scope === "student" ? value.students : value.groups, subjectId, scope === "student" ? "学生" : "小组");
-    const project = findEntity(value.projects, projectId, "项目");
-    if (!subject.active || !project.active) throw new ApiError(409, "ENTITY_ARCHIVED", "学生、小组或项目已归档，请刷新后重试。" );
+    if (scope === "group") {
+      if (projectId !== GROUP_HONOR_PROJECT_ID) {
+        throw new ApiError(400, "INVALID_GROUP_PROJECT", "小组积分仅支持记录固定的“小组共同荣誉”项目。");
+      }
+      if (!subject.active) throw new ApiError(409, "ENTITY_ARCHIVED", "学生、小组或项目已归档，请刷新后重试。" );
+    } else {
+      if (projectId === GROUP_HONOR_PROJECT_ID) {
+        throw new ApiError(400, "INVALID_STUDENT_PROJECT", "“小组共同荣誉”属于小组积分项目，请在小组维度记录。");
+      }
+      const project = findEntity(value.projects, projectId, "项目");
+      if (!subject.active || !project.active) throw new ApiError(409, "ENTITY_ARCHIVED", "学生、小组或项目已归档，请刷新后重试。" );
+    }
     const raw = String(change.text ?? "");
     const parsed = parseScoreText(raw);
     if (parsed.error) throw new ApiError(400, "INVALID_SCORE_TEXT", parsed.error);
@@ -4819,7 +5358,7 @@ async function handleClassStructurePatch(context, classId) {
       etag: current.httpEtag,
     });
   }
-  const next = applyStructureOperations(current.data, operations);
+  const next = applyStructureOperations(current.data, operations, auth.session.username);
   next.name = access.classMeta.name;
   next.revision = Number(current.data.revision || 0) + 1;
   next.structureRevision = Number(current.data.structureRevision || 0) + 1;
@@ -5136,6 +5675,173 @@ async function handleClassDraftDelete(context, classId) {
   return okResponse({ message: "草稿已清空", exists: false });
 }
 
+const SEATING_CONTENT_FIELDS = [
+  "rows", "cols", "aisleAfterCols", "podiumZone", "axes", "options",
+  "assignments", "seatTags", "specialCells", "extraSeats", "podiums", "openings", "periodId",
+];
+
+async function commitClassSeatingMutation(context, classId, mutate) {
+  assertSameOrigin(context.request);
+  const auth = await authenticate(context.env, context.request);
+  await assertCsrf(context.request, auth.session);
+  const access = await assertClassAccess(context.env, auth, classId, "any");
+  const clientEtag = requireIfMatch(context.request);
+  const body = await readRequestJson(context.request);
+  const current = await loadClass(context.env.R2, classId, access.classMeta.name);
+  const hasBaseRevision = body.baseRevision !== undefined && body.baseRevision !== null;
+  const baseRevision = hasBaseRevision ? requireBaseRevision(body.baseRevision) : null;
+  if ((hasBaseRevision && baseRevision !== current.data.revision) || clientEtag !== current.etag) {
+    throw new ApiError(409, "CLASS_CONFLICT", "班级数据已更新，请刷新后重试。", {
+      class: publicClassData({ ...current.data, name: access.classMeta.name }),
+      revision: current.data.revision,
+      etag: current.httpEtag,
+    });
+  }
+  const next = structuredClone(current.data);
+  next.name = access.classMeta.name;
+  if (!Array.isArray(next.seatingCharts)) next.seatingCharts = [];
+  const seatingChart = mutate(next, body, auth.session.username);
+  next.revision = Number(current.data.revision || 0) + 1;
+  // 座位表变更绝不递增 structureRevision，避免干扰教师在编积分草稿
+  next.structureRevision = Number(current.data.structureRevision || 0);
+  next.updatedAt = nowIso();
+  await throttleHotObject(current.data.lastWriteAtMs);
+  if (auth.session.role === "teacher") {
+    await verifyFreshTeacherAccess(context.env, auth.session, classId);
+  }
+  next.lastWriteAtMs = Date.now();
+  let written = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      written = await putJsonObject(context.env.R2, classKey(classId), next, { etagMatches: current.etag });
+      break;
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存座位表繁忙，请稍后重试。");
+      }
+      await wait(1100 + secureRandomInt(300));
+    }
+  }
+  if (!written) {
+    throw new ApiError(409, "CLASS_CONFLICT", "班级已被其他操作更新，请刷新后重试。");
+  }
+  return okResponse(
+    {
+      class: publicClassData(next),
+      seatingChart,
+      currentSeatingChartId: next.currentSeatingChartId || null,
+    },
+    { revision: next.revision, etag: written.httpEtag },
+    200,
+    { ETag: written.httpEtag || `"${written.etag}"` },
+  );
+}
+
+async function handleClassSeatingPost(context, classId) {
+  return commitClassSeatingMutation(context, classId, (next, body, username) => {
+    if (next.seatingCharts.length >= MAX_SEATING_CHARTS) {
+      throw new ApiError(409, "SEATING_LIMIT", `每班最多保留 ${MAX_SEATING_CHARTS} 套座位表，请先删除旧的座位表。`);
+    }
+    const rawInput = body.chart && typeof body.chart === "object" && !Array.isArray(body.chart) ? body.chart : body;
+    const defaults = defaultSeatingLayout();
+    const stamp = nowIso();
+    const newId = randomId("seat");
+    const merged = {
+      ...defaults,
+      ...rawInput,
+      id: newId,
+      locked: false,
+      createdAt: stamp,
+      createdBy: username,
+      updatedAt: stamp,
+      updatedBy: username,
+    };
+    const sanitized = sanitizeSeatingChart(merged, next, {
+      preserveHistoricalRoster: false,
+      operator: username,
+      forceId: newId,
+    });
+    for (const existing of next.seatingCharts) {
+      existing.locked = true;
+    }
+    next.seatingCharts.push(sanitized);
+    next.currentSeatingChartId = sanitized.id;
+    return sanitized;
+  });
+}
+
+async function handleClassSeatingPut(context, classId) {
+  return commitClassSeatingMutation(context, classId, (next, body, username) => {
+    const rawChartObj = body.chart && typeof body.chart === "object" && !Array.isArray(body.chart) ? body.chart : null;
+    const chartId = normalizeSeatingChartId(body.chartId ?? rawChartObj?.id ?? body.id);
+    const index = next.seatingCharts.findIndex((c) => c.id === chartId);
+    if (index === -1) {
+      throw new ApiError(404, "SEATING_CHART_NOT_FOUND", "指定的座位表不存在。");
+    }
+    const existing = next.seatingCharts[index];
+    const sourcePatch = rawChartObj || body;
+    const targetLocked = body.locked !== undefined
+      ? Boolean(body.locked)
+      : (rawChartObj && rawChartObj.locked !== undefined ? Boolean(rawChartObj.locked) : existing.locked);
+    const hasContentPatch = SEATING_CONTENT_FIELDS.some((field) => sourcePatch[field] !== undefined);
+    if (existing.locked === true && targetLocked !== false && hasContentPatch) {
+      throw new ApiError(409, "SEATING_LOCKED", "该座位表已锁定为只读，请先解锁后再修改内容。");
+    }
+    const stamp = nowIso();
+    const merged = hasContentPatch
+      ? {
+          ...existing,
+          ...sourcePatch,
+          id: existing.id,
+          name: body.name !== undefined ? body.name : (sourcePatch.name !== undefined ? sourcePatch.name : existing.name),
+          note: body.note !== undefined ? body.note : (sourcePatch.note !== undefined ? sourcePatch.note : existing.note),
+          locked: targetLocked,
+          createdAt: existing.createdAt,
+          createdBy: existing.createdBy,
+          updatedAt: stamp,
+          updatedBy: username,
+        }
+      : {
+          ...existing,
+          name: body.name !== undefined ? body.name : (sourcePatch.name !== undefined ? sourcePatch.name : existing.name),
+          note: body.note !== undefined ? body.note : (sourcePatch.note !== undefined ? sourcePatch.note : existing.note),
+          locked: targetLocked,
+          createdAt: existing.createdAt,
+          createdBy: existing.createdBy,
+          updatedAt: (body.name !== undefined || body.note !== undefined || targetLocked !== existing.locked) ? stamp : existing.updatedAt,
+          updatedBy: (body.name !== undefined || body.note !== undefined || targetLocked !== existing.locked) ? username : existing.updatedBy,
+        };
+    const sanitized = sanitizeSeatingChart(merged, next, {
+      preserveHistoricalRoster: !hasContentPatch,
+      operator: username,
+      existingChart: existing,
+      forceId: existing.id,
+    });
+    next.seatingCharts[index] = sanitized;
+    if (body.setCurrent === true) {
+      next.currentSeatingChartId = sanitized.id;
+    }
+    return sanitized;
+  });
+}
+
+async function handleClassSeatingDelete(context, classId) {
+  return commitClassSeatingMutation(context, classId, (next, body) => {
+    const chartId = normalizeSeatingChartId(body.chartId ?? body.id);
+    const index = next.seatingCharts.findIndex((c) => c.id === chartId);
+    if (index === -1) {
+      throw new ApiError(404, "SEATING_CHART_NOT_FOUND", "指定的座位表不存在。");
+    }
+    const [removed] = next.seatingCharts.splice(index, 1);
+    if (next.currentSeatingChartId === chartId) {
+      next.currentSeatingChartId = next.seatingCharts.length > 0
+        ? next.seatingCharts[next.seatingCharts.length - 1].id
+        : null;
+    }
+    return removed;
+  });
+}
+
 function methodNotAllowed(allowed) {
   return jsonResponse({ ok: false, error: { code: "METHOD_NOT_ALLOWED", message: "请求方法不受支持。" } }, 405, { Allow: allowed.join(", ") });
 }
@@ -5269,6 +5975,12 @@ export async function onRequest(context) {
         if (method === "DELETE") return await handleClassDraftDelete(context, classId);
         return methodNotAllowed(["GET", "PUT", "DELETE"]);
       }
+      if (subPath === "seating") {
+        if (method === "POST") return await handleClassSeatingPost(context, classId);
+        if (method === "PUT") return await handleClassSeatingPut(context, classId);
+        if (method === "DELETE") return await handleClassSeatingDelete(context, classId);
+        return methodNotAllowed(["POST", "PUT", "DELETE"]);
+      }
       if (subPath === "snapshots") {
         if (method === "GET") return await handleClassSnapshotsGet(context, classId);
         if (method === "POST") return await handleClassSnapshotsPost(context, classId);
@@ -5368,16 +6080,24 @@ export const __test = Object.freeze({
   deleteDraftsForTeachers,
   assertCsrf,
   MAX_ADMIN_AUTO_SNAPSHOTS,
+  GROUP_HONOR_PROJECT_ID,
+  normalizeGroupColor,
+  assertProjectNameAllowed,
+  MAX_SEATING_CHARTS,
+  normalizeSeatingChartId,
+  sanitizeSeatingChart,
+  pruneSeatingStudents,
+  defaultSeatingLayout,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.
 const PAGE_CSP = {
-  "/login": "default-src 'self'; script-src 'sha256-Jeh6ZLH3uDJiiS8BBjEUFxvPDXvnmy/+I+JfSeTwISQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/login.html": "default-src 'self'; script-src 'sha256-Jeh6ZLH3uDJiiS8BBjEUFxvPDXvnmy/+I+JfSeTwISQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin": "default-src 'self'; script-src 'sha256-IXsXRUm+4aHGdn06SSmeW4QT25GuzKJFRyJAfMmOkkM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin.html": "default-src 'self'; script-src 'sha256-IXsXRUm+4aHGdn06SSmeW4QT25GuzKJFRyJAfMmOkkM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher": "default-src 'self'; script-src 'sha256-ZrddfD2wYLL8dP33C9K+je3XLyz/il+wv+L1cC8gqfk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher.html": "default-src 'self'; script-src 'sha256-ZrddfD2wYLL8dP33C9K+je3XLyz/il+wv+L1cC8gqfk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+  "/login": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/login.html": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin": "default-src 'self'; script-src 'sha256-rVWaHMOAPYOR9f8CzI40mKUyy0f8MJ+NoK+PxztcaJo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin.html": "default-src 'self'; script-src 'sha256-rVWaHMOAPYOR9f8CzI40mKUyy0f8MJ+NoK+PxztcaJo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher": "default-src 'self'; script-src 'sha256-JLGPURRNOsUpK5xy62U5nRWoOTuy0lwH9YKH31njfJk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher.html": "default-src 'self'; script-src 'sha256-JLGPURRNOsUpK5xy62U5nRWoOTuy0lwH9YKH31njfJk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 };
 
 const advancedModeWorker = {
