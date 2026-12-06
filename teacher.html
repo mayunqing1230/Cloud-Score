@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-JLGPURRNOsUpK5xy62U5nRWoOTuy0lwH9YKH31njfJk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-g2XWt7s3TCNwlOrXz/qEmcUSTa5U//bEplyK7LkL7A0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>教师积分台 · Cloud Score</title>
   <style>
@@ -425,7 +425,7 @@
     <div class="topbar-left">
       <a href="/teacher.html" id="brandHomeLink" class="brand" title="返回教师积分台首页">
         <span class="brand-mark" aria-hidden="true">分</span>
-        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.1</span><small>Classroom ledger</small></span>
+        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.2</span><small>Classroom ledger</small></span>
       </a>
       <div class="topbar-opensource" aria-label="开源项目地址">
         <a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库">
@@ -766,7 +766,7 @@
             <li><strong>省心排座助手与快捷键</strong>：支持 <code>Ctrl+Z</code> / <code>Ctrl+Y</code> 撤销重做、点选任意座位/讲台/门窗/独立座后按键盘 <code>Delete</code> 快速移除或退回未入座、顶部【清空当前座位】一键清空本表学生（保留布局且可撤销）、过道拉开、特殊格标注、小组高亮/连点快排、上次座位提示与按分自动填座。</li>
             <li><strong>自由布局与 180° 翻转</strong>：默认 <strong>6×6</strong> 教室（含置底窄长讲台、右起 2–3 列间电脑桌、前后门与双窗）可任意改行列，放大加粗的坐标轴便于教室投屏；<strong>门、窗、讲台、电脑桌与独立座</strong>均可在画布中直接鼠标拖动并缩放；点【讲台视角 / 学生视角】可一键 180° 无损翻转。</li>
             <li><strong>课代表/班长微注与多套存档</strong>：双击已入座学生（或点属性栏【座位微注】）可一键标注 9 科课代表或班长；每次【新建座位表】会自动将旧表锁定留档（随时可在【历史座位表】查看或解锁）。</li>
-            <li><strong>防截屏网页水印 + 大字高清导图 + Ctrl+V 验图</strong>：座位表编辑画布本身已<strong>强制开启防截屏明水印与抗裁切周期暗水印</strong>；点【下载图片】可选彩色群发版或省墨黑白打印版，打开【暗水印验证】不仅支持选图，还支持直接按 <code>Ctrl+V</code> 粘贴剪贴板截图/图片即时离线核验 4 层水印与高通显影图。</li>
+            <li><strong>防截屏网页水印 + 大字高清导图 + Ctrl+V 验图</strong>：座位表编辑画布与导出图片均已<strong>强制开启防截屏明水印与抗缩放/抗裁切周期扩频暗水印</strong>，即使经微信、QQ、钉钉等群聊非原图压缩转发或大面积裁切后仍可溯源；点【下载图片】可选彩色群发版或省墨黑白打印版，打开【暗水印验证】不仅支持选图，还支持直接按 <code>Ctrl+V</code> 粘贴剪贴板截图/图片即时离线核验 4 层水印与高通显影图。</li>
           </ul>
           <div class="tutorial-tip">💡 <strong>毕业换届贴心保留</strong>：执行【全班学生毕业清空】时，默认清理历史座位表但会贴心保留 1 份空白教室物理布局模板（门窗、讲台、电脑桌、过道、独立座外框与预留位完好保留），下届新生免重画教室即可直接开排！</div>
         </section>
@@ -1467,8 +1467,8 @@
           <label class="toggle" style="grid-column:1/-1;opacity:.85"><input type="checkbox" id="seatingExportGridWmCheck" checked disabled>🔒 网格底层极淡防截屏明水印（强制开启，不可关闭）</label>
         </div>
         <div style="padding:9px 11px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand);font-size:11px;line-height:1.55;color:var(--ink)">
-          <strong>🔒 强制防截屏明水印与抗压缩三层离线暗水印已启用（均不可关闭）：</strong><br>
-          导出图片自动绘制网格底层极淡防截屏明水印，紧贴有效区标注当前学校站点域名、班级、操作教师与日期，并强制嵌入 PNG 元数据 + 多副本像素 LSB + 仅亮度频域 DCT 三层暗水印（抵抗微信/QQ群聊压缩），可随时离线验证真伪。
+          <strong>🔒 强制防截屏明水印与抗压缩/抗裁切三层离线暗水印已启用（均不可关闭）：</strong><br>
+          导出图片自动绘制网格底层极淡防截屏明水印，紧贴有效区标注当前学校站点域名、班级、操作教师与日期，并强制嵌入 PNG 元数据 + 多副本像素 LSB + 周期扩频纠错暗水印（抵抗微信 / QQ / 钉钉等群聊非原图缩放压缩、二次转发与转发后大面积裁切），可随时离线验证真伪。
         </div>
       </div>
       <div class="dialog-footer">
@@ -1483,7 +1483,7 @@
       <div class="editor-title">
         <div>
           <h2 id="seatingWmVerifyTitle">座位表暗水印离线验证</h2>
-          <p>纯浏览器本地离线核验，图片不上传服务器；支持导出原图 PNG、微信/QQ 转发 JPEG、网页直接截屏，以及打开弹窗后按 Ctrl+V 直接粘贴剪贴板图片。</p>
+          <p>纯浏览器本地离线核验，图片不上传服务器；支持导出原图 PNG、微信 / QQ / 钉钉等群聊非原图转发及裁切后的 JPEG、网页截屏（含缩放转发与裁切），以及打开弹窗后按 Ctrl+V 直接粘贴剪贴板图片。</p>
         </div>
         <button class="close-btn" id="seatingWmVerifyCloseBtn" type="button" aria-label="关闭">×</button>
       </div>
@@ -7407,11 +7407,9 @@
     });
     window.addEventListener("online",()=>updateDirtyStatus());
     window.addEventListener("offline",()=>updateDirtyStatus());
-    // ==================== v1.18.0 座位表工作台、高清双模式导图与三层离线暗水印引擎 ====================
+    // ==================== v1.19.2 座位表工作台、高清双模式导图与统一 v2 离线暗水印引擎 ====================
     const SEATING_WM_KEYWORD = "Cloud-Score-Watermark";
     const SEATING_REPO_URL = "https://github.com/mayunqing1230/Cloud-Score";
-    const SEATING_DCT_FRAME_BYTES = 72;
-    const SEATING_DCT_TOTAL_BITS = SEATING_DCT_FRAME_BYTES * 8;
     const SEATING_LSB_MAGIC = [0x43, 0x53, 0x57, 0x4D, 0x32]; // "CSWM2"
     const SEATING_LSB_COPIES = 7;
     const SEATING_CIRCLED_NUMS = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"];
@@ -7423,16 +7421,6 @@
         t[i] = c >>> 0;
       }
       return t;
-    })();
-    const SEATING_DCT_P = (() => {
-      const cosT = (k, n) => (k === 0 ? Math.SQRT1_2 / 2 : 0.5) * Math.cos(((2 * n + 1) * k * Math.PI) / 16);
-      const p = new Float64Array(64);
-      for (let r = 0; r < 8; r += 1) {
-        for (let c = 0; c < 8; c += 1) {
-          p[r * 8 + c] = cosT(2, r) * cosT(1, c) - cosT(1, r) * cosT(2, c);
-        }
-      }
-      return p;
     })();
 
     function seatingCrc32(bytes) {
@@ -7493,6 +7481,7 @@
         dateShort: `${yyyy}-${mm}-${dd} ${hh}:${mi}`,
         dateDay: `${yyyy}-${mm}-${dd}`,
         dateCompact: `${yyyy}${mm}${dd}${hh}${mi}`,
+        localMins: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()) / 60000) >>> 0,
         fileStamp: `${yyyy}${mm}${dd}-${hh}${mi}`,
       };
     }
@@ -7540,163 +7529,36 @@
       if (/^\d{8}$/.test(s)) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
       return s;
     }
-    function buildCompactDctPayload(meta, dateCompact) {
+    function parseCompactDateToLocalMins(raw) {
+      const s = String(raw || "").trim();
+      if (/^\d{12}$/.test(s)) {
+        return Math.floor(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(4, 6)) - 1, Number(s.slice(6, 8)), Number(s.slice(8, 10)), Number(s.slice(10, 12))) / 60000) >>> 0;
+      }
+      if (/^\d{8}$/.test(s)) {
+        return Math.floor(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(4, 6)) - 1, Number(s.slice(6, 8)), 0, 0) / 60000) >>> 0;
+      }
+      return 0;
+    }
+    function packWmTriplet(rawDomain, rawTeacher, rawClassId, maxBytes = 44) {
       const enc = new TextEncoder();
-      const rawDomain = String(meta.domain || "local").replace(/\s*\(本地演示\)\s*/g, "").replace(/\|/g, "_");
-      const rawTeacher = String(meta.teacher || "t").replace(/\|/g, "_");
-      const rawClassId = String(meta.classId || "c").replace(/\|/g, "_");
-      const sig6 = String(meta.sha || "000000").slice(0, 6);
-      const stamp = String(dateCompact || "202601010000").slice(0, 12);
-      const pack = (dom, tea, cid) => `${dom}|${tea}|${cid}|${stamp}|${sig6}`;
-      let dom = rawDomain, tea = rawTeacher, cid = rawClassId;
+      let dom = String(rawDomain || "local").replace(/\s*\(本地演示\)\s*/g, "").replace(/\|/g, "_");
+      let tea = String(rawTeacher || "t").replace(/\|/g, "_");
+      let cid = String(rawClassId || "c").replace(/\|/g, "_");
+      const pack = (a, b, c) => `${a}|${b}|${c}`;
       let str = pack(dom, tea, cid);
-      while (enc.encode(str).length > 67 && dom.length > 8) {
-        dom = dom.slice(0, dom.length - 1);
-        str = pack(dom, tea, cid);
-      }
-      while (enc.encode(str).length > 67 && cid.length > 4) {
-        cid = cid.slice(0, cid.length - 1);
-        str = pack(dom, tea, cid);
-      }
-      while (enc.encode(str).length > 67 && tea.length > 4) {
-        tea = tea.slice(0, tea.length - 1);
-        str = pack(dom, tea, cid);
-      }
+      while (enc.encode(str).length > maxBytes && dom.length > 8) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
+      while (enc.encode(str).length > maxBytes && cid.length > 4) { cid = cid.slice(0, -1); str = pack(dom, tea, cid); }
+      while (enc.encode(str).length > maxBytes && tea.length > 4) { tea = tea.slice(0, -1); str = pack(dom, tea, cid); }
+      while (enc.encode(str).length > maxBytes && dom.length > 2) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
+      while (enc.encode(str).length > maxBytes && tea.length > 1) { tea = tea.slice(0, -1); str = pack(dom, tea, cid); }
+      while (enc.encode(str).length > maxBytes && cid.length > 1) { cid = cid.slice(0, -1); str = pack(dom, tea, cid); }
       return str;
     }
-    function encodeDctFrameBits(compactStr) {
-      const payload = new TextEncoder().encode(compactStr).slice(0, 67);
-      const frame = new Uint8Array(SEATING_DCT_FRAME_BYTES);
-      frame[0] = 0xC5;
-      frame[1] = 0x57;
-      frame[2] = payload.length;
-      frame.set(payload, 3);
-      const crc = seatingCrc16(frame.subarray(0, 3 + payload.length));
-      frame[3 + payload.length] = (crc >> 8) & 0xFF;
-      frame[4 + payload.length] = crc & 0xFF;
-      const bits = new Uint8Array(SEATING_DCT_TOTAL_BITS);
-      for (let i = 0; i < SEATING_DCT_FRAME_BYTES; i += 1) {
-        const b = frame[i];
-        for (let k = 0; k < 8; k += 1) bits[i * 8 + k] = (b >>> (7 - k)) & 1;
-      }
-      return bits;
-    }
-    function embedDctWatermark(rgba, width, height, compactStr, delta = 18) {
-      const bits = encodeDctFrameBits(compactStr);
-      const bxCount = Math.floor(width / 8);
-      const byCount = Math.floor(height / 8);
-      const maxS = 12;
-      for (let by = 0; by < byCount; by += 1) {
-        for (let bx = 0; bx < bxCount; bx += 1) {
-          const blockIdx = by * bxCount + bx;
-          const bit = bits[(blockIdx * 131 + 17) % SEATING_DCT_TOTAL_BITS];
-          let d = 0;
-          const baseY = by * 8;
-          const baseX = bx * 8;
-          for (let r = 0; r < 8; r += 1) {
-            const rowOff = (baseY + r) * width + baseX;
-            const pOff = r * 8;
-            for (let c = 0; c < 8; c += 1) {
-              const idx = (rowOff + c) * 4;
-              const lum = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
-              d += lum * SEATING_DCT_P[pOff + c];
-            }
-          }
-          const target = bit ? delta : -delta;
-          if ((bit && d < target) || (!bit && d > target)) {
-            const s = seatingClamp((target - d) / 2, -maxS, maxS);
-            for (let r = 0; r < 8; r += 1) {
-              const rowOff = (baseY + r) * width + baseX;
-              const pOff = r * 8;
-              for (let c = 0; c < 8; c += 1) {
-                const dy = s * SEATING_DCT_P[pOff + c];
-                const idx = (rowOff + c) * 4;
-                rgba[idx] = seatingClamp(Math.round(rgba[idx] + dy), 0, 255);
-                rgba[idx + 1] = seatingClamp(Math.round(rgba[idx + 1] + dy), 0, 255);
-                rgba[idx + 2] = seatingClamp(Math.round(rgba[idx + 2] + dy), 0, 255);
-              }
-            }
-          }
-        }
-      }
-      return { blocks: bxCount * byCount, copiesPerBit: Math.floor((bxCount * byCount) / SEATING_DCT_TOTAL_BITS) };
-    }
-    function extractDctWatermark(rgba, width, height) {
-      const bxCount = Math.floor(width / 8);
-      const byCount = Math.floor(height / 8);
-      const totalBlocks = bxCount * byCount;
-      if (totalBlocks < SEATING_DCT_TOTAL_BITS) {
-        return { hit: false, reason: "图片尺寸过小，不足以承载频域暗水印" };
-      }
-      const sums = new Float64Array(SEATING_DCT_TOTAL_BITS);
-      const counts = new Uint32Array(SEATING_DCT_TOTAL_BITS);
-      const voteClip = 22;
-      for (let by = 0; by < byCount; by += 1) {
-        for (let bx = 0; bx < bxCount; bx += 1) {
-          const blockIdx = by * bxCount + bx;
-          const slot = (blockIdx * 131 + 17) % SEATING_DCT_TOTAL_BITS;
-          let d = 0;
-          const baseY = by * 8;
-          const baseX = bx * 8;
-          for (let r = 0; r < 8; r += 1) {
-            const rowOff = (baseY + r) * width + baseX;
-            const pOff = r * 8;
-            for (let c = 0; c < 8; c += 1) {
-              const idx = (rowOff + c) * 4;
-              const lum = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
-              d += lum * SEATING_DCT_P[pOff + c];
-            }
-          }
-          sums[slot] += seatingClamp(d, -voteClip, voteClip);
-          counts[slot] += 1;
-        }
-      }
-      const bytes = new Uint8Array(SEATING_DCT_FRAME_BYTES);
-      let magSum = 0;
-      for (let i = 0; i < SEATING_DCT_FRAME_BYTES; i += 1) {
-        let val = 0;
-        for (let k = 0; k < 8; k += 1) {
-          const slot = i * 8 + k;
-          const avg = counts[slot] ? sums[slot] / counts[slot] : 0;
-          magSum += Math.abs(avg);
-          if (avg >= 0) val |= (1 << (7 - k));
-        }
-        bytes[i] = val;
-      }
-      if (bytes[0] !== 0xC5 || bytes[1] !== 0x57) {
-        return { hit: false, reason: "未检测到有效频域水印帧头" };
-      }
-      const len = bytes[2];
-      if (len < 1 || len > 67) {
-        return { hit: false, reason: "频域水印长度字段异常" };
-      }
-      const expectedCrc = (bytes[3 + len] << 8) | bytes[4 + len];
-      const actualCrc = seatingCrc16(bytes.subarray(0, 3 + len));
-      if (expectedCrc !== actualCrc) {
-        return { hit: false, reason: "频域水印 CRC16 校验未通过" };
-      }
-      let rawText = "";
-      try {
-        rawText = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(3, 3 + len));
-      } catch {
-        return { hit: false, reason: "频域水印 UTF-8 解码失败" };
-      }
-      const parts = rawText.split("|");
-      const avgStrength = magSum / SEATING_DCT_TOTAL_BITS;
-      const confidence = Math.min(100, Math.round((avgStrength / 14) * 100));
-      return {
-        hit: true,
-        crcValid: true,
-        rawText,
-        domain: parts[0] || "",
-        teacher: parts[1] || "",
-        classId: parts[2] || "",
-        dateRaw: parts[3] || "",
-        date: formatSeatingDctDate(parts[3] || ""),
-        sig: parts[4] || "",
-        confidence,
-        copiesPerBit: Math.floor(totalBlocks / SEATING_DCT_TOTAL_BITS),
-      };
+    function buildCompactDctPayload(meta, dateCompact) {
+      const triplet = packWmTriplet(meta?.domain, meta?.teacher, meta?.classId, 44);
+      const stamp = String(dateCompact || "202601010000").slice(0, 12);
+      const sig6 = String(meta?.sha || "000000").slice(0, 6);
+      return `${triplet}|${stamp}|${sig6}`;
     }
     function embedLsbWatermark(rgba, width, height, payloadJsonText) {
       const payload = new TextEncoder().encode(payloadJsonText);
@@ -7906,113 +7768,164 @@
       out.set(iend, p);
       return out;
     }
-    // ==================== Layer 4 网页防截屏周期扩频暗水印（256×256 2D FFT 自同步 + RS(64,48) 纠错 + 极淡明水印 + 高通显影） ====================
-    const SCREEN_WM_TILE = 256;
-    const SCREEN_WM_CELL = 4;
-    const SCREEN_WM_GRID = SCREEN_WM_TILE / SCREEN_WM_CELL; // 64
-    const SCREEN_WM_PILOT_COUNT = 1024;
-    const SCREEN_WM_DATA_BYTES = 48;
-    const SCREEN_WM_PARITY_BYTES = 16;
-    const SCREEN_WM_FRAME_BYTES = SCREEN_WM_DATA_BYTES + SCREEN_WM_PARITY_BYTES; // 64
-    const SCREEN_WM_TOTAL_BITS = SCREEN_WM_FRAME_BYTES * 8; // 512
-    const SCREEN_WM_COPIES = 6; // 512 * 6 = 3072, + 1024 pilot = 4096
-    const SCREEN_WM_ALPHA_BYTE = 5; // 5/255 ≈ 0.0196，兼顾肉眼无感与抗任意裁切 + JPEG Q=55 有损压缩
-    const SCREEN_GF_EXP = new Uint8Array(512);
-    const SCREEN_GF_LOG = new Uint8Array(256);
+    // ==================== v1.19.2 统一 v2 周期扩频暗水印引擎（Layer 3 导图 + Layer 4 网页防截屏） ====================
+    // 参数：T=256×256, C=8×8 宏块 (32×32=1024 格), 4×2 RS 符号分组 (40 导频块 + 88 数据/校验块),
+    // RS(88,56) Berlekamp-Massey + Forney 误差/擦除联合译码 (最多纠 16 字节错误或 e+2t<=32, e<=24),
+    // 断边归一化掩膜高通滤波 + 512×512 2D FFT 自相关盲尺度发现 + 128×128 Wiener 维纳反卷积。
+    const WM_SS_TILE = 256;
+    const WM_SS_CELL = 8;
+    const WM_SS_GRID = WM_SS_TILE / WM_SS_CELL; // 32
+    const WM_SS_TOTAL_CELLS = WM_SS_GRID * WM_SS_GRID; // 1024
+    const WM_SS_DATA_BYTES = 56;
+    const WM_SS_PARITY_BYTES = 32;
+    const WM_SS_FRAME_BYTES = WM_SS_DATA_BYTES + WM_SS_PARITY_BYTES; // 88
+    const WM_SS_TOTAL_BITS = WM_SS_FRAME_BYTES * 8; // 704
+    const WM_SS_PILOT_BLOCKS = 40;
+    const WM_SS_PILOT_COUNT = WM_SS_PILOT_BLOCKS * 8; // 320
+    const WM_SS_MAX_PAYLOAD_BYTES = 44;
+    const WM_SS_MAX_ERASURES = 24; // 始终保留 >= 8 字节 RS 校验
+    const WM_SS_EXPORT_W = 2048;
+    const WM_SS_EXPORT_H = 1440;
+    const WM_SS_EXPORT_ALPHA = 7; // ±3.5 全色域对称防削顶（黑白 #fafafa -> 246/253, 均值 249.5）
+    const SCREEN_WM_TILE = WM_SS_TILE;
+    const SCREEN_WM_CELL = WM_SS_CELL;
+    const SCREEN_WM_GRID = WM_SS_GRID;
+    const SCREEN_WM_ALPHA_BYTE = 5; // 5/255 ≈ 1.96%，网页层防截屏保持肉眼无感
+    const WM_SS_FOLD_COARSE = 64;
+    const WM_SS_FOLD_FINE = 128;
+    const WM_SS_MIN_VALID_MINS = 26297280; // 2020-01-01 00:00
+    const WM_SS_MAX_VALID_MINS = 94670784; // 2150-01-01 00:00
+    const WM_SS_PRESET_SCALES = [
+      [1820 / 2048, 1280 / 1440], // 微信短边 1280
+      [1280 / 2048, 900 / 1440],  // 长边 1280 压缩 (0.625)
+      [1080 / 1440, 1080 / 1440], // 短边 1080 (0.75)
+      [1080 / 2048, 1080 / 2048], // 长边 1080 (0.5273)
+      [1440 / 2048, 1440 / 2048], // 长边 1440 (0.7031)
+      [960 / 2048, 960 / 2048],   // 长边 960 (0.4688)
+      [800 / 2048, 800 / 2048],   // 长边 800 (0.3906)
+      [1 / 1.25, 1 / 1.25],       // Windows 125%
+      [2 / 3, 2 / 3],             // 1920->1280 / DPR 1.5
+      [0.5, 0.5],                 // Retina 2x -> 1x / 1024x720
+      [1 / 1.75, 1 / 1.75],
+      [1.25, 1.25],
+      [1.5, 1.5],
+    ];
+    const WM_GF_EXP = new Uint8Array(512);
+    const WM_GF_LOG = new Uint8Array(256);
     (() => {
       let x = 1;
       for (let i = 0; i < 255; i += 1) {
-        SCREEN_GF_EXP[i] = x;
-        SCREEN_GF_LOG[x] = i;
+        WM_GF_EXP[i] = x;
+        WM_GF_LOG[x] = i;
         x <<= 1;
         if (x & 0x100) x ^= 0x11D;
       }
-      for (let i = 255; i < 512; i += 1) SCREEN_GF_EXP[i] = SCREEN_GF_EXP[i - 255];
+      for (let i = 255; i < 512; i += 1) WM_GF_EXP[i] = WM_GF_EXP[i - 255];
     })();
-    function screenGfMul(a, b) { return (a && b) ? SCREEN_GF_EXP[SCREEN_GF_LOG[a] + SCREEN_GF_LOG[b]] : 0; }
-    function screenGfDiv(a, b) { return a === 0 ? 0 : SCREEN_GF_EXP[SCREEN_GF_LOG[a] + 255 - SCREEN_GF_LOG[b]]; }
-    const SCREEN_RS_GEN = (() => {
+    function wmGfMul(a, b) { return (a && b) ? WM_GF_EXP[WM_GF_LOG[a] + WM_GF_LOG[b]] : 0; }
+    function wmGfDiv(a, b) { return a === 0 ? 0 : WM_GF_EXP[WM_GF_LOG[a] + 255 - WM_GF_LOG[b]]; }
+    function wmPolyMul(a, b) {
+      const out = new Array(a.length + b.length - 1).fill(0);
+      for (let i = 0; i < a.length; i += 1) {
+        if (!a[i]) continue;
+        for (let j = 0; j < b.length; j += 1) out[i + j] ^= wmGfMul(a[i], b[j]);
+      }
+      return out;
+    }
+    const WM_RS_GEN = (() => {
       let g = [1];
-      for (let i = 0; i < SCREEN_WM_PARITY_BYTES; i += 1) {
+      for (let i = 0; i < WM_SS_PARITY_BYTES; i += 1) {
         const next = new Array(g.length + 1).fill(0);
-        const root = SCREEN_GF_EXP[i];
+        const root = WM_GF_EXP[i];
         for (let j = 0; j < g.length; j += 1) {
           next[j] ^= g[j];
-          next[j + 1] ^= screenGfMul(g[j], root);
+          next[j + 1] ^= wmGfMul(g[j], root);
         }
         g = next;
       }
       return Uint8Array.from(g);
     })();
-    function screenRsEncode(data48) {
-      const out = new Uint8Array(SCREEN_WM_FRAME_BYTES);
-      out.set(data48, 0);
-      for (let i = 0; i < SCREEN_WM_DATA_BYTES; i += 1) {
+    function wmRsEncode(data56) {
+      const out = new Uint8Array(WM_SS_FRAME_BYTES);
+      out.set(data56, 0);
+      for (let i = 0; i < WM_SS_DATA_BYTES; i += 1) {
         const coef = out[i];
         if (coef !== 0) {
-          for (let j = 1; j < SCREEN_RS_GEN.length; j += 1) out[i + j] ^= screenGfMul(SCREEN_RS_GEN[j], coef);
+          for (let j = 1; j < WM_RS_GEN.length; j += 1) out[i + j] ^= wmGfMul(WM_RS_GEN[j], coef);
         }
       }
-      out.set(data48, 0);
+      out.set(data56, 0);
       return out;
     }
-    function screenRsDecode(cw) {
+    function wmRsDecode(cw, erasurePositions = []) {
       const msg = new Uint8Array(cw);
-      const syn = new Uint8Array(SCREEN_WM_PARITY_BYTES);
+      const N = msg.length;
+      const eCount = erasurePositions.length;
+      if (eCount > WM_SS_PARITY_BYTES) return { ok: false, corrected: -1, erasures: eCount };
+      for (let i = 0; i < eCount; i += 1) msg[erasurePositions[i]] = 0;
+      const syn = new Uint8Array(WM_SS_PARITY_BYTES);
       let hasErr = false;
-      for (let i = 0; i < SCREEN_WM_PARITY_BYTES; i += 1) {
+      for (let i = 0; i < WM_SS_PARITY_BYTES; i += 1) {
         let s = 0;
-        const r = SCREEN_GF_EXP[i];
-        for (let j = 0; j < msg.length; j += 1) s = screenGfMul(s, r) ^ msg[j];
+        const r = WM_GF_EXP[i];
+        for (let j = 0; j < N; j += 1) s = wmGfMul(s, r) ^ msg[j];
         syn[i] = s;
         if (s) hasErr = true;
       }
-      if (!hasErr) return { ok: true, corrected: 0, data: msg.subarray(0, SCREEN_WM_DATA_BYTES) };
-      let C = [1], B = [1], L = 0, m = 1, b = 1;
-      for (let n = 0; n < SCREEN_WM_PARITY_BYTES; n += 1) {
-        let d = syn[n];
-        for (let i = 1; i <= L; i += 1) d ^= screenGfMul(C[i], syn[n - i]);
-        if (d === 0) { m += 1; } else {
+      if (!hasErr) return { ok: true, corrected: 0, erasures: eCount, data: msg.subarray(0, WM_SS_DATA_BYTES) };
+      let gamma = [1];
+      for (let i = 0; i < eCount; i += 1) {
+        gamma = wmPolyMul(gamma, [1, WM_GF_EXP[N - 1 - erasurePositions[i]]]);
+      }
+      let C = gamma.slice();
+      let B = gamma.slice();
+      let L = 0, m = 1, b = 1;
+      for (let n = eCount; n < WM_SS_PARITY_BYTES; n += 1) {
+        let d = 0;
+        for (let i = 0; i < C.length && i <= n; i += 1) d ^= wmGfMul(C[i], syn[n - i]);
+        if (d === 0) {
+          m += 1;
+        } else {
           const Tpoly = C.slice();
-          const coef = screenGfDiv(d, b);
+          const coef = wmGfDiv(d, b);
           while (C.length < B.length + m) C.push(0);
-          for (let i = 0; i < B.length; i += 1) C[i + m] ^= screenGfMul(coef, B[i]);
-          if (2 * L <= n) { L = n + 1 - L; B = Tpoly; b = d; m = 1; } else { m += 1; }
+          for (let i = 0; i < B.length; i += 1) C[i + m] ^= wmGfMul(coef, B[i]);
+          if (2 * L <= n - eCount) { L = (n - eCount) + 1 - L; B = Tpoly; b = d; m = 1; } else { m += 1; }
         }
       }
-      if (L > SCREEN_WM_PARITY_BYTES / 2) return { ok: false, corrected: -1 };
-      const errPos = [];
-      const N = msg.length;
+      if (2 * L + eCount > WM_SS_PARITY_BYTES) return { ok: false, corrected: -1, erasures: eCount };
+      const locs = [];
       for (let j = 0; j < N; j += 1) {
-        const xInv = SCREEN_GF_EXP[(255 - (N - 1 - j)) % 255];
+        const xInv = WM_GF_EXP[(255 - (N - 1 - j)) % 255];
         let sum = 0, pow = 1;
-        for (let i = 0; i < C.length; i += 1) { sum ^= screenGfMul(C[i], pow); pow = screenGfMul(pow, xInv); }
-        if (sum === 0) errPos.push(j);
+        for (let i = 0; i < C.length; i += 1) { sum ^= wmGfMul(C[i], pow); pow = wmGfMul(pow, xInv); }
+        if (sum === 0) locs.push(j);
       }
-      if (errPos.length !== L) return { ok: false, corrected: -1 };
-      const omega = new Uint8Array(SCREEN_WM_PARITY_BYTES);
-      for (let i = 0; i < SCREEN_WM_PARITY_BYTES; i += 1) {
+      if (locs.length !== L + eCount) return { ok: false, corrected: -1, erasures: eCount };
+      const omega = new Uint8Array(WM_SS_PARITY_BYTES);
+      for (let i = 0; i < WM_SS_PARITY_BYTES; i += 1) {
         let v = 0;
-        for (let j = 0; j < C.length && j <= i; j += 1) v ^= screenGfMul(C[j], syn[i - j]);
+        for (let j = 0; j < C.length && j <= i; j += 1) v ^= wmGfMul(C[j], syn[i - j]);
         omega[i] = v;
       }
-      for (const pos of errPos) {
-        const X = SCREEN_GF_EXP[N - 1 - pos];
-        const xInv = SCREEN_GF_EXP[(255 - (N - 1 - pos)) % 255];
+      for (let li = 0; li < locs.length; li += 1) {
+        const pos = locs[li];
+        const X = WM_GF_EXP[N - 1 - pos];
+        const xInv = WM_GF_EXP[(255 - (N - 1 - pos)) % 255];
         let num = 0, pow = 1;
-        for (let i = 0; i < SCREEN_WM_PARITY_BYTES; i += 1) { num ^= screenGfMul(omega[i], pow); pow = screenGfMul(pow, xInv); }
+        for (let i = 0; i < WM_SS_PARITY_BYTES; i += 1) { num ^= wmGfMul(omega[i], pow); pow = wmGfMul(pow, xInv); }
         let den = 0; pow = 1;
-        for (let i = 1; i < C.length; i += 2) { den ^= screenGfMul(C[i], pow); pow = screenGfMul(pow, screenGfMul(xInv, xInv)); }
-        if (den === 0) return { ok: false, corrected: -1 };
-        msg[pos] ^= screenGfMul(X, screenGfDiv(num, den));
+        for (let i = 1; i < C.length; i += 2) { den ^= wmGfMul(C[i], pow); pow = wmGfMul(pow, wmGfMul(xInv, xInv)); }
+        if (den === 0) return { ok: false, corrected: -1, erasures: eCount };
+        msg[pos] ^= wmGfMul(X, wmGfDiv(num, den));
       }
-      for (let i = 0; i < SCREEN_WM_PARITY_BYTES; i += 1) {
+      for (let i = 0; i < WM_SS_PARITY_BYTES; i += 1) {
         let s = 0;
-        const r = SCREEN_GF_EXP[i];
-        for (let j = 0; j < msg.length; j += 1) s = screenGfMul(s, r) ^ msg[j];
-        if (s !== 0) return { ok: false, corrected: -1 };
+        const r = WM_GF_EXP[i];
+        for (let j = 0; j < N; j += 1) s = wmGfMul(s, r) ^ msg[j];
+        if (s !== 0) return { ok: false, corrected: -1, erasures: eCount };
       }
-      return { ok: true, corrected: L, data: msg.subarray(0, SCREEN_WM_DATA_BYTES) };
+      return { ok: true, corrected: L, erasures: eCount, data: msg.subarray(0, WM_SS_DATA_BYTES) };
     }
     function screenWmRngNext(s) {
       let x = s >>> 0;
@@ -8021,34 +7934,6 @@
       x ^= (x << 5) >>> 0;
       return x >>> 0;
     }
-    const SCREEN_WM_LAYOUT = (() => {
-      const total = SCREEN_WM_GRID * SCREEN_WM_GRID;
-      const perm = new Uint16Array(total);
-      for (let i = 0; i < total; i += 1) perm[i] = i;
-      let rng = 0x5343524E;
-      for (let i = total - 1; i > 0; i -= 1) {
-        rng = screenWmRngNext(rng);
-        const j = rng % (i + 1);
-        const tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp;
-      }
-      const scramble = new Int8Array(SCREEN_WM_TOTAL_BITS * SCREEN_WM_COPIES);
-      for (let i = 0; i < scramble.length; i += 1) {
-        rng = screenWmRngNext(rng);
-        scramble[i] = (rng & 1) ? 1 : -1;
-      }
-      const pilotTile = new Float64Array(SCREEN_WM_TILE * SCREEN_WM_TILE);
-      for (let i = 0; i < SCREEN_WM_PILOT_COUNT; i += 1) {
-        const cellIdx = perm[i];
-        const mr = cellIdx >>> 6;
-        const mc = cellIdx & 63;
-        const sign = (i & 1) === 0 ? 1 : -1;
-        for (let ry = 0; ry < SCREEN_WM_CELL; ry += 1) {
-          const rowOff = (mr * SCREEN_WM_CELL + ry) * SCREEN_WM_TILE + mc * SCREEN_WM_CELL;
-          for (let rx = 0; rx < SCREEN_WM_CELL; rx += 1) pilotTile[rowOff + rx] = sign;
-        }
-      }
-      return { perm, scramble, pilotTile };
-    })();
     function screenFft1d(re, im, invert = false) {
       const n = re.length;
       for (let i = 1, j = 0; i < n; i += 1) {
@@ -8079,7 +7964,8 @@
         }
       }
       if (invert) {
-        for (let i = 0; i < n; i += 1) { re[i] /= n; im[i] /= n; }
+        const inv = 1 / n;
+        for (let i = 0; i < n; i += 1) { re[i] *= inv; im[i] *= inv; }
       }
     }
     function screenFft2d(re, im, size, invert = false) {
@@ -8097,96 +7983,805 @@
         for (let y = 0; y < size; y += 1) { re[y * size + x] = lineRe[y]; im[y * size + x] = lineIm[y]; }
       }
     }
-    let screenPilotFftCache = null;
-    function getScreenPilotFft() {
-      if (screenPilotFftCache) return screenPilotFftCache;
-      const re = new Float64Array(SCREEN_WM_LAYOUT.pilotTile);
-      const im = new Float64Array(SCREEN_WM_TILE * SCREEN_WM_TILE);
-      screenFft2d(re, im, SCREEN_WM_TILE, false);
-      screenPilotFftCache = { re, im };
-      return screenPilotFftCache;
+    function createWmSpreadLayout(seed, magic0, magic1) {
+      // 32×32 = 128 个 4×2 宏块组（每组 8 格 = 1 个 RS 字节），减少文字/边框局部遮挡扩散
+      const nBlk = 128;
+      const bPerm = new Uint8Array(nBlk);
+      for (let i = 0; i < nBlk; i += 1) bPerm[i] = i;
+      let rng = seed >>> 0;
+      for (let i = nBlk - 1; i > 0; i -= 1) {
+        rng = screenWmRngNext(rng);
+        const j = rng % (i + 1);
+        const tmp = bPerm[i]; bPerm[i] = bPerm[j]; bPerm[j] = tmp;
+      }
+      const perm = new Uint16Array(WM_SS_TOTAL_CELLS);
+      let p = 0;
+      for (let bi = 0; bi < nBlk; bi += 1) {
+        const blk = bPerm[bi];
+        const br = (blk >>> 3) * 2;
+        const bc = (blk & 7) * 4;
+        for (let ry = 0; ry < 2; ry += 1) {
+          for (let rx = 0; rx < 4; rx += 1) perm[p++] = ((br + ry) << 5) | (bc + rx);
+        }
+      }
+      const pilotSigns = new Int8Array(WM_SS_PILOT_COUNT);
+      for (let i = 0; i < WM_SS_PILOT_COUNT; i += 1) pilotSigns[i] = i < (WM_SS_PILOT_COUNT >>> 1) ? 1 : -1;
+      for (let i = WM_SS_PILOT_COUNT - 1; i > 0; i -= 1) {
+        rng = screenWmRngNext(rng);
+        const j = rng % (i + 1);
+        const tmp = pilotSigns[i]; pilotSigns[i] = pilotSigns[j]; pilotSigns[j] = tmp;
+      }
+      const scramble = new Int8Array(WM_SS_TOTAL_BITS);
+      for (let i = 0; i < WM_SS_TOTAL_BITS; i += 1) {
+        rng = screenWmRngNext(rng);
+        scramble[i] = (rng & 1) ? 1 : -1;
+      }
+      return { seed, magic0, magic1, perm, pilotSigns, scramble, fftCache: {} };
     }
-    function buildScreenWatermarkPayload(now = new Date()) {
-      const enc = new TextEncoder();
-      const dp = seatingFormatDateParts(now);
-      const rawDomain = String(seatingSchoolDomain() || "local").replace(/\s*\(本地演示\)\s*/g, "").replace(/\|/g, "_");
-      const rawTeacher = String(state.session?.username || (isLocalDemo ? "demo-teacher" : "teacher")).replace(/\|/g, "_");
-      const rawClassId = String(state.classData?.classId || "unknown").replace(/\|/g, "_");
-      const pack = (dom, tea, cid) => `${dom}|${tea}|${cid}`;
-      let dom = rawDomain, tea = rawTeacher, cid = rawClassId;
-      let str = pack(dom, tea, cid);
-      while (enc.encode(str).length > 39 && dom.length > 8) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > 39 && cid.length > 4) { cid = cid.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > 39 && tea.length > 4) { tea = tea.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > 39 && dom.length > 2) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
-      const localMins = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes()) / 60000) >>> 0;
-      return { payloadStr: str, localMins, cacheKey: `${str}@${localMins}`, dateParts: dp, domain: seatingSchoolDomain(), teacher: rawTeacher, className: state.classData?.name || "班级" };
+    function getWmPilotFft(layout, foldSize) {
+      if (layout.fftCache[foldSize]) return layout.fftCache[foldSize];
+      const cBins = foldSize / WM_SS_GRID;
+      const re = new Float64Array(foldSize * foldSize);
+      const im = new Float64Array(foldSize * foldSize);
+      for (let i = 0; i < WM_SS_PILOT_COUNT; i += 1) {
+        const ci = layout.perm[i];
+        const mr = (ci >>> 5) * cBins;
+        const mc = (ci & 31) * cBins;
+        const sg = layout.pilotSigns[i];
+        for (let ry = 0; ry < cBins; ry += 1) {
+          const ro = (mr + ry) * foldSize + mc;
+          for (let rx = 0; rx < cBins; rx += 1) re[ro + rx] = sg;
+        }
+      }
+      screenFft2d(re, im, foldSize, false);
+      const entry = { re, im };
+      layout.fftCache[foldSize] = entry;
+      return entry;
     }
+    const WM_L3_LAYOUT = createWmSpreadLayout(0x43535733, 0xC5, 0x58); // 导出图 v2 ("CSW3")
+    const WM_L4_LAYOUT = createWmSpreadLayout(0x5343524E, 0xC5, 0x54); // 网页防截屏 v2 ("SCRN")
+
     function formatScreenWmMinutes(mins) {
       const d = new Date(Number(mins) * 60000);
       if (Number.isNaN(d.getTime())) return "—";
       const pad = (n) => String(n).padStart(2, "0");
       return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
     }
-    function buildScreenWatermarkFrame(payloadStr, localMins = 0) {
-      const rawBytes = new TextEncoder().encode(String(payloadStr || "")).subarray(0, 39);
-      const data = new Uint8Array(SCREEN_WM_DATA_BYTES);
+    function formatWmScaleText(scale) {
+      if (!scale) return "1.000×";
+      const sx = Number(scale.sx || 1), sy = Number(scale.sy || 1);
+      if (Math.abs(sx - sy) <= 0.008) {
+        const avg = (sx + sy) / 2;
+        return Math.abs(avg - 1) <= 0.004 ? "1.000×（原尺寸）" : `${avg.toFixed(3)}×`;
+      }
+      return `${sx.toFixed(3)}×（宽） / ${sy.toFixed(3)}×（高）`;
+    }
+    function buildWmSpreadFrame(layout, payloadStr, localMins = 0, { shaHex = "000000", isBW = false, isStudent = false } = {}) {
+      const rawBytes = new TextEncoder().encode(String(payloadStr || "")).subarray(0, WM_SS_MAX_PAYLOAD_BYTES);
+      const data = new Uint8Array(WM_SS_DATA_BYTES);
       const m = Number(localMins) >>> 0;
-      data[0] = 0xC5;
-      data[1] = 0x53;
+      data[0] = layout.magic0;
+      data[1] = layout.magic1;
       data[2] = (m >>> 24) & 0xFF;
       data[3] = (m >>> 16) & 0xFF;
       data[4] = (m >>> 8) & 0xFF;
       data[5] = m & 0xFF;
-      data[6] = rawBytes.length;
-      data.set(rawBytes, 7);
-      const crc = seatingCrc16(data.subarray(0, 46));
-      data[46] = (crc >>> 8) & 0xFF;
-      data[47] = crc & 0xFF;
-      return screenRsEncode(data);
+      data[6] = (rawBytes.length & 0x3F) | (isBW ? 0x40 : 0) | (isStudent ? 0x80 : 0);
+      const cleanSha = String(shaHex || "").replace(/[^0-9a-fA-F]/g, "").padEnd(6, "0");
+      data[7] = parseInt(cleanSha.slice(0, 2), 16) || 0;
+      data[8] = parseInt(cleanSha.slice(2, 4), 16) || 0;
+      data[9] = parseInt(cleanSha.slice(4, 6), 16) || 0;
+      data.set(rawBytes, 10);
+      const crc = seatingCrc16(data.subarray(0, 54));
+      data[54] = (crc >>> 8) & 0xFF;
+      data[55] = crc & 0xFF;
+      return wmRsEncode(data);
     }
-    function buildScreenWatermarkCellSigns(frame) {
-      const total = SCREEN_WM_GRID * SCREEN_WM_GRID;
-      const cellSigns = new Int8Array(total);
-      const { perm, scramble } = SCREEN_WM_LAYOUT;
-      for (let i = 0; i < SCREEN_WM_PILOT_COUNT; i += 1) {
-        cellSigns[perm[i]] = (i & 1) === 0 ? 1 : -1;
-      }
-      for (let bi = 0; bi < SCREEN_WM_FRAME_BYTES; bi += 1) {
+    function buildWmSpreadCellSigns(layout, frame) {
+      const cellSigns = new Int8Array(WM_SS_TOTAL_CELLS);
+      for (let i = 0; i < WM_SS_PILOT_COUNT; i += 1) cellSigns[layout.perm[i]] = layout.pilotSigns[i];
+      for (let bi = 0; bi < WM_SS_FRAME_BYTES; bi += 1) {
         const byteVal = frame[bi];
         for (let k = 0; k < 8; k += 1) {
           const bitIdx = bi * 8 + k;
           const b = ((byteVal >>> (7 - k)) & 1) ? 1 : -1;
-          for (let copy = 0; copy < SCREEN_WM_COPIES; copy += 1) {
-            const pIdx = copy * SCREEN_WM_TOTAL_BITS + bitIdx;
-            cellSigns[perm[SCREEN_WM_PILOT_COUNT + pIdx]] = b * scramble[pIdx];
-          }
+          cellSigns[layout.perm[WM_SS_PILOT_COUNT + bitIdx]] = b * layout.scramble[bitIdx];
         }
       }
       return cellSigns;
+    }
+    function embedDctWatermark(rgba, width, height, payloadInput, alpha = WM_SS_EXPORT_ALPHA) {
+      let triplet = "";
+      let localMins = 0;
+      let shaHex = "000000";
+      let isBW = false;
+      let isStudent = false;
+      if (typeof payloadInput === "string") {
+        const parts = payloadInput.split("|");
+        triplet = packWmTriplet(parts[0], parts[1], parts[2], WM_SS_MAX_PAYLOAD_BYTES);
+        localMins = parseCompactDateToLocalMins(parts[3]);
+        shaHex = String(parts[4] || "000000").slice(0, 6);
+      } else if (payloadInput && typeof payloadInput === "object") {
+        const meta = payloadInput.meta || payloadInput;
+        const dp = payloadInput.dateParts || null;
+        triplet = packWmTriplet(meta.domain, meta.teacher, meta.classId, WM_SS_MAX_PAYLOAD_BYTES);
+        localMins = Number.isFinite(dp?.localMins)
+          ? (dp.localMins >>> 0)
+          : (Number.isFinite(payloadInput.localMins) ? (payloadInput.localMins >>> 0) : parseCompactDateToLocalMins(dp?.dateCompact || payloadInput.dateCompact));
+        shaHex = String(meta.sha || "000000").slice(0, 6);
+        isBW = meta.mode === "bw";
+        isStudent = meta.view === "student";
+      }
+      const frame = buildWmSpreadFrame(WM_L3_LAYOUT, triplet, localMins, { shaHex, isBW, isStudent });
+      const cellSigns = buildWmSpreadCellSigns(WM_L3_LAYOUT, frame);
+      const a = Math.max(2, Math.min(16, Math.round(Number(alpha) || WM_SS_EXPORT_ALPHA)));
+      const halfUp = a >>> 1;
+      const halfDn = a - halfUp;
+      for (let y = 0; y < height; y += 1) {
+        const mr = ((y & 255) >>> 3) << 5;
+        let idx = y * width * 4;
+        for (let x = 0; x < width; x += 1) {
+          const sign = cellSigns[mr | ((x & 255) >>> 3)];
+          const r = rgba[idx], g = rgba[idx + 1], b = rgba[idx + 2];
+          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const maxUp = 255 - maxC;
+          const maxDn = minC;
+          let up = halfUp, dn = halfDn;
+          if (maxUp < up) { up = maxUp; dn = Math.min(maxDn, a - up); }
+          else if (maxDn < dn) { dn = maxDn; up = Math.min(maxUp, a - dn); }
+          const dy = sign > 0 ? up : -dn;
+          rgba[idx] = r + dy;
+          rgba[idx + 1] = g + dy;
+          rgba[idx + 2] = b + dy;
+          idx += 4;
+        }
+      }
+      const tiles = (width * height) / (WM_SS_TILE * WM_SS_TILE);
+      return {
+        version: 2,
+        alpha: a,
+        tileSize: WM_SS_TILE,
+        cellSize: WM_SS_CELL,
+        blocks: Math.floor(width / WM_SS_CELL) * Math.floor(height / WM_SS_CELL),
+        tiles: Number(tiles.toFixed(2)),
+        copiesPerBit: Math.floor(tiles),
+      };
+    }
+    // 断边归一化掩膜高通滤波：先剔除高梯度文字/边框并腐蚀 1px，再在连通平滑段内滑动平均（彻底消除黑字/卡片跨边光晕）
+    function computeSegmentedHighpassResidual(lum, width, height, radius = 14, diffMax = 12, gradMax = 11) {
+      const n = width * height;
+      const good = new Uint8Array(n);
+      for (let y = 0; y < height; y += 1) {
+        const ro = y * width;
+        for (let x = 0; x < width; x += 1) {
+          const i = ro + x;
+          const v = lum[i];
+          if (x > 0 && Math.abs(v - lum[i - 1]) > gradMax) continue;
+          if (x + 1 < width && Math.abs(v - lum[i + 1]) > gradMax) continue;
+          if (y > 0 && Math.abs(v - lum[i - width]) > gradMax) continue;
+          if (y + 1 < height && Math.abs(v - lum[i + width]) > gradMax) continue;
+          good[i] = 1;
+        }
+      }
+      const smooth = new Uint8Array(n);
+      for (let y = 1; y < height - 1; y += 1) {
+        const ro = y * width;
+        for (let x = 1; x < width - 1; x += 1) {
+          const i = ro + x;
+          if (good[i] && good[i - 1] && good[i + 1] && good[i - width] && good[i + width]) smooth[i] = 1;
+        }
+      }
+      const hMean = new Float32Array(n);
+      const hCnt = new Uint16Array(n);
+      const rp = new Float64Array(width + 1);
+      for (let y = 0; y < height; y += 1) {
+        const ro = y * width;
+        let x = 0;
+        while (x < width) {
+          if (!smooth[ro + x]) { x += 1; continue; }
+          const segStart = x;
+          rp[0] = 0;
+          while (x < width && smooth[ro + x]) {
+            rp[x - segStart + 1] = rp[x - segStart] + lum[ro + x];
+            x += 1;
+          }
+          const segLen = x - segStart;
+          for (let k = 0; k < segLen; k += 1) {
+            const a = k - radius < 0 ? 0 : k - radius;
+            const b = k + radius >= segLen ? segLen - 1 : k + radius;
+            const idx = ro + segStart + k;
+            hMean[idx] = (rp[b + 1] - rp[a]) / (b - a + 1);
+            hCnt[idx] = b - a + 1;
+          }
+        }
+      }
+      const res = new Float32Array(n);
+      const mask = new Uint8Array(n);
+      const cp = new Float64Array(height + 1);
+      let validPixels = 0;
+      for (let x = 0; x < width; x += 1) {
+        let y = 0;
+        while (y < height) {
+          if (!smooth[y * width + x]) { y += 1; continue; }
+          const segStart = y;
+          cp[0] = 0;
+          while (y < height && smooth[y * width + x]) {
+            cp[y - segStart + 1] = cp[y - segStart] + hMean[y * width + x];
+            y += 1;
+          }
+          const segLen = y - segStart;
+          if (segLen < 6) continue;
+          for (let k = 0; k < segLen; k += 1) {
+            const idx = (segStart + k) * width + x;
+            if (hCnt[idx] < 6) continue;
+            const a = k - radius < 0 ? 0 : k - radius;
+            const b = k + radius >= segLen ? segLen - 1 : k + radius;
+            const d = lum[idx] - (cp[b + 1] - cp[a]) / (b - a + 1);
+            if (Math.abs(d) > diffMax) continue;
+            res[idx] = d;
+            mask[idx] = 1;
+            validPixels += 1;
+          }
+        }
+      }
+      return { res, mask, width, height, radius, validPixels };
+    }
+    // 512×512 2D FFT 自相关晶格周期发现（盲测任意未知等比 / 轻度非等比缩放 sx, sy）
+    function findAutocorrCandidateScales(resObj) {
+      const { res, width: w, height: h } = resObj;
+      const fSize = 512;
+      const cw = Math.min(w, fSize), ch = Math.min(h, fSize);
+      const ox = (w - cw) >>> 1, oy = (h - ch) >>> 1;
+      const re = new Float64Array(fSize * fSize);
+      const im = new Float64Array(fSize * fSize);
+      let mean = 0, cnt = 0;
+      for (let y = 0; y < ch; y += 1) {
+        const sOff = (oy + y) * w + ox;
+        const dOff = y * fSize;
+        for (let x = 0; x < cw; x += 1) {
+          const v = res[sOff + x];
+          if (v !== 0) { re[dOff + x] = v; mean += v; cnt += 1; }
+        }
+      }
+      if (cnt < 2000) return [];
+      mean /= cnt;
+      for (let y = 0; y < ch; y += 1) {
+        const dOff = y * fSize;
+        for (let x = 0; x < cw; x += 1) if (re[dOff + x] !== 0) re[dOff + x] -= mean;
+      }
+      screenFft2d(re, im, fSize, false);
+      for (let i = 0; i < re.length; i += 1) {
+        re[i] = re[i] * re[i] + im[i] * im[i];
+        im[i] = 0;
+      }
+      screenFft2d(re, im, fSize, true);
+      const minP = 85;
+      const maxPx = Math.min(cw - 32, 420);
+      const maxPy = Math.min(ch - 32, 420);
+      const pickPeaks = (scores, maxP, limit) => {
+        const peaks = [];
+        for (let p = minP + 6; p <= maxP - 6; p += 1) {
+          let bg = 0, bn = 0;
+          for (let d = -6; d <= 6; d += 1) {
+            if (Math.abs(d) > 2) { bg += scores[p + d]; bn += 1; }
+          }
+          const diff = scores[p] - bg / bn;
+          if (diff > 0 && scores[p] >= scores[p - 1] && scores[p] >= scores[p + 1]) {
+            const y0 = scores[p - 1], y1 = scores[p], y2 = scores[p + 1];
+            const denom = y0 - 2 * y1 + y2;
+            const sub = Math.abs(denom) > 1e-12 ? seatingClamp(0.5 * (y0 - y2) / denom, -0.5, 0.5) : 0;
+            peaks.push({ period: p + sub, scale: (p + sub) / WM_SS_TILE, score: diff });
+          }
+        }
+        peaks.sort((a, b) => b.score - a.score);
+        return peaks.slice(0, limit);
+      };
+      let px = [], py = [], iso = [];
+      if (maxPx >= minP + 12) {
+        const sxArr = new Float64Array(maxPx + 1);
+        for (let p = minP; p <= maxPx; p += 1) sxArr[p] = re[p] / Math.max(1, (cw - p) * ch);
+        px = pickPeaks(sxArr, maxPx, 8);
+      }
+      if (maxPy >= minP + 12) {
+        const syArr = new Float64Array(maxPy + 1);
+        for (let p = minP; p <= maxPy; p += 1) syArr[p] = re[p * fSize] / Math.max(1, cw * (ch - p));
+        py = pickPeaks(syArr, maxPy, 8);
+      }
+      const maxIso = Math.min(maxPx, maxPy);
+      if (maxIso >= minP + 12) {
+        const isoArr = new Float64Array(maxIso + 1);
+        for (let p = minP; p <= maxIso; p += 1) {
+          const hx = re[p] / Math.max(1, (cw - p) * ch);
+          const vy = re[p * fSize] / Math.max(1, cw * (ch - p));
+          const d1 = re[p * fSize + p] / Math.max(1, (cw - p) * (ch - p));
+          const d2 = re[(fSize - p) * fSize + p] / Math.max(1, (cw - p) * (ch - p));
+          isoArr[p] = hx + vy + 0.7 * (d1 + d2);
+        }
+        iso = pickPeaks(isoArr, maxIso, 8);
+      }
+      const cands = [];
+      const addCand = (sx, sy) => {
+        if (sx < 0.34 || sx > 1.75 || sy < 0.34 || sy > 1.75) return;
+        if (cands.some((c) => Math.abs(c.sx - sx) < 0.002 && Math.abs(c.sy - sy) < 0.002)) return;
+        cands.push({ sx, sy });
+      };
+      for (const p of iso) {
+        addCand(p.scale, p.scale);
+        if (p.scale > 0.72) addCand(p.scale / 2, p.scale / 2);
+      }
+      for (const a of px.slice(0, 4)) {
+        for (const b of py.slice(0, 4)) {
+          if (Math.abs(a.scale - b.scale) / Math.max(a.scale, b.scale) <= 0.14) addCand(a.scale, b.scale);
+        }
+        addCand(a.scale, a.scale);
+      }
+      for (const b of py.slice(0, 4)) addCand(b.scale, b.scale);
+      return cands;
+    }
+    const WM_COARSE_SUM = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    const WM_COARSE_CNT = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    const WM_COARSE_RE = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    const WM_COARSE_IM = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    const WM_COARSE_CRE = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    const WM_COARSE_CIM = new Float64Array(WM_SS_FOLD_COARSE * WM_SS_FOLD_COARSE);
+    function wmFoldAndScoreCoarse(resObj, layout, sx, sy) {
+      const F = WM_SS_FOLD_COARSE;
+      const { res, mask, width: w, height: h } = resObj;
+      WM_COARSE_SUM.fill(0);
+      WM_COARSE_CNT.fill(0);
+      const invPx = F / (WM_SS_TILE * sx);
+      const invPy = F / (WM_SS_TILE * sy);
+      const xBin = new Uint8Array(w);
+      for (let x = 0; x < w; x += 1) xBin[x] = Math.floor((x + 0.5) * invPx) & 63;
+      for (let y = 0; y < h; y += 1) {
+        const by = (Math.floor((y + 0.5) * invPy) & 63) << 6;
+        const ro = y * w;
+        for (let x = 0; x < w; x += 1) {
+          if (!mask[ro + x]) continue;
+          const slot = by | xBin[x];
+          WM_COARSE_SUM[slot] += res[ro + x];
+          WM_COARSE_CNT[slot] += 1;
+        }
+      }
+      let mean = 0, valid = 0;
+      for (let i = 0; i < F * F; i += 1) {
+        if (WM_COARSE_CNT[i] > 0) {
+          const v = WM_COARSE_SUM[i] / WM_COARSE_CNT[i];
+          WM_COARSE_RE[i] = v;
+          mean += v;
+          valid += 1;
+        } else {
+          WM_COARSE_RE[i] = 0;
+        }
+        WM_COARSE_IM[i] = 0;
+      }
+      if (valid < 256) return 0;
+      mean /= valid;
+      for (let i = 0; i < F * F; i += 1) if (WM_COARSE_CNT[i] > 0) WM_COARSE_RE[i] -= mean;
+      screenFft2d(WM_COARSE_RE, WM_COARSE_IM, F, false);
+      const pf = getWmPilotFft(layout, F);
+      for (let i = 0; i < F * F; i += 1) {
+        WM_COARSE_CRE[i] = WM_COARSE_RE[i] * pf.re[i] + WM_COARSE_IM[i] * pf.im[i];
+        WM_COARSE_CIM[i] = WM_COARSE_RE[i] * pf.im[i] - WM_COARSE_IM[i] * pf.re[i];
+      }
+      screenFft2d(WM_COARSE_CRE, WM_COARSE_CIM, F, true);
+      let eSum = 0, maxV = -1e18;
+      for (let i = 0; i < F * F; i += 1) {
+        const v = WM_COARSE_CRE[i];
+        eSum += v * v;
+        if (v > maxV) maxV = v;
+      }
+      return maxV / (Math.sqrt(eSum / (F * F)) || 1e-9);
+    }
+    function wmDecodeFineAtScale(resObj, layout, sx, sy, minSnr = 4.4) {
+      const F = WM_SS_FOLD_FINE;
+      const { res, mask, width: w, height: h, radius } = resObj;
+      const fSum = new Float64Array(F * F);
+      const fCnt = new Float64Array(F * F);
+      const invPx = F / (WM_SS_TILE * sx);
+      const invPy = F / (WM_SS_TILE * sy);
+      const xBin = new Uint8Array(w);
+      for (let x = 0; x < w; x += 1) xBin[x] = Math.floor((x + 0.5) * invPx) & 127;
+      for (let y = 0; y < h; y += 1) {
+        const by = (Math.floor((y + 0.5) * invPy) & 127) << 7;
+        const ro = y * w;
+        for (let x = 0; x < w; x += 1) {
+          if (!mask[ro + x]) continue;
+          const slot = by | xBin[x];
+          fSum[slot] += res[ro + x];
+          fCnt[slot] += 1;
+        }
+      }
+      const baseRe = new Float64Array(F * F);
+      const baseIm = new Float64Array(F * F);
+      let mean = 0, valid = 0;
+      for (let i = 0; i < F * F; i += 1) {
+        if (fCnt[i] > 0) {
+          const v = fSum[i] / fCnt[i];
+          baseRe[i] = v;
+          mean += v;
+          valid += 1;
+        }
+      }
+      if (valid < 768) return { hit: false, snr: 0 };
+      mean /= valid;
+      for (let i = 0; i < F * F; i += 1) if (fCnt[i] > 0) baseRe[i] -= mean;
+      screenFft2d(baseRe, baseIm, F, false);
+      const pf = getWmPilotFft(layout, F);
+      const lX = (2 * radius + 1) / (WM_SS_TILE * sx);
+      const lY = (2 * radius + 1) / (WM_SS_TILE * sy);
+      const box1 = (k, lNorm) => {
+        const kk = k <= 64 ? k : k - 128;
+        if (kk === 0) return 1;
+        const a = Math.PI * kk * lNorm;
+        return Math.sin(a) / a;
+      };
+      const bx1 = new Float64Array(F), by1 = new Float64Array(F);
+      for (let k = 0; k < F; k += 1) { bx1[k] = box1(k, lX); by1[k] = box1(k, lY); }
+      const wArr = [0.35, 1, 1, 0.35];
+      let bestSnrOverall = 0;
+      const dRe = new Float64Array(F * F), dIm = new Float64Array(F * F);
+      const cRe = new Float64Array(F * F), cIm = new Float64Array(F * F);
+      const lambdas = [0.035, 0.22, -1];
+      for (let li = 0; li < lambdas.length; li += 1) {
+        const lam = lambdas[li];
+        for (let ky = 0; ky < F; ky += 1) {
+          const row = ky << 7;
+          const byv = by1[ky];
+          for (let kx = 0; kx < F; kx += 1) {
+            const i = row | kx;
+            if (kx === 0 && ky === 0) { dRe[0] = 0; dIm[0] = 0; continue; }
+            let inv = 1;
+            if (lam >= 0) {
+              const hv = 1 - bx1[kx] * byv;
+              inv = hv / (hv * hv + lam);
+            }
+            dRe[i] = baseRe[i] * inv;
+            dIm[i] = baseIm[i] * inv;
+          }
+        }
+        for (let i = 0; i < F * F; i += 1) {
+          cRe[i] = dRe[i] * pf.re[i] + dIm[i] * pf.im[i];
+          cIm[i] = dRe[i] * pf.im[i] - dIm[i] * pf.re[i];
+        }
+        screenFft2d(cRe, cIm, F, true);
+        let eSum = 0;
+        const top = [];
+        for (let i = 0; i < F * F; i += 1) {
+          const v = cRe[i];
+          eSum += v * v;
+          if (top.length < 3 || v > top[top.length - 1].val) {
+            top.push({ idx: i, val: v });
+            top.sort((a, b) => b.val - a.val);
+            if (top.length > 3) top.pop();
+          }
+        }
+        const rms = Math.sqrt(eSum / (F * F)) || 1e-9;
+        const snr0 = top[0].val / rms;
+        if (snr0 > bestSnrOverall) bestSnrOverall = snr0;
+        if (snr0 < minSnr) {
+          if (li === 0 && snr0 < minSnr - 1.0) break;
+          continue;
+        }
+        screenFft2d(dRe, dIm, F, true);
+        for (const cand of top) {
+          const snr = cand.val / rms;
+          if (snr < minSnr) break;
+          const dx = cand.idx & 127;
+          const dy = cand.idx >>> 7;
+          const rawBytes = new Uint8Array(WM_SS_FRAME_BYTES);
+          const byteRel = new Array(WM_SS_FRAME_BYTES);
+          let missBytes = 0;
+          for (let bi = 0; bi < WM_SS_FRAME_BYTES; bi += 1) {
+            let bv = 0, minRel = Infinity, missing = false;
+            for (let k = 0; k < 8; k += 1) {
+              const bitIdx = (bi << 3) | k;
+              const ci = layout.perm[WM_SS_PILOT_COUNT + bitIdx];
+              const mr = (ci >>> 5) << 2;
+              const mc = (ci & 31) << 2;
+              let sum = 0, wc = 0;
+              for (let ry = 0; ry < 4; ry += 1) {
+                const ro = ((mr + ry - dy) & 127) << 7;
+                const wy = wArr[ry];
+                for (let rx = 0; rx < 4; rx += 1) {
+                  const slot = ro | ((mc + rx - dx) & 127);
+                  sum += dRe[slot] * wy * wArr[rx];
+                  wc += fCnt[slot];
+                }
+              }
+              if (wc === 0) {
+                missing = true;
+                minRel = 0;
+              } else {
+                const val = sum * layout.scramble[bitIdx];
+                if (val >= 0) bv |= (1 << (7 - k));
+                const rel = Math.abs(val) * Math.sqrt(wc < 40 ? wc : 40);
+                if (rel < minRel) minRel = rel;
+              }
+            }
+            if (missing) missBytes += 1;
+            rawBytes[bi] = bv;
+            byteRel[bi] = { bi, rel: missing ? -1 : minRel };
+          }
+          byteRel.sort((a, b) => a.rel - b.rel);
+          const tryCounts = [0];
+          if (missBytes > 0 && missBytes <= WM_SS_MAX_ERASURES) tryCounts.push(missBytes);
+          for (const ec of [4, 8, 12, 16, 20, 24]) {
+            if (ec >= missBytes && !tryCounts.includes(ec)) tryCounts.push(ec);
+          }
+          for (const ec of tryCounts) {
+            const erPos = ec > 0 ? byteRel.slice(0, ec).map((x) => x.bi) : [];
+            const rs = wmRsDecode(rawBytes, erPos);
+            if (!rs.ok) continue;
+            const d = rs.data;
+            if (d[0] !== layout.magic0 || d[1] !== layout.magic1) continue;
+            const flagsLen = d[6];
+            const len = flagsLen & 0x3F;
+            if (len < 1 || len > WM_SS_MAX_PAYLOAD_BYTES) continue;
+            let padOk = true;
+            for (let pi = 10 + len; pi < 54; pi += 1) { if (d[pi] !== 0) { padOk = false; break; } }
+            if (!padOk) continue;
+            const mins = ((d[2] << 24) | (d[3] << 16) | (d[4] << 8) | d[5]) >>> 0;
+            if (mins !== 0 && (mins < WM_SS_MIN_VALID_MINS || mins > WM_SS_MAX_VALID_MINS)) continue;
+            const expectedCrc = (d[54] << 8) | d[55];
+            if (expectedCrc !== seatingCrc16(d.subarray(0, 54))) continue;
+            let rawText = "";
+            try { rawText = new TextDecoder("utf-8", { fatal: true }).decode(d.subarray(10, 10 + len)); } catch { continue; }
+            const parts = rawText.split("|");
+            if (parts.length !== 3) continue;
+            // 抛物线亚格插值还原精确裁切偏移 (mod 256)
+            const xm = cRe[(dy << 7) | ((dx - 1) & 127)], x0 = cand.val, xp = cRe[(dy << 7) | ((dx + 1) & 127)];
+            const ym = cRe[(((dy - 1) & 127) << 7) | dx], yp = cRe[(((dy + 1) & 127) << 7) | dx];
+            const subX = Math.abs(xm - 2 * x0 + xp) > 1e-9 ? seatingClamp(0.5 * (xm - xp) / (xm - 2 * x0 + xp), -0.5, 0.5) : 0;
+            const subY = Math.abs(ym - 2 * x0 + yp) > 1e-9 ? seatingClamp(0.5 * (ym - yp) / (ym - 2 * x0 + yp), -0.5, 0.5) : 0;
+            const offX = ((Math.round((dx + subX) * 2) % WM_SS_TILE) + WM_SS_TILE) % WM_SS_TILE;
+            const offY = ((Math.round((dy + subY) * 2) % WM_SS_TILE) + WM_SS_TILE) % WM_SS_TILE;
+            const sig = `${d[7].toString(16).padStart(2, "0")}${d[8].toString(16).padStart(2, "0")}${d[9].toString(16).padStart(2, "0")}`;
+            const tilesFolded = (w * h) / (WM_SS_TILE * sx * WM_SS_TILE * sy);
+            const confidence = Math.min(100, Math.round((snr / 16) * 100));
+            return {
+              hit: true,
+              version: 2,
+              crcValid: true,
+              rsCorrected: rs.corrected,
+              rsErasures: rs.erasures,
+              rawText,
+              domain: parts[0] || "",
+              teacher: parts[1] || "",
+              classId: parts[2] || "",
+              date: mins ? formatScreenWmMinutes(mins) : "—",
+              sig,
+              mode: (flagsLen & 0x40) ? "bw" : "color",
+              view: (flagsLen & 0x80) ? "student" : "podium",
+              scale: { sx: Number(sx.toFixed(4)), sy: Number(sy.toFixed(4)) },
+              cropOffset: { dx: offX, dy: offY },
+              snr: Number(snr.toFixed(1)),
+              confidence,
+              tilesFolded: Number(tilesFolded.toFixed(1)),
+              copiesPerBit: Math.max(1, Math.floor(tilesFolded)),
+            };
+          }
+        }
+      }
+      return { hit: false, snr: bestSnrOverall };
+    }
+    function wmRefineAndDecode(resObj, layout, sx0, sy0, allowCoarseSkip = true) {
+      if (allowCoarseSkip) {
+        const quick = wmFoldAndScoreCoarse(resObj, layout, sx0, sy0);
+        if (quick < 3.6) return { hit: false, snr: quick };
+      }
+      const direct = wmDecodeFineAtScale(resObj, layout, sx0, sy0, 4.4);
+      if (direct.hit) return direct;
+      let best = { sx: sx0, sy: sy0, snr: direct.snr };
+      for (const ds of [-0.006, -0.004, -0.002, -0.001, 0.001, 0.002, 0.004, 0.006]) {
+        const sx = sx0 + ds, sy = sy0 + ds;
+        if (sx < 0.33 || sy < 0.33 || sx > 1.8 || sy > 1.8) continue;
+        const q = wmFoldAndScoreCoarse(resObj, layout, sx, sy);
+        if (q > best.snr) best = { sx, sy, snr: q };
+        if (q >= 4.4) {
+          const r = wmDecodeFineAtScale(resObj, layout, sx, sy, 4.3);
+          if (r.hit) return r;
+        }
+      }
+      if (best.snr >= 4.2) {
+        for (const dy of [-0.002, -0.001, 0, 0.001, 0.002]) {
+          for (const dx of [-0.002, -0.001, 0, 0.001, 0.002]) {
+            if (dx === 0 && dy === 0) continue;
+            const r = wmDecodeFineAtScale(resObj, layout, best.sx + dx, best.sy + dy, 4.2);
+            if (r.hit) return r;
+          }
+        }
+      }
+      return { hit: false, snr: best.snr };
+    }
+    function createWmVerifyContext(rgba, width, height) {
+      return {
+        rgba, width, height,
+        _lum: null,
+        _resPrimary: null,
+        _resCompact: null,
+        _sweepWindow: null,
+        _autocorrCands: null,
+        getLum() {
+          if (this._lum) return this._lum;
+          const lum = new Float32Array(this.width * this.height);
+          const src = this.rgba;
+          for (let i = 0, p = 0; i < lum.length; i += 1, p += 4) {
+            lum[i] = 0.299 * src[p] + 0.587 * src[p + 1] + 0.114 * src[p + 2];
+          }
+          this._lum = lum;
+          return lum;
+        },
+        getPrimaryRes() {
+          if (this._resPrimary) return this._resPrimary;
+          const rad = Math.min(this.width, this.height) < 700 ? 10 : 14;
+          this._resPrimary = computeSegmentedHighpassResidual(this.getLum(), this.width, this.height, rad, 12, 11);
+          return this._resPrimary;
+        },
+        getCompactRes() {
+          if (this._resCompact) return this._resCompact;
+          const rad = Math.min(this.width, this.height) < 700 ? 7 : 10;
+          this._resCompact = computeSegmentedHighpassResidual(this.getLum(), this.width, this.height, rad, 12, 11);
+          return this._resCompact;
+        },
+        getSweepWindow() {
+          if (this._sweepWindow) return this._sweepWindow;
+          const r = this.getPrimaryRes();
+          const sw = Math.min(r.width, 512), sh = Math.min(r.height, 512);
+          if (r.width <= sw && r.height <= sh) { this._sweepWindow = r; return r; }
+          const ox = (r.width - sw) >>> 1, oy = (r.height - sh) >>> 1;
+          const sr = new Float32Array(sw * sh), sm = new Uint8Array(sw * sh);
+          for (let y = 0; y < sh; y += 1) {
+            const off = (oy + y) * r.width + ox;
+            sr.set(r.res.subarray(off, off + sw), y * sw);
+            sm.set(r.mask.subarray(off, off + sw), y * sw);
+          }
+          this._sweepWindow = { res: sr, mask: sm, width: sw, height: sh, radius: r.radius, validPixels: r.validPixels };
+          return this._sweepWindow;
+        },
+        getAutocorrCands() {
+          if (this._autocorrCands) return this._autocorrCands;
+          this._autocorrCands = findAutocorrCandidateScales(this.getPrimaryRes());
+          return this._autocorrCands;
+        },
+      };
+    }
+    function extractPeriodicWatermark(rgba, width, height, layout, { isExport = false, sharedCtx = null, allowBlindSweep = true, fastOnly = false } = {}) {
+      if (!rgba || width < 160 || height < 160) {
+        return { hit: false, reason: "图片尺寸过小（需至少 160×160 像素）" };
+      }
+      const ctx = sharedCtx || createWmVerifyContext(rgba, width, height);
+      const resObj = ctx.getPrimaryRes();
+      if (resObj.validPixels < 2048) {
+        return { hit: false, reason: "平滑背景像素不足（文字/框线过密或图片过小）" };
+      }
+      const finish = (r, pathTag) => ({ ...r, path: pathTag });
+
+      // Path 1: 全图比例匹配 2048×1440（毫秒级命中未裁切的微信/QQ/钉钉等群聊转发图与原图）
+      if (isExport) {
+        const ar = width / height;
+        const targetAr = WM_SS_EXPORT_W / WM_SS_EXPORT_H;
+        if (Math.abs(ar - targetAr) / targetAr <= 0.025) {
+          const sx = width / WM_SS_EXPORT_W, sy = height / WM_SS_EXPORT_H;
+          if (sx >= 0.32 && sx <= 2.2) {
+            const r = wmRefineAndDecode(resObj, layout, sx, sy, false);
+            if (r.hit) return finish(r, "全图比例同步");
+            if (r.snr >= 6) {
+              const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, sx, sy, 4.3);
+              if (r2.hit) return finish(r2, "全图比例同步");
+            }
+          }
+        }
+      }
+
+      // Path 2: 1:1 原生尺度（毫秒级命中本地未缩放截屏与原图裁切）
+      {
+        const r = wmDecodeFineAtScale(resObj, layout, 1, 1, 4.5);
+        if (r.hit) return finish(r, "原生 1:1 同步");
+        if (r.snr >= 6) {
+          const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, 1, 1, 4.4);
+          if (r2.hit) return finish(r2, "原生 1:1 同步");
+        }
+      }
+
+      if (fastOnly) {
+        return {
+          hit: false,
+          reason: "已命中导出图 Layer 3 暗水印（原生 1:1 未检测到网页层水印，已跳过耗时多尺度盲扫）",
+        };
+      }
+
+      // Path 3: 常见平台与 DPR 预设尺度（快速命中经微信/QQ/钉钉等群聊转发后再裁切的图片）
+      for (const [sx, sy] of WM_SS_PRESET_SCALES) {
+        const q = wmFoldAndScoreCoarse(resObj, layout, sx, sy);
+        if (q >= 4.2) {
+          const r = wmRefineAndDecode(resObj, layout, sx, sy, false);
+          if (r.hit) return finish(r, "平台预设尺度同步");
+          if (r.snr >= 6) {
+            const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, sx, sy, 4.3);
+            if (r2.hit) return finish(r2, "平台预设尺度同步");
+          }
+        }
+      }
+
+      // Path 4: 512×512 2D FFT 自相关晶格周期发现（盲测任意未知等比/非等比缩放）
+      const autoCands = ctx.getAutocorrCands();
+      for (const c of autoCands) {
+        const r = wmRefineAndDecode(resObj, layout, c.sx, c.sy, true);
+        if (r.hit) return finish(r, "2D 自相关盲尺度同步");
+        if (r.snr >= 6) {
+          const r2 = wmRefineAndDecode(ctx.getCompactRes(), layout, c.sx, c.sy, false);
+          if (r2.hit) return finish(r2, "2D 自相关盲尺度同步");
+        }
+      }
+
+      // Path 5: 中心 <=512×512 窗口对数尺度盲扫（兜底超小亚周期裁切）
+      if (allowBlindSweep) {
+        const swRes = ctx.getSweepWindow();
+        const stepRatio = seatingClamp(0.95 * (WM_SS_CELL / Math.max(swRes.width, swRes.height)), 0.005, 0.011);
+        const topScales = [];
+        for (let s = 0.36; s <= 1.55; s *= (1 + stepRatio)) {
+          const q = wmFoldAndScoreCoarse(swRes, layout, s, s);
+          if (q >= 4.6) {
+            topScales.push({ s, snr: q });
+            if (q >= 6.8) {
+              const r = wmRefineAndDecode(resObj, layout, s, s, false);
+              if (r.hit) return finish(r, "多尺度盲扫同步");
+            }
+          }
+        }
+        topScales.sort((a, b) => b.snr - a.snr);
+        for (const ts of topScales.slice(0, 6)) {
+          const r = wmRefineAndDecode(resObj, layout, ts.s, ts.s, false);
+          if (r.hit) return finish(r, "多尺度盲扫同步");
+        }
+      }
+
+      return {
+        hit: false,
+        reason: isExport
+          ? "未检测到导出图 v2 周期扩频暗水印（若为网页截屏请查看 Layer 4；若裁切面积过小或经历翻拍旋转，可展开下方高通显影图核验极淡明水印）"
+          : "未检测到网页防截屏 v2 周期扩频暗水印（若为导出图片请查看 Layer 1–3；若裁切面积过小或经历翻拍旋转，可展开下方高通显影图核验极淡明水印）",
+      };
+    }
+    function extractDctWatermark(rgba, width, height, sharedCtx = null, opts = {}) {
+      return extractPeriodicWatermark(rgba, width, height, WM_L3_LAYOUT, { isExport: true, sharedCtx, ...opts });
+    }
+    function buildScreenWatermarkPayload(now = new Date()) {
+      const dp = seatingFormatDateParts(now);
+      const rawTeacher = String(state.session?.username || (isLocalDemo ? "demo-teacher" : "teacher")).replace(/\|/g, "_");
+      const str = packWmTriplet(seatingSchoolDomain(), rawTeacher, state.classData?.classId || "unknown", WM_SS_MAX_PAYLOAD_BYTES);
+      return { payloadStr: str, localMins: dp.localMins, cacheKey: `${str}@${dp.localMins}`, dateParts: dp, domain: seatingSchoolDomain(), teacher: rawTeacher, className: state.classData?.name || "班级" };
+    }
+    function buildScreenWatermarkFrame(payloadStr, localMins = 0) {
+      return buildWmSpreadFrame(WM_L4_LAYOUT, payloadStr, localMins);
+    }
+    function buildScreenWatermarkCellSigns(frame) {
+      return buildWmSpreadCellSigns(WM_L4_LAYOUT, frame);
     }
     let screenWmTileCache = { key: "", canvas: null };
     function getScreenWatermarkTileCanvas(payloadInfo) {
       const cacheKey = payloadInfo.cacheKey || `${payloadInfo.payloadStr}@${payloadInfo.localMins}`;
       if (screenWmTileCache.key === cacheKey && screenWmTileCache.canvas) return screenWmTileCache.canvas;
       const tile = document.createElement("canvas");
-      tile.width = SCREEN_WM_TILE;
-      tile.height = SCREEN_WM_TILE;
+      tile.width = WM_SS_TILE;
+      tile.height = WM_SS_TILE;
       const tctx = tile.getContext?.("2d");
       if (!tctx) return null;
       const frame = buildScreenWatermarkFrame(payloadInfo.payloadStr, payloadInfo.localMins);
       const cellSigns = buildScreenWatermarkCellSigns(frame);
       if (typeof tctx.createImageData === "function" && typeof tctx.putImageData === "function") {
-        const img = tctx.createImageData(SCREEN_WM_TILE, SCREEN_WM_TILE);
+        const img = tctx.createImageData(WM_SS_TILE, WM_SS_TILE);
         const data = img.data;
-        for (let mr = 0; mr < SCREEN_WM_GRID; mr += 1) {
-          for (let mc = 0; mc < SCREEN_WM_GRID; mc += 1) {
-            const sign = cellSigns[(mr << 6) | mc];
+        for (let mr = 0; mr < WM_SS_GRID; mr += 1) {
+          for (let mc = 0; mc < WM_SS_GRID; mc += 1) {
+            const sign = cellSigns[(mr << 5) | mc];
             const val = sign > 0 ? 255 : 0;
-            for (let ry = 0; ry < SCREEN_WM_CELL; ry += 1) {
-              const py = (mr << 2) + ry;
-              let off = ((py << 8) + (mc << 2)) << 2;
-              for (let rx = 0; rx < SCREEN_WM_CELL; rx += 1) {
+            for (let ry = 0; ry < WM_SS_CELL; ry += 1) {
+              const py = (mr << 3) + ry;
+              let off = ((py << 8) + (mc << 3)) << 2;
+              for (let rx = 0; rx < WM_SS_CELL; rx += 1) {
                 data[off] = val;
                 data[off + 1] = val;
                 data[off + 2] = val;
@@ -8199,145 +8794,19 @@
         tctx.putImageData(img, 0, 0);
       } else {
         const alpha = SCREEN_WM_ALPHA_BYTE / 255;
-        for (let mr = 0; mr < SCREEN_WM_GRID; mr += 1) {
-          for (let mc = 0; mc < SCREEN_WM_GRID; mc += 1) {
-            const sign = cellSigns[(mr << 6) | mc];
+        for (let mr = 0; mr < WM_SS_GRID; mr += 1) {
+          for (let mc = 0; mc < WM_SS_GRID; mc += 1) {
+            const sign = cellSigns[(mr << 5) | mc];
             tctx.fillStyle = sign > 0 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
-            tctx.fillRect(mc << 2, mr << 2, SCREEN_WM_CELL, SCREEN_WM_CELL);
+            tctx.fillRect(mc << 3, mr << 3, WM_SS_CELL, WM_SS_CELL);
           }
         }
       }
       screenWmTileCache = { key: cacheKey, canvas: tile };
       return tile;
     }
-    function extractScreenWatermark(rgba, width, height) {
-      if (!rgba || width < 160 || height < 160) return { hit: false, reason: "图片尺寸过小（需至少 160×160 像素）" };
-      const T = SCREEN_WM_TILE;
-      const lum = new Float32Array(width * height);
-      for (let i = 0, p = 0; i < lum.length; i += 1, p += 4) {
-        lum[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
-      }
-      const r = 4;
-      const tmp = new Float32Array(width * height);
-      const rowPrefix = new Float64Array(width + 1);
-      for (let y = 0; y < height; y += 1) {
-        const off = y * width;
-        rowPrefix[0] = 0;
-        for (let x = 0; x < width; x += 1) rowPrefix[x + 1] = rowPrefix[x] + lum[off + x];
-        for (let x = 0; x < width; x += 1) {
-          const x0 = x - r < 0 ? 0 : x - r;
-          const x1 = x + r >= width ? width - 1 : x + r;
-          tmp[off + x] = (rowPrefix[x1 + 1] - rowPrefix[x0]) / (x1 - x0 + 1);
-        }
-      }
-      const foldedSum = new Float64Array(T * T);
-      const foldedCnt = new Uint32Array(T * T);
-      const colPrefix = new Float64Array(height + 1);
-      for (let x = 0; x < width; x += 1) {
-        colPrefix[0] = 0;
-        for (let y = 0; y < height; y += 1) colPrefix[y + 1] = colPrefix[y] + tmp[y * width + x];
-        const tx = x & 255;
-        for (let y = 0; y < height; y += 1) {
-          const y0 = y - r < 0 ? 0 : y - r;
-          const y1 = y + r >= height ? height - 1 : y + r;
-          const blur = (colPrefix[y1 + 1] - colPrefix[y0]) / (y1 - y0 + 1);
-          const diff = lum[y * width + x] - blur;
-          // 剔除文字笔画与高反差框线边缘（|diff| > 10），仅保留平滑底色区高信噪比水印残差
-          if (Math.abs(diff) > 10) continue;
-          const slot = ((y & 255) << 8) | tx;
-          foldedSum[slot] += diff;
-          foldedCnt[slot] += 1;
-        }
-      }
-      const folded = new Float64Array(T * T);
-      let mean = 0, validSlots = 0;
-      for (let i = 0; i < folded.length; i += 1) {
-        if (foldedCnt[i]) {
-          folded[i] = foldedSum[i] / foldedCnt[i];
-          mean += folded[i];
-          validSlots += 1;
-        }
-      }
-      if (validSlots < 1024) return { hit: false, reason: "有效像素不足" };
-      mean /= validSlots;
-      for (let i = 0; i < folded.length; i += 1) if (foldedCnt[i]) folded[i] -= mean;
-
-      const fRe = new Float64Array(folded);
-      const fIm = new Float64Array(T * T);
-      screenFft2d(fRe, fIm, T, false);
-      const pilotFft = getScreenPilotFft();
-      const cRe = new Float64Array(T * T);
-      const cIm = new Float64Array(T * T);
-      for (let i = 0; i < cRe.length; i += 1) {
-        cRe[i] = fRe[i] * pilotFft.re[i] + fIm[i] * pilotFft.im[i];
-        cIm[i] = fRe[i] * pilotFft.im[i] - fIm[i] * pilotFft.re[i];
-      }
-      screenFft2d(cRe, cIm, T, true);
-
-      let energySum = 0;
-      const topCandidates = [];
-      for (let i = 0; i < cRe.length; i += 1) {
-        const v = cRe[i];
-        energySum += v * v;
-        if (topCandidates.length < 4 || v > topCandidates[topCandidates.length - 1].val) {
-          topCandidates.push({ idx: i, val: v });
-          topCandidates.sort((a, b) => b.val - a.val);
-          if (topCandidates.length > 4) topCandidates.pop();
-        }
-      }
-      const rms = Math.sqrt(energySum / cRe.length) || 1e-6;
-      const { perm, scramble } = SCREEN_WM_LAYOUT;
-      for (const cand of topCandidates) {
-        const dy = cand.idx >>> 8;
-        const dx = cand.idx & 255;
-        const rawBytes = new Uint8Array(SCREEN_WM_FRAME_BYTES);
-        for (let bi = 0; bi < SCREEN_WM_FRAME_BYTES; bi += 1) {
-          let byteVal = 0;
-          for (let k = 0; k < 8; k += 1) {
-            const bitIdx = bi * 8 + k;
-            let acc = 0;
-            for (let copy = 0; copy < SCREEN_WM_COPIES; copy += 1) {
-              const pIdx = copy * SCREEN_WM_TOTAL_BITS + bitIdx;
-              const cellIdx = perm[SCREEN_WM_PILOT_COUNT + pIdx];
-              const mr = (cellIdx >>> 6) * SCREEN_WM_CELL;
-              const mc = (cellIdx & 63) * SCREEN_WM_CELL;
-              let cellSum = 0;
-              for (let ry = 0; ry < SCREEN_WM_CELL; ry += 1) {
-                const fy = (mr + ry - dy) & 255;
-                const rowOff = fy << 8;
-                for (let rx = 0; rx < SCREEN_WM_CELL; rx += 1) {
-                  cellSum += folded[rowOff | ((mc + rx - dx) & 255)];
-                }
-              }
-              acc += cellSum * scramble[pIdx];
-            }
-            if (acc >= 0) byteVal |= (1 << (7 - k));
-          }
-          rawBytes[bi] = byteVal;
-        }
-        const rs = screenRsDecode(rawBytes);
-        if (!rs.ok) continue;
-        const bytes = rs.data;
-        if (bytes[0] !== 0xC5 || bytes[1] !== 0x53) continue;
-        const len = bytes[6];
-        if (len < 1 || len > 39) continue;
-        const expectedCrc = (bytes[46] << 8) | bytes[47];
-        if (expectedCrc !== seatingCrc16(bytes.subarray(0, 46))) continue;
-        let rawText = "";
-        try { rawText = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(7, 7 + len)); } catch { continue; }
-        const mins = ((bytes[2] << 24) | (bytes[3] << 16) | (bytes[4] << 8) | bytes[5]) >>> 0;
-        const parts = rawText.split("|");
-        const snr = cand.val / rms;
-        const confidence = Math.min(100, Math.round((snr / 14) * 100));
-        return {
-          hit: true, crcValid: true, rsCorrected: rs.corrected, rawText,
-          domain: parts[0] || "", teacher: parts[1] || "", classId: parts[2] || "",
-          date: formatScreenWmMinutes(mins),
-          cropOffset: { dx, dy }, snr: Number(snr.toFixed(1)), confidence,
-          tilesFolded: Number(((width * height) / (T * T)).toFixed(1)),
-        };
-      }
-      return { hit: false, reason: "未检测到网页防截屏周期暗水印（若为导出原图请查看 Layer 1–3；若经过二次非等比缩放，可展开下方高通显影图核验极淡明水印）" };
+    function extractScreenWatermark(rgba, width, height, sharedCtx = null, opts = {}) {
+      return extractPeriodicWatermark(rgba, width, height, WM_L4_LAYOUT, { isExport: false, sharedCtx, ...opts });
     }
     function buildHighpassRevealDataUrl(imageData) {
       if (!imageData || typeof document === "undefined") return null;
@@ -8491,8 +8960,9 @@
     async function verifySeatingWatermark({ pngBytes = null, imageData = null } = {}) {
       const layer1 = pngBytes ? await extractPngItxtChunk(pngBytes) : { hit: false, reason: "未提供原始文件字节" };
       const layer2 = imageData ? await extractLsbWatermark(imageData.data, imageData.width, imageData.height) : { hit: false, reason: "未解码像素数据" };
-      const layer3 = imageData ? extractDctWatermark(imageData.data, imageData.width, imageData.height) : { hit: false, reason: "未解码像素数据" };
-      const layer4 = imageData ? extractScreenWatermark(imageData.data, imageData.width, imageData.height) : { hit: false, reason: "未解码像素数据" };
+      const sharedCtx = imageData ? createWmVerifyContext(imageData.data, imageData.width, imageData.height) : null;
+      const layer3 = imageData ? extractDctWatermark(imageData.data, imageData.width, imageData.height, sharedCtx) : { hit: false, reason: "未解码像素数据" };
+      const layer4 = imageData ? extractScreenWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { allowBlindSweep: !layer3.hit, fastOnly: layer3.hit }) : { hit: false, reason: "未解码像素数据" };
       return { layer1, layer2, layer3, layer4, anyHit: Boolean(layer1.hit || layer2.hit || layer3.hit || layer4.hit) };
     }
 
@@ -11210,9 +11680,8 @@
       const { canvas, ctx, width, height } = rendered;
       const imageData = ctx.getImageData(0, 0, width, height);
 
-      // 强制开启三层高鲁棒暗水印：Layer 3 (DCT-QIM) -> Layer 2 (7副本 LSB) -> Layer 1 (PNG iTXt)
-      const compactDct = buildCompactDctPayload(metaBundle.meta, metaBundle.dateParts.dateCompact);
-      const dctInfo = embedDctWatermark(imageData.data, width, height, compactDct, mode === "bw" ? 15 : 18);
+      // 强制开启三层高鲁棒暗水印：Layer 3 (v2 周期扩频 RS(88,56)) -> Layer 2 (7副本 LSB) -> Layer 1 (PNG iTXt)
+      const dctInfo = embedDctWatermark(imageData.data, width, height, metaBundle, WM_SS_EXPORT_ALPHA);
       const metaJson = JSON.stringify(metaBundle.meta);
       const lsbInfo = embedLsbWatermark(imageData.data, width, height, metaJson);
       ctx.putImageData(imageData, 0, 0);
@@ -11292,28 +11761,30 @@
           report.layer2.reason
         ),
         buildLayerCard(
-          "Layer 3 · 仅亮度 Y 8×8 DCT 抗群聊压缩频域暗水印",
+          "Layer 3 · 周期扩频抗缩放/压缩/裁切暗水印（导图 v2）",
           report.layer3.hit,
           report.layer3.hit ? [
             ["学校站点", report.layer3.domain || "—"],
             ["操作教师", report.layer3.teacher || "—"],
             ["班级编号", report.layer3.classId || "—"],
             ["导出时间", report.layer3.date || "—"],
+            ["导图配置", `${report.layer3.mode === "bw" ? "黑白打印版" : "彩色群发版"} · ${report.layer3.view === "student" ? "学生视角(180°)" : "讲台视角"}`],
             ["防伪短签", report.layer3.sig || "—"],
-            ["置信度与校验", `CRC16 通过 · 软投票置信度 ${report.layer3.confidence}%（每 bit 冗余 ${report.layer3.copiesPerBit} 块）`],
+            ["几何自同步", `缩放 ${formatWmScaleText(report.layer3.scale)} · 偏移 (${report.layer3.cropOffset?.dx ?? 0}, ${report.layer3.cropOffset?.dy ?? 0}) · 折叠 ${report.layer3.tilesFolded ?? report.layer3.copiesPerBit} 瓦片${report.layer3.path ? "（" + report.layer3.path + "）" : ""}`],
+            ["置信度与校验", `RS(88,56) 纠错 ${report.layer3.rsCorrected ?? 0}B${report.layer3.rsErasures ? " / 擦除 " + report.layer3.rsErasures + "B" : ""} · CRC16 通过 · 峰值 ${report.layer3.snr ?? "—"}σ（置信度 ${report.layer3.confidence}%）`],
           ] : [],
           report.layer3.reason
         ),
         buildLayerCard(
-          "Layer 4 · 网页防截屏周期扩频暗水印（抗任意裁切/缩放）",
+          "Layer 4 · 网页防截屏周期扩频暗水印（抗缩放/裁切 v2）",
           Boolean(report.layer4?.hit),
           report.layer4?.hit ? [
             ["学校站点", report.layer4.domain || "—"],
             ["操作教师", report.layer4.teacher || "—"],
             ["班级编号", report.layer4.classId || "—"],
             ["截屏时间", report.layer4.date || "—"],
-            ["裁切自同步", `偏移 (${report.layer4.cropOffset.dx}, ${report.layer4.cropOffset.dy}) · 折叠 ${report.layer4.tilesFolded} 瓦片`],
-            ["置信度与校验", `CRC16 通过 · 峰值信噪比 ${report.layer4.snr}σ（置信度 ${report.layer4.confidence}%）`],
+            ["几何自同步", `缩放 ${formatWmScaleText(report.layer4.scale)} · 偏移 (${report.layer4.cropOffset?.dx ?? 0}, ${report.layer4.cropOffset?.dy ?? 0}) · 折叠 ${report.layer4.tilesFolded} 瓦片${report.layer4.path ? "（" + report.layer4.path + "）" : ""}`],
+            ["置信度与校验", `RS(88,56) 纠错 ${report.layer4.rsCorrected ?? 0}B${report.layer4.rsErasures ? " / 擦除 " + report.layer4.rsErasures + "B" : ""} · CRC16 通过 · 峰值 ${report.layer4.snr}σ（置信度 ${report.layer4.confidence}%）`],
           ] : [],
           report.layer4?.reason
         )
@@ -11810,6 +12281,7 @@
       if (!file) { toast("请先选择图片或按 Ctrl+V 粘贴剪贴板图片"); return; }
       seatingLastWmFile = file;
       if (box) box.replaceChildren(node("div", "", `${sourceDesc ? `${sourceDesc} · ` : ""}正在本地离线逐层解析 4 层暗水印，请稍候…`));
+      if (typeof requestAnimationFrame === "function") await new Promise((r) => requestAnimationFrame(r));
       try {
         const decoded = await decodeImageFileToImageData(file);
         const report = await verifySeatingWatermark(decoded);
