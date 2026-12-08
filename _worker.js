@@ -6094,10 +6094,10 @@ export const __test = Object.freeze({
 const PAGE_CSP = {
   "/login": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
   "/login.html": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin": "default-src 'self'; script-src 'sha256-9VE1CdvDlutWT3ZeCA/FMoHQCp09WcGxyffNNK14icc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin.html": "default-src 'self'; script-src 'sha256-9VE1CdvDlutWT3ZeCA/FMoHQCp09WcGxyffNNK14icc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher": "default-src 'self'; script-src 'sha256-g2XWt7s3TCNwlOrXz/qEmcUSTa5U//bEplyK7LkL7A0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher.html": "default-src 'self'; script-src 'sha256-g2XWt7s3TCNwlOrXz/qEmcUSTa5U//bEplyK7LkL7A0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+  "/admin": "default-src 'self'; script-src 'sha256-t/k7j0bkVF73uZpph7S0cKhIHPXqakixoVhlc4CUuiE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin.html": "default-src 'self'; script-src 'sha256-t/k7j0bkVF73uZpph7S0cKhIHPXqakixoVhlc4CUuiE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher": "default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher.html": "default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 };
 
 const advancedModeWorker = {

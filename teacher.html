@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-g2XWt7s3TCNwlOrXz/qEmcUSTa5U//bEplyK7LkL7A0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>教师积分台 · Cloud Score</title>
   <style>
@@ -418,6 +418,20 @@
     .batch-import-summary.is-ok{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
     .batch-import-summary.is-error{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
     .batch-import-details{margin-top:6px;padding:8px 10px;border-radius:9px;border:1px dashed var(--line);background:var(--paper);font-size:11px;line-height:1.55;color:var(--muted);max-height:110px;overflow:auto;white-space:pre-wrap}
+    #seatingExportPrintBtn{background:#2563eb;border-color:#2563eb;color:#fff;padding:0 16px;box-shadow:0 2px 8px rgba(37,99,235,.26)}
+    #seatingExportPrintBtn:hover:not(:disabled){background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 4px 12px rgba(29,78,216,.32)}
+    #seatingExportPrintBtn:focus-visible{outline:3px solid rgba(37,99,235,.34);outline-offset:2px}
+    :root[data-theme="dark"] #seatingExportPrintBtn{background:#2563eb;border-color:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.32)}
+    :root[data-theme="dark"] #seatingExportPrintBtn:hover:not(:disabled){background:#3b82f6;border-color:#60a5fa}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #seatingExportPrintBtn{background:#2563eb;border-color:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.32)}:root:not([data-theme="light"]) #seatingExportPrintBtn:hover:not(:disabled){background:#3b82f6;border-color:#60a5fa}}
+    #seatingPrintRoot{display:none}
+    @media print{
+      body.seating-printing{height:100%!important;min-height:0!important;background:#fff!important;margin:0!important;padding:0!important;overflow:hidden!important}
+      body.seating-printing>*:not(#seatingPrintRoot){display:none!important}
+      body.seating-printing dialog,body.seating-printing dialog::backdrop{display:none!important}
+      body.seating-printing #seatingPrintRoot{position:fixed;inset:0;display:flex!important;align-items:center;justify-content:center;margin:0;padding:0;background:#fff!important;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+      body.seating-printing #seatingPrintImg{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
   </style>
 </head>
 <body>
@@ -425,7 +439,7 @@
     <div class="topbar-left">
       <a href="/teacher.html" id="brandHomeLink" class="brand" title="返回教师积分台首页">
         <span class="brand-mark" aria-hidden="true">分</span>
-        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.2</span><small>Classroom ledger</small></span>
+        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.3</span><small>Classroom ledger</small></span>
       </a>
       <div class="topbar-opensource" aria-label="开源项目地址">
         <a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库">
@@ -625,18 +639,18 @@
     <div class="dialog-body ann-modal-body">
       <div class="editor-title">
         <div>
-          <h2 id="announcementDialogTitle">📢 系统公告与更新日志</h2>
+          <h2 id="announcementDialogTitle">系统公告与更新日志</h2>
           <p id="announcementDialogSubTitle">把每一次进步，记得清清楚楚。</p>
         </div>
         <button class="close-btn" id="announcementCloseBtn" type="button" aria-label="关闭公告">×</button>
       </div>
       <div class="ann-modal-scroll" id="announcementScroll">
         <section class="ann-notice-card hidden" id="announcementNoticeSection">
-          <div class="ann-notice-title">🔔 教师通知</div>
+          <div class="ann-notice-title">教师通知</div>
           <div class="ann-notice-text" id="announcementNoticeText"></div>
         </section>
         <section class="ann-changelog-section" id="announcementChangelogSection">
-          <div class="ann-section-head">📋 系统更新记录</div>
+          <div class="ann-section-head">系统更新记录</div>
           <div class="ann-changelog-list" id="announcementChangelogList"></div>
         </section>
       </div>
@@ -766,7 +780,7 @@
             <li><strong>省心排座助手与快捷键</strong>：支持 <code>Ctrl+Z</code> / <code>Ctrl+Y</code> 撤销重做、点选任意座位/讲台/门窗/独立座后按键盘 <code>Delete</code> 快速移除或退回未入座、顶部【清空当前座位】一键清空本表学生（保留布局且可撤销）、过道拉开、特殊格标注、小组高亮/连点快排、上次座位提示与按分自动填座。</li>
             <li><strong>自由布局与 180° 翻转</strong>：默认 <strong>6×6</strong> 教室（含置底窄长讲台、右起 2–3 列间电脑桌、前后门与双窗）可任意改行列，放大加粗的坐标轴便于教室投屏；<strong>门、窗、讲台、电脑桌与独立座</strong>均可在画布中直接鼠标拖动并缩放；点【讲台视角 / 学生视角】可一键 180° 无损翻转。</li>
             <li><strong>课代表/班长微注与多套存档</strong>：双击已入座学生（或点属性栏【座位微注】）可一键标注 9 科课代表或班长；每次【新建座位表】会自动将旧表锁定留档（随时可在【历史座位表】查看或解锁）。</li>
-            <li><strong>防截屏网页水印 + 大字高清导图 + Ctrl+V 验图</strong>：座位表编辑画布与导出图片均已<strong>强制开启防截屏明水印与抗缩放/抗裁切周期扩频暗水印</strong>，即使经微信、QQ、钉钉等群聊非原图压缩转发或大面积裁切后仍可溯源；点【下载图片】可选彩色群发版或省墨黑白打印版，打开【暗水印验证】不仅支持选图，还支持直接按 <code>Ctrl+V</code> 粘贴剪贴板截图/图片即时离线核验 4 层水印与高通显影图。</li>
+            <li><strong>防截屏网页水印 + 大字高清导图 + Ctrl+V 验图</strong>：座位表编辑画布与导出图片均已<strong>强制开启防截屏明水印与抗缩放/抗裁切周期扩频暗水印</strong>，即使经微信、QQ、钉钉等群聊非原图压缩转发或大面积裁切后仍可溯源；点【下载图片】可选彩色群发版或省墨黑白打印版，支持下载 PNG 或直接点【打印】唤起浏览器横向打印，打开【暗水印验证】不仅支持选图，还支持直接按 <code>Ctrl+V</code> 粘贴剪贴板截图/图片即时离线核验 4 层水印与高通显影图。</li>
           </ul>
           <div class="tutorial-tip">💡 <strong>毕业换届贴心保留</strong>：执行【全班学生毕业清空】时，默认清理历史座位表但会贴心保留 1 份空白教室物理布局模板（门窗、讲台、电脑桌、过道、独立座外框与预留位完好保留），下届新生免重画教室即可直接开排！</div>
         </section>
@@ -1464,15 +1478,16 @@
           <label class="toggle"><input type="checkbox" id="seatingExportShowScoresCheck">印出学生分数</label>
           <label class="toggle"><input type="checkbox" id="seatingExportShowCoordsCheck" checked>显示空座坐标</label>
           <label class="toggle"><input type="checkbox" id="seatingExportShowLegendCheck" checked>底部小组图例</label>
-          <label class="toggle" style="grid-column:1/-1;opacity:.85"><input type="checkbox" id="seatingExportGridWmCheck" checked disabled>🔒 网格底层极淡防截屏明水印（强制开启，不可关闭）</label>
+          <label class="toggle" style="grid-column:1/-1;opacity:.85"><input type="checkbox" id="seatingExportGridWmCheck" checked disabled>网格底层极淡防截屏明水印（强制开启，不可关闭）</label>
         </div>
         <div style="padding:9px 11px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--brand);font-size:11px;line-height:1.55;color:var(--ink)">
-          <strong>🔒 强制防截屏明水印与抗压缩/抗裁切三层离线暗水印已启用（均不可关闭）：</strong><br>
+          <strong>强制防截屏明水印与抗压缩/抗裁切三层离线暗水印已启用（均不可关闭）：</strong><br>
           导出图片自动绘制网格底层极淡防截屏明水印，紧贴有效区标注当前学校站点域名、班级、操作教师与日期，并强制嵌入 PNG 元数据 + 多副本像素 LSB + 周期扩频纠错暗水印（抵抗微信 / QQ / 钉钉等群聊非原图缩放压缩、二次转发与转发后大面积裁切），可随时离线验证真伪。
         </div>
       </div>
-      <div class="dialog-footer">
+      <div class="dialog-footer" style="flex-wrap:wrap">
         <button class="btn" id="seatingExportCancelBtn" type="button">取消</button>
+        <button class="btn" id="seatingExportPrintBtn" type="button" title="生成当前配置的高清座位表图片并唤起浏览器打印">打印</button>
         <button class="btn primary" id="seatingExportConfirmBtn" type="button">立即生成并下载 PNG</button>
       </div>
     </div>
@@ -1538,6 +1553,7 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="seatingPrintRoot" aria-hidden="true"><img id="seatingPrintImg" alt="座位表打印图"></div>
 
   <script>
   (() => {
@@ -9654,6 +9670,7 @@
       if (seatingState.fullscreen || document.fullscreenElement) {
         exitSeatingFullscreen();
       }
+      cleanupSeatingPrintState({ reopenDialog: false });
       seatingState.open = false;
       stopSeatingScreenWmGuards();
       document.body?.classList?.remove("seating-mode-active");
@@ -11280,7 +11297,7 @@
       ctx.font = `600 17px ${SEATING_EXPORT_FONT_FAMILY}`;
       ctx.fillStyle = isBW ? "#000000" : "#1f4f48";
       ctx.textAlign = "right";
-      const headerRight = `🏫 ${meta.domain} ｜ 教师：${meta.teacher} ｜ ${dp.dateShort} ｜ ${flipped ? "学生视角(180°)" : "讲台视角"} ｜ 已排 ${seatedTotal}/${activeStuTotal}${resCount ? ` · 预留 ${resCount}` : ""}`;
+      const headerRight = `${meta.domain} ｜ 教师：${meta.teacher} ｜ ${dp.dateShort} ｜ ${flipped ? "学生视角(180°)" : "讲台视角"} ｜ 已排 ${seatedTotal}/${activeStuTotal}${resCount ? ` · 预留 ${resCount}` : ""}`;
       drawText(headerRight, W - M - 18, M + topBarH / 2, 1220);
 
       // 2) 教室外框
@@ -11703,7 +11720,127 @@
       seatingState.lastExportInfo = { filename, meta: metaBundle.meta, dctInfo, lsbInfo, rendered, pngBytes: finalPngBytes, imageData };
       return seatingState.lastExportInfo;
     }
+    var seatingPrintSession = null;
+    function readSeatingExportOptions() {
+      return {
+        mode: $("seatingExportModeSelect")?.value || "color",
+        view: $("seatingExportViewSelect")?.value || "current",
+        colorGroup: Boolean($("seatingExportColorGroupCheck")?.checked),
+        showScores: Boolean($("seatingExportShowScoresCheck")?.checked),
+        showCoords: Boolean($("seatingExportShowCoordsCheck")?.checked),
+        showLegend: Boolean($("seatingExportShowLegendCheck")?.checked),
+        showGridWm: true,
+      };
+    }
+    function bytesToPngDataUrl(bytes) {
+      if (!(bytes instanceof Uint8Array) || !bytes.length) return "";
+      const chunkSize = 0x4000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        parts.push(String.fromCharCode(...bytes.subarray(i, i + chunkSize)));
+      }
+      return `data:image/png;base64,${btoa(parts.join(""))}`;
+    }
+    function cleanupSeatingPrintState({ reopenDialog = false } = {}) {
+      const session = seatingPrintSession;
+      seatingPrintSession = null;
+      document.body?.classList?.remove("seating-printing");
+      const staleStyle = $("seatingPrintPageStyle");
+      if (staleStyle) {
+        if (typeof staleStyle.remove === "function") staleStyle.remove();
+        else staleStyle.parentNode?.removeChild?.(staleStyle);
+      }
+      if (!session) return;
+      window.removeEventListener?.("afterprint", session.onAfterPrint);
+      if (session.mql && session.onMediaChange) {
+        if (typeof session.mql.removeEventListener === "function") session.mql.removeEventListener("change", session.onMediaChange);
+        else if (typeof session.mql.removeListener === "function") session.mql.removeListener(session.onMediaChange);
+      }
+      if (session.pageStyle && session.pageStyle !== staleStyle) {
+        if (typeof session.pageStyle.remove === "function") session.pageStyle.remove();
+        else session.pageStyle.parentNode?.removeChild?.(session.pageStyle);
+      }
+      if (session.imgEl) {
+        if (typeof session.imgEl.removeAttribute === "function") session.imgEl.removeAttribute("src");
+        session.imgEl.src = "";
+      }
+      if (typeof session.prevTitle === "string") {
+        document.title = session.prevTitle;
+      }
+      if (reopenDialog && session.shouldReopen && seatingState.open) {
+        const exportDialog = $("seatingExportDialog");
+        const knownDialogs = [
+          els.passwordDialog, els.announcementDialog, els.tutorialDialog, els.a11yDialog,
+          els.classBackupDialog, els.cloudDraftDialog, els.structureDialog, els.advSortDialog,
+          $("newSeatingChartDialog"), $("seatingHistoryDialog"), $("seatingSeatEditDialog"),
+          $("seatingWatermarkVerifyDialog"), $("batchImportStudentsDialog"), exportDialog,
+        ];
+        const hasOpenDialog = typeof document.querySelectorAll === "function"
+          ? [...document.querySelectorAll("dialog")].some((d) => Boolean(d?.open))
+          : knownDialogs.some((d) => Boolean(d?.open));
+        if (exportDialog && !exportDialog.open && !hasOpenDialog) {
+          exportDialog.showModal?.();
+        }
+      }
+    }
+    async function printSeatingChartImage(chart, exportOpts = {}) {
+      if (!chart) return null;
+      if (typeof window?.print !== "function") {
+        toast("当前浏览器不支持直接打印，请点击“立即生成并下载 PNG”后打印");
+        return null;
+      }
+      const printRoot = $("seatingPrintRoot");
+      const imgEl = $("seatingPrintImg");
+      if (!printRoot || !imgEl) {
+        throw new Error("未找到打印容器");
+      }
+      const exported = await exportSeatingChartPng(chart, exportOpts);
+      const dataUrl = bytesToPngDataUrl(exported.pngBytes) || (typeof exported.rendered?.canvas?.toDataURL === "function" ? exported.rendered.canvas.toDataURL("image/png") : "");
+      if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) {
+        throw new Error("无法生成打印图像数据");
+      }
+      cleanupSeatingPrintState({ reopenDialog: false });
+      imgEl.src = dataUrl;
+      if (typeof imgEl.decode === "function") {
+        try { await imgEl.decode(); } catch {}
+      }
+      const prevTitle = typeof document.title === "string" ? document.title : "";
+      const pageStyle = document.createElement("style");
+      pageStyle.id = "seatingPrintPageStyle";
+      pageStyle.textContent = "@media print{@page{size:A4 landscape;margin:6mm}}";
+      const headEl = document.head || document.documentElement;
+      if (headEl && typeof headEl.appendChild === "function") headEl.appendChild(pageStyle);
+      document.body?.classList?.add("seating-printing");
+      document.title = String(exported.filename || "座位表").replace(/\.png$/i, "");
+      const exportDialog = $("seatingExportDialog");
+      const shouldReopen = Boolean(exportDialog?.open);
+      if (shouldReopen) exportDialog.close?.();
+      let sawPrintMedia = false;
+      const onAfterPrint = () => cleanupSeatingPrintState({ reopenDialog: true });
+      const onMediaChange = (ev) => {
+        if (ev?.matches) sawPrintMedia = true;
+        else if (sawPrintMedia) cleanupSeatingPrintState({ reopenDialog: true });
+      };
+      const mql = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
+      seatingPrintSession = { prevTitle, pageStyle, imgEl, shouldReopen, onAfterPrint, mql, onMediaChange };
+      window.addEventListener?.("afterprint", onAfterPrint);
+      if (mql) {
+        if (typeof mql.addEventListener === "function") mql.addEventListener("change", onMediaChange);
+        else if (typeof mql.addListener === "function") mql.addListener(onMediaChange);
+      }
+      try {
+        if (typeof requestAnimationFrame === "function") {
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        window.print();
+        return { filename: exported.filename, dataUrl, exported };
+      } catch (err) {
+        cleanupSeatingPrintState({ reopenDialog: true });
+        throw err;
+      }
+    }
     function openSeatingExportDialog(targetChart = null) {
+      cleanupSeatingPrintState({ reopenDialog: false });
       seatingState.exportTargetChart = targetChart || seatingState.workingChart;
       if (!seatingState.exportTargetChart) return;
       const c = seatingState.exportTargetChart;
@@ -12248,17 +12385,11 @@
       const chart = seatingState.exportTargetChart || seatingState.workingChart;
       if (!chart) return;
       const btnEl = $("seatingExportConfirmBtn");
+      const printBtnEl = $("seatingExportPrintBtn");
       if (btnEl) btnEl.disabled = true;
+      if (printBtnEl) printBtnEl.disabled = true;
       try {
-        const exported = await exportSeatingChartPng(chart, {
-          mode: $("seatingExportModeSelect")?.value || "color",
-          view: $("seatingExportViewSelect")?.value || "current",
-          colorGroup: Boolean($("seatingExportColorGroupCheck")?.checked),
-          showScores: Boolean($("seatingExportShowScoresCheck")?.checked),
-          showCoords: Boolean($("seatingExportShowCoordsCheck")?.checked),
-          showLegend: Boolean($("seatingExportShowLegendCheck")?.checked),
-          showGridWm: true,
-        });
+        const exported = await exportSeatingChartPng(chart, readSeatingExportOptions());
         if (typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
           const blob = new Blob([exported.pngBytes], { type: "image/png" });
           const u = URL.createObjectURL(blob);
@@ -12273,6 +12404,30 @@
         toast(`导出图片失败：${err.message}`);
       } finally {
         if (btnEl) btnEl.disabled = false;
+        if (printBtnEl) printBtnEl.disabled = false;
+      }
+    });
+    $("seatingExportPrintBtn")?.addEventListener("click", async () => {
+      const chart = seatingState.exportTargetChart || seatingState.workingChart;
+      if (!chart) return;
+      const btnEl = $("seatingExportConfirmBtn");
+      const printBtnEl = $("seatingExportPrintBtn");
+      const prevLabel = printBtnEl?.textContent || "打印";
+      if (btnEl) btnEl.disabled = true;
+      if (printBtnEl) {
+        printBtnEl.disabled = true;
+        printBtnEl.textContent = "正在生成…";
+      }
+      try {
+        await printSeatingChartImage(chart, readSeatingExportOptions());
+      } catch (err) {
+        toast(`打印图片失败：${err.message}`);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+        if (printBtnEl) {
+          printBtnEl.disabled = false;
+          printBtnEl.textContent = prevLabel;
+        }
       }
     });
     let seatingLastWmFile = null;
