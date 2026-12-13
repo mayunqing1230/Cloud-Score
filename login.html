@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>登录 · Cloud Score</title>
   <style>
@@ -30,7 +30,7 @@
   </div>
   <main class="shell">
     <section class="story" aria-label="系统介绍">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">分</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.3</span><small>Classroom points</small></span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">分</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.20.0</span><small>Classroom points</small></span></div>
       <div class="statement">
         <span class="eyebrow">班级积分工作台</span>
         <h1>把每一次进步，记得清清楚楚。</h1>
@@ -63,30 +63,55 @@
     "use strict";
     const themeToggle = document.getElementById("themeToggle");
     const themeIcon = document.getElementById("themeIcon");
+    let memoryTheme = "auto";
 
-    function getSystemTheme() { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
-    function getStoredTheme() { return localStorage.getItem("cloud-score:theme") || "auto"; }
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeStorageSet(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); return true; } catch { return false; }
+    }
+    function normalizeThemeValue(value) {
+      return value === "dark" || value === "light" ? value : "auto";
+    }
+    function getSystemTheme() {
+      try { return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light"; } catch { return "light"; }
+    }
+    function getStoredTheme() {
+      const stored = safeStorageGet("cloud-score:theme");
+      if (stored !== null) {
+        memoryTheme = normalizeThemeValue(stored);
+      }
+      return memoryTheme;
+    }
     function applyTheme(theme) {
-      if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+      const safeTheme = normalizeThemeValue(theme);
+      if (safeTheme === "dark" || safeTheme === "light") document.documentElement.setAttribute("data-theme", safeTheme);
       else document.documentElement.removeAttribute("data-theme");
       if (themeIcon) {
-        themeIcon.textContent = theme === "dark" ? "深色" : theme === "light" ? "浅色" : "自动";
-        const desc = theme === "auto" ? `跟随系统（${getSystemTheme() === "dark" ? "深色" : "浅色"}）` : (theme === "dark" ? "深色模式" : "浅色模式");
-        themeToggle.title = `当前主题：${desc}（点击切换）`;
+        themeIcon.textContent = safeTheme === "dark" ? "深色" : safeTheme === "light" ? "浅色" : "自动";
+        const desc = safeTheme === "auto" ? `跟随系统（${getSystemTheme() === "dark" ? "深色" : "浅色"}）` : (safeTheme === "dark" ? "深色模式" : "浅色模式");
+        if (themeToggle) themeToggle.title = `当前主题：${desc}（点击切换）`;
       }
     }
     function cycleTheme() {
       const current = getStoredTheme();
       const next = current === "auto" ? "dark" : current === "dark" ? "light" : "auto";
-      if (next === "auto") localStorage.removeItem("cloud-score:theme");
-      else localStorage.setItem("cloud-score:theme", next);
+      memoryTheme = next;
+      if (next === "auto") safeStorageRemove("cloud-score:theme");
+      else safeStorageSet("cloud-score:theme", next);
       applyTheme(next);
     }
     if (themeToggle) themeToggle.addEventListener("click", cycleTheme);
     applyTheme(getStoredTheme());
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (getStoredTheme() === "auto") applyTheme("auto");
-    });
+    try {
+      window.matchMedia?.("(prefers-color-scheme: dark)")?.addEventListener?.("change", () => {
+        if (getStoredTheme() === "auto") applyTheme("auto");
+      });
+    } catch {}
 
     const form = document.getElementById("loginForm");
     const username = document.getElementById("username");

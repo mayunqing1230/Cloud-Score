@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>教师积分台 · Cloud Score</title>
   <style>
-    :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
-    :root[data-theme="dark"]{color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}}
+    :root{color-scheme:light;--ink:#18332f;--muted:#647773;--paper:#f5f5ee;--surface:#fffef9;--line:#dce4df;--brand:#176b61;--brand-dark:#104b45;--brand-soft:#dceeea;--amber:#c98424;--amber-soft:#fff0d4;--danger:#b3473d;--danger-soft:#fae7e3;--shadow:0 18px 50px rgba(24,51,47,.12);--radius:14px;--name-width:140px;--total-width:80px;--project-width:120px;--control-bg:#fff;--table-bg:#fff;--table-head-bg:#f1f5f2;--panel-header-bg:#f1f5f2;--table-head-color:#49615c;--name-cell-bg:#fbfcf8;--total-cell-bg:#e8f2ef;--group-total-bg:#fff8e9;--group-total-color:#8c5c15;--hover-bg:#f6faf8;--preview-card-bg:#edf5f2;--modal-bg:#fff;--empty-bg:rgba(255,255,255,.55);--dialog-backdrop:rgba(15,33,30,.46);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
+    :root[data-theme="dark"]{color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--panel-header-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ink:#e3edea;--muted:#8ea5a0;--paper:#121b19;--surface:#182523;--line:#273e3a;--brand:#29a091;--brand-dark:#3ec4b3;--brand-soft:#1c3d37;--amber:#e59d38;--amber-soft:#382914;--danger:#e06053;--danger-soft:#381a17;--shadow:0 18px 50px rgba(0,0,0,.5);--control-bg:#14201e;--table-bg:#162421;--table-head-bg:#1c2e2a;--panel-header-bg:#1c2e2a;--table-head-color:#9abdb6;--name-cell-bg:#14211e;--total-cell-bg:#1b3933;--group-total-bg:#2d281a;--group-total-color:#efbe67;--hover-bg:#1e312d;--preview-card-bg:#192c28;--modal-bg:#182523;--empty-bg:rgba(24,37,35,.55);--dialog-backdrop:rgba(0,0,0,.7);--score-pos:var(--brand);--score-neg:var(--danger);--score-draft:var(--amber);--score-draft-bg:var(--amber-soft);--score-neg-soft:var(--danger-soft);--unsaved-alert:var(--danger);--unsaved-alert-bg:var(--danger-soft)}}
     *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 8% 0,var(--brand-soft) 0,transparent 28rem),var(--paper);color:var(--ink);transition:background .2s,color .2s}button,input,select,textarea{font:inherit}button,select{min-height:38px}button{cursor:pointer}.hidden,[hidden]{display:none!important}
     .topbar{height:46px;padding:0 clamp(10px,2vw,24px);display:flex;align-items:center;justify-content:space-between;background:var(--surface);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}.topbar-left{display:flex;align-items:center;gap:14px;min-width:0}.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.03em;text-decoration:none;color:inherit;transition:opacity .15s}.brand:hover{text-decoration:none;opacity:.9}.brand:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}.brand-mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:13px;box-shadow:0 4px 12px rgba(23,107,97,.2)}.brand small{display:block;font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:700;text-transform:uppercase}.app-ver{font-size:10px;font-weight:700;color:var(--muted);opacity:.78;margin-left:5px;letter-spacing:.02em;white-space:nowrap}.topbar-opensource{display:flex;align-items:center}.topbar-opensource a{display:inline-flex;align-items:center;gap:6px;color:var(--brand);text-decoration:none;font-size:12px;font-weight:750;line-height:1.4;white-space:nowrap;transition:.15s}.topbar-opensource a:hover{color:var(--brand-dark);text-decoration:underline}.topbar-opensource svg{width:15px;height:15px;fill:currentColor;flex:0 0 auto}.license-tag{display:inline-block;padding:1px 5px;background:var(--brand-soft);color:var(--brand-dark);border-radius:4px;font-size:10px;font-weight:800}.mobile-opensource{display:none}.user-cluster{display:flex;align-items:center;gap:6px}.topbar .btn{min-height:28px;height:28px;padding:0 8px;font-size:11px;white-space:nowrap;flex-shrink:0}.user-pill{padding:4px 8px;border-radius:999px;background:var(--brand-soft);font-size:11px;font-weight:700;color:var(--brand-dark)}
     main{padding:8px clamp(8px,2vw,24px) 22px;max-width:1800px;margin:auto}body.seating-mode-active main{padding:6px clamp(6px,1.2vw,16px) 10px}body.seating-mode-active .workspace-head{display:none!important}.workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.workspace-head h1{font-size:clamp(17px,1.9vw,22px);margin:0;letter-spacing:-.03em}.workspace-head p{margin:2px 0 0;color:var(--muted);font-size:12px}.revision-card{display:flex;align-items:center;gap:12px;padding:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0}.revision-card span{display:inline-flex;align-items:center;gap:5px}.revision-card strong{display:inline;color:var(--ink);font-size:12px;margin-top:0}
@@ -22,7 +22,7 @@
     @keyframes save-pulse{0%,100%{background-color:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 0 transparent}50%{background-color:var(--unsaved-alert);border-color:var(--unsaved-alert);color:#fff;box-shadow:0 0 16px var(--unsaved-alert),0 0 0 3px var(--unsaved-alert-bg)}}
     .unsaved-full{display:inline}.unsaved-short{display:none}
     .notice{padding:10px 12px;border-radius:11px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);font-size:12px;margin-bottom:10px}.empty{min-height:280px;display:grid;place-items:center;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);background:var(--empty-bg);padding:24px}.empty-icon{font-size:28px;margin-bottom:8px}.empty h2{margin:0 0 6px;font-size:18px}.empty p{margin:0;color:var(--muted);max-width:380px;font-size:13px}
-    .table-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.table-meta{min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.legend{display:flex;gap:10px;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;background:var(--score-pos,var(--brand))}.legend .draft i{background:var(--score-draft,var(--amber))}.table-scroll{max-height:calc(100vh - 154px);min-height:260px;overflow:auto;position:relative;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}.score-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.score-table th,.score-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--table-bg)}.score-table th{height:42px;background:var(--table-head-bg);font-size:11px;color:var(--table-head-color);text-align:center;font-weight:850;position:sticky;top:0;z-index:10;padding:0!important}.th-sort-btn{width:100%;height:100%;min-height:100%;min-width:0;overflow:hidden;border:0;background:transparent;padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-weight:850;color:inherit;cursor:pointer;border-radius:4px;transition:background .15s,color .15s;text-align:center}.th-sort-btn:hover{background:rgba(23,107,97,.12);color:var(--brand-dark)}.th-sort-btn.is-sorted{background:rgba(23,107,97,.18);color:var(--brand-dark)}.th-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;min-width:0;max-width:100%}.th-sort-icon{font-size:10px;font-weight:900;line-height:1;color:var(--muted);flex:0 0 auto;display:inline-flex;align-items:center}.th-sort-btn.is-sorted .th-sort-icon{color:var(--brand);font-weight:900}.score-table tr:last-child td{border-bottom:0}.score-table th:last-child,.score-table td:last-child{border-right:0}.name-head,.name-cell{position:sticky!important;left:0;z-index:20!important;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width)}.name-head{z-index:25!important}.name-cell{padding:5px 7px!important;background:var(--name-cell-bg)!important;overflow:hidden}.name-main{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-chip{display:inline-flex;margin-top:2px;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:9px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.group-chip.none{background:var(--paper);color:var(--muted)}.project-head{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);padding:0!important}.total-head,.total-cell{position:sticky!important;right:0;z-index:20!important;width:var(--total-width);min-width:var(--total-width);max-width:var(--total-width);background:var(--total-cell-bg)!important}.total-head{z-index:25!important;padding:0!important}.total-cell{text-align:center;font-weight:900;color:var(--brand-dark);font-size:15px}.total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head,.group-total-cell{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);text-align:center;background:var(--group-total-bg)!important;font-weight:850;color:var(--group-total-color)}.group-total-head{padding:0!important}.score-button{border:0;width:100%;min-width:0;max-width:100%;overflow:hidden;min-height:56px;background:var(--table-bg);padding:4px 6px;text-align:center;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}.score-button:hover{background:var(--hover-bg)}.score-button.active-cell{box-shadow:inset 0 0 0 2px var(--brand)}.score-button.draft-cell{background:var(--score-draft-bg,var(--amber-soft))}.score-button.draft-cell:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--score-draft,var(--amber))}.score-button.has-neg-bg{background:var(--score-neg-soft,var(--danger-soft))!important}.cell-text{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}.cell-text.placeholder{color:var(--muted);opacity:.7}.cell-score{font-size:11px;font-weight:900;color:var(--score-pos,var(--brand));display:flex;align-items:center;gap:3px}.cell-score.negative{color:var(--score-neg,var(--danger))}.cell-warning{color:var(--amber);font-size:9px}
+    .table-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.table-meta{min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.legend{display:flex;gap:10px;align-items:center}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:7px;height:7px;border-radius:50%;background:var(--score-pos,var(--brand))}.legend .draft i{background:var(--score-draft,var(--amber))}.table-scroll{max-height:calc(100vh - 154px);min-height:260px;overflow:auto;position:relative;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}.score-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.score-table th,.score-table td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;background:var(--table-bg)}.score-table th{height:42px;background:var(--table-head-bg);font-size:11px;color:var(--table-head-color);text-align:center;font-weight:850;position:sticky;top:0;z-index:10;padding:0!important}.th-sort-btn{width:100%;height:100%;min-height:100%;min-width:0;overflow:hidden;border:0;background:transparent;padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-weight:850;color:inherit;cursor:pointer;border-radius:4px;transition:background .15s,color .15s;text-align:center}.th-sort-btn:hover{background:rgba(23,107,97,.12);color:var(--brand-dark)}.th-sort-btn.is-sorted{background:rgba(23,107,97,.18);color:var(--brand-dark)}.th-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;min-width:0;max-width:100%}.th-sort-icon{font-size:10px;font-weight:900;line-height:1;color:var(--muted);flex:0 0 auto;display:inline-flex;align-items:center}.th-sort-btn.is-sorted .th-sort-icon{color:var(--brand);font-weight:900}.score-table tr:last-child td{border-bottom:0}.score-table th:last-child,.score-table td:last-child{border-right:0}.name-head,.name-cell{position:sticky!important;left:0;z-index:20!important;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width)}.name-head{z-index:25!important}.name-cell{padding:5px 7px!important;background:var(--name-cell-bg)!important;overflow:hidden}.name-main{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-chip{display:inline-flex;margin-top:2px;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:9px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.group-chip.none{background:var(--paper);color:var(--muted)}.project-head{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);padding:0!important}.total-head,.total-cell{position:sticky!important;right:0;z-index:20!important;width:var(--total-width);min-width:var(--total-width);max-width:var(--total-width);background:var(--total-cell-bg)!important}.total-head{z-index:25!important;padding:0!important}.total-cell{text-align:center;font-weight:900;color:var(--brand-dark);font-size:15px}.total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head,.group-total-cell{width:var(--project-width);min-width:var(--project-width);max-width:var(--project-width);text-align:center;background:var(--group-total-bg)!important;font-weight:850;color:var(--group-total-color)}.group-total-cell.negative{color:var(--score-neg,var(--danger))!important}.group-total-head{padding:0!important}.score-button{border:0;width:100%;min-width:0;max-width:100%;overflow:hidden;min-height:56px;background:var(--table-bg);padding:4px 6px;text-align:center;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}.score-button:hover{background:var(--hover-bg)}.score-button.active-cell{box-shadow:inset 0 0 0 2px var(--brand)}.score-button.draft-cell{background:var(--score-draft-bg,var(--amber-soft))}.score-button.draft-cell:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--score-draft,var(--amber))}.score-button.has-neg-bg{background:var(--score-neg-soft,var(--danger-soft))!important}.cell-text{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}.cell-text.placeholder{color:var(--muted);opacity:.7}.cell-score{font-size:11px;font-weight:900;color:var(--score-pos,var(--brand));display:flex;align-items:center;gap:3px}.cell-score.negative{color:var(--score-neg,var(--danger))}.cell-warning{color:var(--amber);font-size:9px}
     .editor{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center}.editor.open{pointer-events:auto}.editor-backdrop{position:absolute;inset:0;background:var(--dialog-backdrop);opacity:0;transition:.18s}.editor.open .editor-backdrop{opacity:1}.editor-panel{position:relative;width:min(440px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);padding:20px;opacity:0;transform:scale(.95);transition:.2s cubic-bezier(.16,1,.3,1)}.editor.open .editor-panel{opacity:1;transform:scale(1)}.editor-title{display:flex;justify-content:space-between;gap:10px;align-items:start}.editor-title h2{font-size:18px;margin:0 0 2px}.editor-title p{margin:0;color:var(--muted);font-size:12px}.editor textarea{width:100%;min-height:120px;margin:12px 0 8px;padding:11px;border:1px solid var(--line);border-radius:11px;resize:vertical;line-height:1.5;background:var(--control-bg);color:var(--ink);font-size:13px}.editor textarea:focus{outline:3px solid rgba(23,107,97,.18);border-color:var(--brand)}.preview-card{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--preview-card-bg);border-radius:10px;padding:9px 11px;margin-bottom:12px}.preview-card small{color:var(--muted);font-size:11px}.preview-score{font-size:22px;font-weight:900;color:var(--score-pos,var(--brand))}.preview-score.negative{color:var(--score-neg,var(--danger))}.editor-nav,.editor-actions{display:flex;gap:7px}.editor-actions{justify-content:flex-end;margin-top:10px}.editor-nav .btn{flex:1}.close-btn{border:0;background:var(--paper);border-radius:9px;width:34px;height:34px;color:var(--muted)}
     dialog{border:0;padding:0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.3);max-width:min(660px,calc(100vw - 24px));width:100%;color:var(--ink);background:var(--surface)}dialog::backdrop{background:var(--dialog-backdrop)}.dialog-body{padding:18px}.dialog-body h2{margin:0 0 6px;font-size:18px}.dialog-body>p{margin:0 0 14px;color:var(--muted);font-size:12px}.conflict-list{display:grid;gap:8px;max-height:48vh;overflow:auto}.conflict-item{border:1px solid var(--line);border-radius:11px;padding:10px}.conflict-context{font-weight:850;margin-bottom:6px;font-size:12px}.conflict-values{display:grid;grid-template-columns:1fr 1fr;gap:6px}.conflict-value{background:var(--preview-card-bg);border-radius:8px;padding:7px;min-width:0}.conflict-value small{display:block;color:var(--muted);margin-bottom:3px;font-size:10px}.conflict-value div{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.conflict-actions{display:flex;gap:6px;margin-top:8px}.dialog-footer{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--brand-dark);color:#fff;padding:9px 13px;border-radius:9px;box-shadow:var(--shadow);z-index:100;opacity:0;pointer-events:none;transition:.2s;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}
     .modal{padding:20px;background:var(--surface)}.modal h2{margin:0 0 5px;font-size:18px}.modal>p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.5}.modal-fields{display:grid;gap:10px}.modal-field label,.field-label{display:block;font-size:11px;font-weight:850;margin-bottom:4px}.modal-field label span{color:var(--muted);font-weight:600;font-size:10px}.modal-field input,.modal-field select{width:100%;min-height:38px;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--control-bg);color:var(--ink);font-size:13px}.modal-field input:focus,.modal-field select:focus{outline:3px solid rgba(23,107,97,.16);border-color:var(--brand)}.modal-error{margin-top:8px;padding:8px 10px;background:var(--danger-soft);color:var(--danger);border-radius:8px;font-size:11px}.modal-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
@@ -377,7 +377,9 @@
     .seating-history-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     .wm-layer-card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--panel-header-bg);display:flex;flex-direction:column;gap:5px;font-size:12px}
     .wm-layer-card.is-hit{border-color:var(--brand);background:var(--brand-soft)}
+    .wm-layer-card.is-warn{border-color:var(--danger);background:var(--danger-soft)}
     .wm-layer-card.is-miss{opacity:.78}
+    .wm-conflict-banner{border:1px solid var(--danger);border-radius:11px;padding:10px 12px;background:var(--danger-soft);color:var(--danger);font-size:12px;line-height:1.55;font-weight:750;white-space:pre-line}
     .wm-kv-grid{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;font-size:11px}
     .wm-kv-k{color:var(--muted);font-weight:800}
     .wm-kv-v{color:var(--ink);font-weight:750;word-break:break-all}
@@ -439,7 +441,7 @@
     <div class="topbar-left">
       <a href="/teacher.html" id="brandHomeLink" class="brand" title="返回教师积分台首页">
         <span class="brand-mark" aria-hidden="true">分</span>
-        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.19.3</span><small>Classroom ledger</small></span>
+        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.20.0</span><small>Classroom ledger</small></span>
       </a>
       <div class="topbar-opensource" aria-label="开源项目地址">
         <a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库">
@@ -721,6 +723,7 @@
           <h3 class="tutorial-card-title">👥 4. 班级学生、项目与小组管理</h3>
           <ul class="tutorial-list">
             <li><strong>管理入口与一键 A-Z 排序</strong>：点击工具栏【班级设置】即可管理学生、评分项目与小组；在【学生】页点击【按姓名 A-Z 排序】可一键按姓名拼音永久整理默认名单顺序。</li>
+            <li><strong>批量导入学生</strong>：新学期建班时，在【班级设置 → 学生】点击【批量导入学生】，支持一行一个学生姓名直接输入、点击【粘贴剪贴板】或打开窗口后直接按 <code>Ctrl+V</code> 粘贴名单；系统自动批内去重、默认跳过班内已存在同名学生，并可统一指定导入后的默认所属小组，一次性原子导入。</li>
             <li><strong>快速为学生分组</strong>：支持 4 种方式 —— 在主表格直接点击学生姓名下方的小组标签快捷改组；在【班级设置 → 学生】点击【批量调整分组】一次调整全班；在【班级设置 → 小组】点击【成员】直接勾选本组成员；或在学生【编辑】弹窗内修改。</li>
             <li><strong>小组名称与自定义颜色</strong>：小组名称支持任意常见格式（如 <code>1</code>、<code>1组</code>、<code>一组</code>、<code>希望小组</code>）。在【班级设置 → 小组】可为不同小组指定区分色或点【一键随机配色】（支持全部随机或仅给未设色小组补色）；已设定颜色的小组在表格中优先显示小组专属颜色（不随无障碍配色变化），未设定则继续遵循系统默认与无障碍配色。</li>
             <li><strong>软归档与彻底删除</strong>：
@@ -778,7 +781,7 @@
           <ul class="tutorial-list">
             <li><strong>对照积分排座位（含多级高级排序）</strong>：点击工具栏【座位表】，左侧直接缩小展示本班【个人积分】或【小组积分】榜，常驻【⚡ 高级排序】与【总分降序】（默认走高级排序，同分按姓名拼音 A-Z 保底，与主表完全一致）；拖动学生到右侧方格或独立座即可入座，也可先点选再点空位；两座互拖自动互换。</li>
             <li><strong>省心排座助手与快捷键</strong>：支持 <code>Ctrl+Z</code> / <code>Ctrl+Y</code> 撤销重做、点选任意座位/讲台/门窗/独立座后按键盘 <code>Delete</code> 快速移除或退回未入座、顶部【清空当前座位】一键清空本表学生（保留布局且可撤销）、过道拉开、特殊格标注、小组高亮/连点快排、上次座位提示与按分自动填座。</li>
-            <li><strong>自由布局与 180° 翻转</strong>：默认 <strong>6×6</strong> 教室（含置底窄长讲台、右起 2–3 列间电脑桌、前后门与双窗）可任意改行列，放大加粗的坐标轴便于教室投屏；<strong>门、窗、讲台、电脑桌与独立座</strong>均可在画布中直接鼠标拖动并缩放；点【讲台视角 / 学生视角】可一键 180° 无损翻转。</li>
+            <li><strong>自由布局、180° 翻转与全屏投屏</strong>：默认 <strong>6×6</strong> 教室（含置底窄长讲台、右起 2–3 列间电脑桌、前后门与双窗）可任意改行列，放大加粗的坐标轴便于教室投屏；<strong>门、窗、讲台、电脑桌与独立座</strong>均可在画布中直接鼠标拖动并缩放；点【讲台视角 / 学生视角】可一键 180° 无损翻转；点【全屏显示】可将座位表单屏等比大字铺满教室大屏（进入只读保护防误触），顶部极简控制条支持快速 180° 翻转与按 <code>Esc</code> 退出全屏。</li>
             <li><strong>课代表/班长微注与多套存档</strong>：双击已入座学生（或点属性栏【座位微注】）可一键标注 9 科课代表或班长；每次【新建座位表】会自动将旧表锁定留档（随时可在【历史座位表】查看或解锁）。</li>
             <li><strong>防截屏网页水印 + 大字高清导图 + Ctrl+V 验图</strong>：座位表编辑画布与导出图片均已<strong>强制开启防截屏明水印与抗缩放/抗裁切周期扩频暗水印</strong>，即使经微信、QQ、钉钉等群聊非原图压缩转发或大面积裁切后仍可溯源；点【下载图片】可选彩色群发版或省墨黑白打印版，支持下载 PNG 或直接点【打印】唤起浏览器横向打印，打开【暗水印验证】不仅支持选图，还支持直接按 <code>Ctrl+V</code> 粘贴剪贴板截图/图片即时离线核验 4 层水印与高通显影图。</li>
           </ul>
@@ -1559,10 +1562,19 @@
   (() => {
     "use strict";
     const $ = (id) => document.getElementById(id);
+    const THEME_ALLOWLIST = new Set(["auto", "dark", "light"]);
+    function normalizeThemeValue(v) { return THEME_ALLOWLIST.has(v) ? v : "auto"; }
+    function safeStorageGet(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } }
+    function safeStorageSet(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
+    function safeStorageRemove(key) { try { localStorage.removeItem(key); return true; } catch { return false; } }
+    function safeSessionGet(key, fallback = null) { try { const v = sessionStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } }
+    function safeSessionSet(key, value) { try { sessionStorage.setItem(key, value); return true; } catch { return false; } }
+    function safeSessionRemove(key) { try { sessionStorage.removeItem(key); return true; } catch { return false; } }
+    let teacherMemoryTheme = normalizeThemeValue(safeStorageGet("cloud-score:theme", "auto"));
     const GROUP_HONOR_PROJECT_ID = "p_sys_group_honor";
     const GROUP_HONOR_LABEL = "小组共同荣誉";
     const GROUP_COLOR_PRESETS = ["#e11d48","#2563eb","#d97706","#059669","#7c3aed","#0891b2","#ea580c","#db2777","#65a30d","#4f46e5","#b45309","#0d9488"];
-    const state = { session:null, classData:null, etag:"", scope:"student", groupViewMode:(localStorage.getItem("cloud-score:group-view-mode")==="groups-only"?"groups-only":"with-students"), groupMemberSort:null, drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", batchGrouping:false, batchGroupEdits:new Map(), sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
+    const state = { session:null, classData:null, etag:"", scope:"student", groupViewMode:(safeStorageGet("cloud-score:group-view-mode")==="groups-only"?"groups-only":"with-students"), groupMemberSort:null, drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", batchGrouping:false, batchGroupEdits:new Map(), sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
     const isLocalDemo = ["localhost","127.0.0.1","::1","[::1]"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
     const pinyinCollator = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
     const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), groupViewModeSegmented:$("groupViewModeSegmented"), groupOnlyTab:$("groupOnlyTab"), groupWithStudentsTab:$("groupWithStudentsTab"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupHonorWrap:$("groupHonorWrap"), groupHonorToggle:$("groupHonorToggle"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), structureTopActions:$("structureTopActions"), sortStudentsAzBtn:$("sortStudentsAzBtn"), batchImportStudentsBtn:$("batchImportStudentsBtn"), toggleBatchGroupBtn:$("toggleBatchGroupBtn"), openRandomGroupColorBtn:$("openRandomGroupColorBtn"), batchGroupBar:$("batchGroupBar"), batchGroupCount:$("batchGroupCount"), batchGroupCancelBtn:$("batchGroupCancelBtn"), batchGroupSaveBtn:$("batchGroupSaveBtn"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeClearGroupHonorCheck:$("purgeClearGroupHonorCheck"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), cloudDraftLocalWarn:$("cloudDraftLocalWarn"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), quickGroupDialog:$("quickGroupDialog"), quickGroupTitle:$("quickGroupTitle"), quickGroupSubTitle:$("quickGroupSubTitle"), quickGroupDraftWarn:$("quickGroupDraftWarn"), quickGroupOptions:$("quickGroupOptions"), quickGroupCloseBtn:$("quickGroupCloseBtn"), quickGroupCancelBtn:$("quickGroupCancelBtn"), quickGroupSubmitBtn:$("quickGroupSubmitBtn"), groupMembersDialog:$("groupMembersDialog"), groupMembersTitle:$("groupMembersTitle"), groupMembersSubTitle:$("groupMembersSubTitle"), groupMembersList:$("groupMembersList"), groupMembersCount:$("groupMembersCount"), groupMembersCloseBtn:$("groupMembersCloseBtn"), groupMembersCancelBtn:$("groupMembersCancelBtn"), groupMembersSubmitBtn:$("groupMembersSubmitBtn"), randomGroupColorDialog:$("randomGroupColorDialog"), randomGroupColorTitle:$("randomGroupColorTitle"), randomGroupColorList:$("randomGroupColorList"), randomColorAllBtn:$("randomColorAllBtn"), randomColorFillBtn:$("randomColorFillBtn"), randomColorClearBtn:$("randomColorClearBtn"), randomGroupColorCloseBtn:$("randomGroupColorCloseBtn"), randomGroupColorCancelBtn:$("randomGroupColorCancelBtn"), randomGroupColorApplyBtn:$("randomGroupColorApplyBtn"), toast:$("toast") };
@@ -1572,15 +1584,21 @@
     let pendingClassRestoreData = null;
     let classRestoreCountdownTimer = null;
     let classRestoreMathAnswer = 0;
+    let classRestoreConfirmSeq = 0;
+    let classRestoreBusy = false;
+    let purgeConfirmBusy = false;
     let pendingCloudDraft = null;
     let cloudDraftDebounceTimer = null;
     let cloudDraftThrottleTimer = null;
     let lastCloudDraftSentTime = 0;
     let lastCloudDraftFingerprint = "";
+    let inFlightCloudDraftFingerprint = null;
+    let cloudDraftOverLimitWarned = false;
     let cloudDraftAbortController = null;
     let cloudDraftLocked = false;
     let classLoadToken = 0;
     let hasCloudDraftOnServer = false;
+    let cloudDraftAdoptedByTab = false;
     let localDraftUpdatedAt = 0;
 
     function node(tag, className, text) { const element=document.createElement(tag); if(className) element.className=className; if(text!==undefined) element.textContent=String(text); return element; }
@@ -1722,7 +1740,7 @@
           updatePeriodSettingsLockBtn();
           return;
         }
-        await patchStructure({ type: "period.lock", id: periodId, locked: nextLocked }, nextLocked ? `期次【${pName}】已锁定，转为只读防误触状态` : `期次【${pName}】已成功解锁，可补录或纠正积分`);
+        await patchStructure({ type: "period.lock", id: periodId, locked: nextLocked }, nextLocked ? `期次【${pName}】已锁定，转为只读防误触状态` : `期次【${pName}】已成功解锁，可补录或纠正积分`, { preserveValidDrafts: true });
         updatePeriodSettingsLockBtn();
       } catch (error) {
         toast(`${nextLocked ? "锁定" : "解锁"}失败：${error.message}`);
@@ -2077,10 +2095,12 @@
     }
     function draftKey(scope,subjectId,projectId,pId=activePeriodId()){return `${pId}:${scope}:${subjectId}:${projectId}`;}
     function serverCell(scope,subjectId,projectId,pId=activePeriodId()){
-      const periodData = state.classData?.periodScores?.[pId];
+      const hasPeriodMap = Boolean(state.classData?.periodScores && typeof state.classData.periodScores === "object");
+      const periodData = hasPeriodMap ? state.classData.periodScores[pId] : null;
+      const allowTopFallback = !hasPeriodMap || !pId || pId === state.classData?.currentPeriodId;
       const container = scope === "student"
-        ? (periodData?.personalScores || state.classData?.personalScores)
-        : (periodData?.groupScores || state.classData?.groupScores);
+        ? (periodData?.personalScores || (allowTopFallback ? state.classData?.personalScores : null))
+        : (periodData?.groupScores || (allowTopFallback ? state.classData?.groupScores : null));
       return container?.[subjectId]?.[projectId] || {raw:"",score:0,revision:0,parserVersion:1};
     }
     function displayCell(scope,subjectId,projectId,pId=activePeriodId()){
@@ -2177,8 +2197,39 @@
       for(const p of periods){cents+=toCents(groupPeriodTotal(groupId,p.id));}
       return fromCents(cents);
     }
-    function persistDrafts(){if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; if(state.drafts.size){const updatedAt=new Date().toISOString(); localDraftUpdatedAt=Date.parse(updatedAt)||Date.now(); sessionStorage.setItem(key,JSON.stringify({revision:state.classData.revision,structureRevision:state.draftStructureRevision??state.classData.structureRevision,items:[...state.drafts],updatedAt}));}else{state.draftStructureRevision=null; localDraftUpdatedAt=0; sessionStorage.removeItem(key);}}
-    function restoreDrafts(){state.drafts.clear();state.draftStructureRevision=null;localDraftUpdatedAt=0;if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; try{const saved=JSON.parse(sessionStorage.getItem(key)||"null"); if(Array.isArray(saved?.items)&&saved.items.length){state.drafts=new Map(saved.items);state.draftStructureRevision=Number.isInteger(saved.structureRevision)?saved.structureRevision:state.classData.structureRevision;const parsedAt=saved.updatedAt?Date.parse(saved.updatedAt):NaN;localDraftUpdatedAt=Number.isFinite(parsedAt)?parsedAt:0;toast(`已恢复 ${state.drafts.size} 项未保存草稿`);if(state.draftStructureRevision!==state.classData.structureRevision){showNotice("草稿创建后班级结构曾发生变化。草稿已保留，请核对后保存；系统会先要求确认最新结构。", { showClearInvalidDrafts: true });}}}catch{sessionStorage.removeItem(key);}}
+    const DRAFT_RESERVED_KEYS = new Set(["__proto__", "prototype", "constructor"]);
+    function parseValidDraftEntries(items, fallbackPeriodId = activePeriodId()) {
+      const valid = [];
+      if (!Array.isArray(items)) return valid;
+      for (const entry of items) {
+        if (!Array.isArray(entry) || entry.length !== 2) continue;
+        const [rawKey, rawVal] = entry;
+        if (typeof rawKey !== "string" || !rawKey || rawKey.length > 260) continue;
+        if (!rawVal || typeof rawVal !== "object" || Array.isArray(rawVal)) continue;
+        if (typeof rawVal.text !== "string" || rawVal.text.length > 500) continue;
+        const parts = rawKey.split(":");
+        let periodId;
+        let scope;
+        let subjectId;
+        let projectId;
+        if (parts.length === 4) {
+          [periodId, scope, subjectId, projectId] = parts;
+        } else if (parts.length === 3) {
+          periodId = fallbackPeriodId || state.classData?.currentPeriodId || "period_default";
+          [scope, subjectId, projectId] = parts;
+        } else {
+          continue;
+        }
+        if ((scope !== "student" && scope !== "group") || !periodId || !subjectId || !projectId) continue;
+        if ([periodId, subjectId, projectId].some((seg) => seg.length > 80 || DRAFT_RESERVED_KEYS.has(seg.toLowerCase()))) continue;
+        const baseRev = Number(rawVal.baseCellRevision);
+        const safeBaseRev = Number.isInteger(baseRev) && baseRev >= 0 ? baseRev : 0;
+        valid.push([`${periodId}:${scope}:${subjectId}:${projectId}`, { text: rawVal.text, baseCellRevision: safeBaseRev }]);
+      }
+      return valid;
+    }
+    function persistDrafts(){try{if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; if(state.drafts.size){const updatedAt=new Date().toISOString(); localDraftUpdatedAt=Date.parse(updatedAt)||Date.now(); safeSessionSet(key,JSON.stringify({revision:state.classData.revision,structureRevision:state.draftStructureRevision??state.classData.structureRevision,items:[...state.drafts],updatedAt}));}else{state.draftStructureRevision=null; localDraftUpdatedAt=0; safeSessionRemove(key);}}catch{}}
+    function restoreDrafts(){state.drafts.clear();state.draftStructureRevision=null;localDraftUpdatedAt=0;if(!state.session||!state.classData)return; const key=`cloud-score:draft:${state.session.username}:${state.classData.classId}`; try{const saved=JSON.parse(safeSessionGet(key)||"null"); const validEntries=parseValidDraftEntries(saved?.items,activePeriodId()); if(validEntries.length){state.drafts=new Map(validEntries);state.draftStructureRevision=Number.isInteger(saved.structureRevision)?saved.structureRevision:state.classData.structureRevision;const parsedAt=saved.updatedAt?Date.parse(saved.updatedAt):NaN;localDraftUpdatedAt=Number.isFinite(parsedAt)?parsedAt:0;toast(`已恢复 ${state.drafts.size} 项未保存草稿`);if(state.draftStructureRevision!==state.classData.structureRevision){showNotice("草稿创建后班级结构曾发生变化。草稿已保留，请核对后保存；系统会先要求确认最新结构。", { showClearInvalidDrafts: true });}}else if(saved!==null){safeSessionRemove(key);}}catch{safeSessionRemove(key);}}
     function updateDirtyStatus(){const count=state.drafts.size; els.dirtyCount.textContent=String(count); els.saveButton.disabled=state.saving||count===0||!navigator.onLine||isSummaryView(); if(state.saving){els.saveButton.classList.remove("has-unsaved");setStatus("dirty","正在批量保存…");} else if(!navigator.onLine){els.saveButton.classList.remove("has-unsaved");setStatus("error",count?`当前离线 · ${count} 个单元格尚未保存`:"当前离线");} else if(count>0){els.saveButton.classList.add("has-unsaved");setStatus("dirty","",count);} else {els.saveButton.classList.remove("has-unsaved");setStatus("saved",isSummaryView()?"期末总评汇总（只读点评）":"所有修改均已保存");}}
     function showEmpty(title,description){const inSeating=typeof seatingState!=="undefined"&&seatingState.open;els.emptyState.classList.toggle("hidden",inSeating);els.tableCard.classList.add("hidden");const heading=els.emptyState.querySelector("h2");const paragraph=els.emptyState.querySelector("p");heading.textContent=title;paragraph.textContent=description;}
     function purgeLegacyAdvSortStorage() {
@@ -2190,14 +2241,14 @@
             if (k && k.startsWith("cloud-score:adv-sort:")) keysToRemove.push(k);
           }
         }
-        for (const k of keysToRemove) localStorage.removeItem(k);
+        for (const k of keysToRemove) safeStorageRemove(k);
         if (state.session?.username) {
           const classIds = new Set((state.session.classes || []).map((c) => c.id).filter(Boolean));
           if (state.classData?.classId) classIds.add(state.classData.classId);
           for (const cid of classIds) {
             const prefix = `cloud-score:adv-sort:${state.session.username}:${cid}:`;
             for (const bucket of ["student", "group", "summary", "summary-group"]) {
-              localStorage.removeItem(`${prefix}${bucket}`);
+              safeStorageRemove(`${prefix}${bucket}`);
             }
           }
         }
@@ -2210,6 +2261,7 @@
     function restoreAdvSort() {
       state.advSort = { active: false, rules: [] };
       state.sort = { column: null, direction: null };
+      state.groupMemberSort = null;
       purgeLegacyAdvSortStorage();
     }
 
@@ -2230,7 +2282,7 @@
       return window.innerWidth <= 768 ? "mobile" : "desktop";
     }
     function colWidthLimits(colKey) {
-      return COL_RESIZE_LIMITS[colKey] || COL_RESIZE_LIMITS.project;
+      return Object.prototype.hasOwnProperty.call(COL_RESIZE_LIMITS, colKey) ? COL_RESIZE_LIMITS[colKey] : COL_RESIZE_LIMITS.project;
     }
     function defaultColWidth(colKey) {
       const lim = colWidthLimits(colKey);
@@ -2269,9 +2321,9 @@
         const d = state.colWidths?.desktop || {};
         const m = state.colWidths?.mobile || {};
         if (Object.keys(d).length > 0 || Object.keys(m).length > 0) {
-          localStorage.setItem(colWidthsStorageKey(), JSON.stringify({ desktop: d, mobile: m }));
+          safeStorageSet(colWidthsStorageKey(), JSON.stringify({ desktop: d, mobile: m }));
         } else {
-          localStorage.removeItem(colWidthsStorageKey());
+          safeStorageRemove(colWidthsStorageKey());
         }
       } catch {}
     }
@@ -2279,7 +2331,7 @@
       state.colWidths = { desktop: {}, mobile: {} };
       if (!state.classData) return;
       try {
-        const raw = localStorage.getItem(colWidthsStorageKey());
+        const raw = safeStorageGet(colWidthsStorageKey());
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return;
@@ -2457,7 +2509,7 @@
         const entry = state.colNodesMap.get(colKey);
         if (!entry) return;
         const startX = event.clientX;
-        const startWidth = entry.th.getBoundingClientRect().width || effectiveColWidth(colKey);
+        const startWidth = clampColWidth(colKey, entry.th.getBoundingClientRect().width || effectiveColWidth(colKey));
         let didMove = false;
         let baselineSnapshot = null;
 
@@ -2536,6 +2588,9 @@
           for (const period of (state.classData?.periods || [])) {
             fields.push({ id: `period_${period.id}`, label: period.name });
           }
+          if (state.scope === "group" && state.groupViewMode === "with-students") {
+            fields.push({ id: "project_group_honor", label: `${GROUP_HONOR_LABEL}(全期)` });
+          }
         } else {
           const projects = active(state.classData?.projects);
           for (const proj of projects) {
@@ -2585,6 +2640,7 @@
     function clearSort() {
       state.advSort = { active: false, rules: [] };
       state.sort = { column: null, direction: null };
+      state.groupMemberSort = null;
       saveAdvSortToStorage();
       if (typeof seatingState !== "undefined" && seatingState.open) {
         renderSeatingScorePane();
@@ -2991,17 +3047,21 @@
         return;
       }
       if(state.advSort?.active){
-        state.advSort.active=false;
+        state.advSort={active:false,rules:[]};
         saveAdvSortToStorage();
         state.sort.column=columnId;
         state.sort.direction="asc";
         renderTable();
         return;
       }
-      if(state.sort.column!==columnId){
+      const isSameSortCol = (columnId === "name" || columnId === "groupCol")
+        ? (state.sort.column === "name" || state.sort.column === "groupCol")
+        : state.sort.column === columnId;
+      if(!isSameSortCol){
         state.sort.column=columnId;
         state.sort.direction="asc";
       }else{
+        state.sort.column=columnId;
         if(state.sort.direction==="asc")state.sort.direction="desc";
         else if(state.sort.direction==="desc"){state.sort.column=null;state.sort.direction=null;}
         else state.sort.direction="asc";
@@ -3029,7 +3089,11 @@
         state.advSort.rules.length===1 &&
         state.advSort.rules[0]?.field===columnId
       );
-      const isCurrent=isSingleAdvCurrent || (!state.advSort?.active && state.sort.column===columnId);
+      const isNameAlias=isName && (columnId==="name"||columnId==="groupCol");
+      const sortColMatches=isNameAlias
+        ? (state.sort.column==="name"||state.sort.column==="groupCol")
+        : state.sort.column===columnId;
+      const isCurrent=isSingleAdvCurrent || (!state.advSort?.active && sortColMatches);
       const dir=isSingleAdvCurrent?(state.advSort.rules[0].dir==="asc"?"asc":"desc"):(isCurrent?state.sort.direction:null);
       th.setAttribute("aria-sort",dir==="asc"?"ascending":dir==="desc"?"descending":"none");
       const btn=node("button",`th-sort-btn${isCurrent?" is-sorted":""}`);
@@ -4128,8 +4192,8 @@
     }
     function closeEditor(focus=true){els.cellEditor.classList.remove("open");els.cellEditor.setAttribute("aria-hidden","true");if(focus)state.positions[state.activeIndex]?.button.focus();state.editor=null;}
     function updatePreview(){const parsed=parseScore(els.scoreInput.value);els.scorePreview.textContent=`${parsed.score>0?"+":""}${formatScore(parsed.score)}`;els.scorePreview.classList.toggle("negative",parsed.score<0);els.parserHint.textContent=parsed.error|| (parsed.warning?"发现无符号数字，已忽略":"只统计带有 + 或 - 的数字");els.parserHint.style.color=parsed.error?"#b3473d":parsed.warning?"#a36213":"";$("editorApply").disabled=Boolean(parsed.error);}
-    function applyEditor(){if(!state.editor)return;const parsed=parseScore(els.scoreInput.value);if(parsed.error){toast(parsed.error);return;}const {scope,subjectId,projectId}=state.editor;const key=draftKey(scope,subjectId,projectId);const original=serverCell(scope,subjectId,projectId);const text=els.scoreInput.value;if(text===original.raw)state.drafts.delete(key);else{if(!state.drafts.size)state.draftStructureRevision=state.classData.structureRevision;state.drafts.set(key,{text,baseCellRevision:Number(original.revision||0)});}persistDrafts();scheduleCloudDraft();closeEditor(false);renderTable();state.positions[state.activeIndex]?.button.focus();}
-    function moveEditor(delta){if(!state.editor)return;applyEditor();const next=Math.min(state.positions.length-1,Math.max(0,state.activeIndex+delta));state.activeIndex=next;renderTable();if(state.positions[next])openEditor(state.positions[next]);}
+    function applyEditor({skipRender=false}={}){if(!state.editor)return false;const parsed=parseScore(els.scoreInput.value);if(parsed.error){toast(parsed.error);return false;}const {scope,subjectId,projectId}=state.editor;const key=draftKey(scope,subjectId,projectId);const original=serverCell(scope,subjectId,projectId);const text=els.scoreInput.value;if(text===original.raw)state.drafts.delete(key);else{if(!state.drafts.size)state.draftStructureRevision=state.classData.structureRevision;state.drafts.set(key,{text,baseCellRevision:Number(original.revision||0)});}persistDrafts();scheduleCloudDraft();closeEditor(false);if(!skipRender){renderTable();state.positions[state.activeIndex]?.button.focus();}return true;}
+    function moveEditor(delta){if(!state.editor)return;if(!applyEditor({skipRender:true}))return;const next=Math.min(state.positions.length-1,Math.max(0,state.activeIndex+delta));state.activeIndex=next;renderTable();if(state.positions[next])openEditor(state.positions[next]);}
     let pendingAnnouncementAutoOpen = false;
     let pendingCloudDraftAutoOpen = null;
     function flushStartupDialogQueue() {
@@ -4165,18 +4229,23 @@
         try { cloudDraftAbortController.abort(); } catch {}
         cloudDraftAbortController = null;
       }
+      inFlightCloudDraftFingerprint = null;
+      cloudDraftOverLimitWarned = false;
       lastCloudDraftSentTime = 0;
       lastCloudDraftFingerprint = "";
       hasCloudDraftOnServer = false;
+      cloudDraftAdoptedByTab = false;
       pendingCloudDraft = null;
       pendingCloudDraftAutoOpen = null;
       if (els.cloudDraftDialog?.open) {
         try { els.cloudDraftDialog.close(); } catch {}
       }
     }
-    async function loadClass(classId,{discard=false,resetSort=false}={}){
+    async function loadClass(classId,{discard=false,resetSort=false,resetPeriod=false}={}){
+      if(state.saving){toast("正在保存积分，请稍候再切换或刷新班级");return false;}
       if(state.drafts.size&&!discard&&!confirm("当前有未保存修改。刷新或切换班级会先保留草稿，但可能产生冲突，是否继续？"))return false;
       if(typeof seatingState!=="undefined"&&seatingState.fullscreen&&typeof exitSeatingFullscreen==="function")exitSeatingFullscreen();
+      const prevClassId = state.classData?.classId || "";
       const myToken = ++classLoadToken;
       resetCloudDraftRuntime(true);
       state.snapshotsCurrent = null;
@@ -4186,7 +4255,7 @@
         if(isLocalDemo){
           state.classData=demoClass();
           try {
-            const demoSeatingRaw = localStorage.getItem("cloud-score:demo-seating:class-a");
+            const demoSeatingRaw = safeStorageGet("cloud-score:demo-seating:class-a");
             if (demoSeatingRaw) {
               const parsedDemoSeating = JSON.parse(demoSeatingRaw);
               if (Array.isArray(parsedDemoSeating?.seatingCharts)) {
@@ -4202,7 +4271,8 @@
           state.classData=result.body.data.class;
           state.etag=result.etag||result.body.etag;
         }
-        if(!state.currentPeriodId || (state.currentPeriodId !== "__summary__" && !state.classData?.periods?.some(p => p.id === state.currentPeriodId))){
+        const switchedClass = Boolean(prevClassId && prevClassId !== state.classData?.classId);
+        if(resetPeriod || switchedClass || !state.currentPeriodId || (state.currentPeriodId !== "__summary__" && !state.classData?.periods?.some(p => p.id === state.currentPeriodId))){
           state.currentPeriodId = state.classData?.currentPeriodId || state.classData?.periods?.[0]?.id || null;
         }
         if(resetSort){
@@ -4211,7 +4281,7 @@
           state.groupMemberSort=null;
         }
         purgeLegacyAdvSortStorage();
-        localStorage.setItem("cloud-score:last-class",classId);
+        safeStorageSet("cloud-score:last-class",classId);
         restoreDrafts();
         restoreAdvSort();
         restoreColWidths();
@@ -4230,8 +4300,9 @@
       if (isLocalDemo || !state.classData || !state.session || state.saving || cloudDraftLocked) return;
       if (!navigator.onLine) return;
       const currentFp = computeDraftFingerprint();
-      const needsClearOnServer = state.drafts.size === 0 && hasCloudDraftOnServer;
+      const needsClearOnServer = state.drafts.size === 0 && hasCloudDraftOnServer && cloudDraftAdoptedByTab && !pendingCloudDraft;
       if (currentFp === lastCloudDraftFingerprint && !needsClearOnServer) return;
+      if (isEmergency && cloudDraftAbortController && inFlightCloudDraftFingerprint === currentFp) return;
       const now = Date.now();
       if (!isEmergency && lastCloudDraftSentTime > 0 && (now - lastCloudDraftSentTime < 5000)) {
         const delay = 5000 - (now - lastCloudDraftSentTime) + 50;
@@ -4244,6 +4315,14 @@
       }
 
       const items = [...state.drafts.entries()];
+      if (items.length > 500) {
+        if (!cloudDraftOverLimitWarned) {
+          cloudDraftOverLimitWarned = true;
+          showNotice("待保存单元格已超过 500 项，超出云草稿单次上限，已暂停自动云草稿同步，请尽快点击【保存】分批提交。");
+        }
+        return;
+      }
+      cloudDraftOverLimitWarned = false;
       const reqToken = classLoadToken;
       const targetClassId = state.classData.classId;
       const payload = {
@@ -4262,6 +4341,7 @@
       }
       const controller = new AbortController();
       cloudDraftAbortController = controller;
+      inFlightCloudDraftFingerprint = currentFp;
       const timeoutId = setTimeout(() => {
         try { controller.abort(); } catch {}
       }, 10000);
@@ -4285,12 +4365,19 @@
           lastCloudDraftSentTime = Date.now();
           lastCloudDraftFingerprint = currentFp;
           hasCloudDraftOnServer = items.length > 0;
+          if (items.length > 0) {
+            cloudDraftAdoptedByTab = true;
+            pendingCloudDraft = null;
+          } else {
+            cloudDraftAdoptedByTab = false;
+          }
         }
       } catch {
         clearTimeout(timeoutId);
       } finally {
         if (cloudDraftAbortController === controller) {
           cloudDraftAbortController = null;
+          inFlightCloudDraftFingerprint = null;
         }
       }
     }
@@ -4328,6 +4415,7 @@
           const cloudFp = JSON.stringify(cloudDraftSorted);
           if (currentFp === cloudFp && state.drafts.size > 0) {
             lastCloudDraftFingerprint = cloudFp;
+            cloudDraftAdoptedByTab = true;
             return;
           }
           pendingCloudDraft = data.draft;
@@ -4353,6 +4441,7 @@
           }
         } else {
           hasCloudDraftOnServer = false;
+          cloudDraftAdoptedByTab = false;
         }
       } catch {
         // Non-blocking
@@ -4361,6 +4450,9 @@
     function mutationId(){const uuid=crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,"0")).join("");return `m_${Date.now()}_${uuid}`;}
     async function saveScores(){
       if(!state.classData||!state.drafts.size||state.saving)return;
+      const saveToken = classLoadToken;
+      const saveClassId = state.classData.classId;
+      const isStillSameClass = () => saveToken === classLoadToken && state.classData?.classId === saveClassId;
       clearTimeout(cloudDraftDebounceTimer);
       cloudDraftDebounceTimer = null;
       clearTimeout(cloudDraftThrottleTimer);
@@ -4391,15 +4483,18 @@
           }
         }
         for(let batchIdx=0;batchIdx<batches.length;batchIdx+=1){
+          if(!isStillSameClass())break;
           const {pId,batch}=batches[batchIdx];
           currentBatchPeriodId=pId;
           const hasMoreBatches=batchIdx<batches.length-1;
           const elapsed=Date.now()-state.lastSaveAttempt;
           if(elapsed<1200)await new Promise(resolve=>setTimeout(resolve,1200-elapsed));
+          if(!isStillSameClass())break;
           state.lastSaveAttempt=Date.now();
           const changes=batch.map(([key,draft])=>{const {scope,subjectId,projectId}=parseDraftKey(key);return {scope,subjectId,projectId,baseCellRevision:draft.baseCellRevision,text:draft.text};});
           if(isLocalDemo){
             await new Promise(resolve=>setTimeout(resolve,350));
+            if(!isStillSameClass())break;
             if(!state.classData.periodScores)state.classData.periodScores={};
             if(!state.classData.periodScores[pId])state.classData.periodScores[pId]={personalScores:{},groupScores:{}};
             const periodTarget=state.classData.periodScores[pId];
@@ -4417,7 +4512,8 @@
             state.classData.revision+=1;
             state.classData.updatedAt=new Date().toISOString();
           }else{
-            const result=await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/scores`,{method:"PATCH",headers:{"If-Match":state.etag,"X-CSRF-Token":state.session.csrf},body:{mutationId:mutationId(),baseRevision:state.classData.revision,baseStructureRevision:state.draftStructureRevision??state.classData.structureRevision,periodId:pId,keepCloudDraft:hasMoreBatches,changes}});
+            const result=await api(`/api/classes/${encodeURIComponent(saveClassId)}/scores`,{method:"PATCH",headers:{"If-Match":state.etag,"X-CSRF-Token":state.session.csrf},body:{mutationId:mutationId(),baseRevision:state.classData.revision,baseStructureRevision:state.draftStructureRevision??state.classData.structureRevision,periodId:pId,keepCloudDraft:hasMoreBatches,changes}});
+            if(!isStillSameClass())break;
             state.classData=result.body.data.class;
             state.etag=result.etag||result.body.etag;
             if(result.body.data.merged)toast("已自动合并其他教师在不同单元格的修改");
@@ -4435,15 +4531,28 @@
           persistDrafts();
           renderTable();
         }
-        hideNotice();
-        toast(`${savedCount} 项积分已安全保存`);
+        if(isStillSameClass()){
+          hideNotice();
+          toast(`${savedCount} 项积分已安全保存`);
+        }
       }catch(error){
+        if(!isStillSameClass())return;
         if(error.status===409&&error.details?.conflicts){
           if(error.details.class){state.classData=error.details.class;state.etag=error.details.etag||state.etag;renderTable();}
           showConflicts(error.details.conflicts,"cell",currentBatchPeriodId);
           finalStatus={kind:"error",text:"发现同一单元格冲突"};
         }
         else if(error.code==="PERIOD_LOCKED"){
+          if(!isLocalDemo&&saveClassId){
+            try{
+              const refreshed=await api(`/api/classes/${encodeURIComponent(saveClassId)}`);
+              if(!isStillSameClass())return;
+              state.classData=refreshed.body.data.class;
+              state.etag=refreshed.etag||refreshed.body.etag;
+              renderTable();
+            }catch{}
+          }
+          if(!isStillSameClass())return;
           finalStatus={kind:"error",text:"该期次已被锁定，无法直接保存修改"};
           showNotice("该期次已被锁定归档，无法保存修改。请在顶部工具栏点击“🔒 已锁定”进行解锁后再保存。");
         }
@@ -4464,15 +4573,17 @@
           if(invalidDrafts.length)showConflicts(invalidDrafts,"structure",currentBatchPeriodId);
         }
         else if(error.code==="PERIOD_NOT_FOUND"||error.code==="PERIOD_ARCHIVED"||error.code==="ENTITY_NOT_FOUND"||error.code==="ENTITY_ARCHIVED"){
-          if(!isLocalDemo&&state.classData?.classId){
+          if(!isLocalDemo&&saveClassId){
             try{
-              const refreshed=await api(`/api/classes/${encodeURIComponent(state.classData.classId)}`);
+              const refreshed=await api(`/api/classes/${encodeURIComponent(saveClassId)}`);
+              if(!isStillSameClass())return;
               state.classData=refreshed.body.data.class;
               state.etag=refreshed.etag||refreshed.body.etag;
               state.draftStructureRevision=state.classData.structureRevision;
               persistDrafts();
             }catch{}
           }
+          if(!isStillSameClass())return;
           const invalidDrafts=findStructureInvalidDrafts();
           renderTable();
           finalStatus={kind:"error",text:invalidDrafts.length?"部分草稿对应的期次或对象已失效":error.message};
@@ -4483,14 +4594,17 @@
       }finally{
         state.saving=false;
         cloudDraftLocked=false;
-        if(state.drafts.size===0){
-          lastCloudDraftFingerprint="";
-          hasCloudDraftOnServer=false;
-        }else{
-          scheduleCloudDraft();
+        if(isStillSameClass()){
+          if(state.drafts.size===0){
+            lastCloudDraftFingerprint="";
+            hasCloudDraftOnServer=false;
+            cloudDraftAdoptedByTab=false;
+          }else{
+            scheduleCloudDraft();
+          }
+          if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);
         }
         updateDirtyStatus();
-        if(finalStatus)setStatus(finalStatus.kind,finalStatus.text);
       }
     }
     function findStructureInvalidDrafts(){
@@ -4514,7 +4628,7 @@
         else if(scope==="student"&&projectId===GROUP_HONOR_PROJECT_ID)structureReason="小组共同荣誉不支持在个人维度直接提交";
         else if(!project)structureReason="评分项目已删除";
         else if(!project.active)structureReason="评分项目已归档";
-        if(structureReason)conflicts.push({periodId,scope,subjectId,projectId,localText:draft.text,current:serverCell(scope,subjectId,projectId,periodId),structureInvalid:true,structureReason});
+        if(structureReason)conflicts.push({rawDraftKey:key,periodId,scope,subjectId,projectId,localText:draft.text,current:serverCell(scope,subjectId,projectId,periodId),structureInvalid:true,structureReason});
       }
       return conflicts;
     }
@@ -4535,13 +4649,27 @@
     function resolveConflict(conflict,keepLocal){
       if(conflict.structureInvalid&&keepLocal)return;
       const key=draftKey(conflict.scope,conflict.subjectId,conflict.projectId,conflict.periodId||activePeriodId());
+      const legacyKey=`${conflict.scope}:${conflict.subjectId}:${conflict.projectId}`;
       if(!conflict.structureInvalid)setServerCellFromConflict(conflict);
       if(keepLocal){
-        const draft=state.drafts.get(key);
-        if(draft)draft.baseCellRevision=Number(conflict.current.revision||0);
-      }else state.drafts.delete(key);
+        const draft=state.drafts.get(key)||state.drafts.get(conflict.rawDraftKey)||state.drafts.get(legacyKey);
+        if(draft){
+          draft.baseCellRevision=Number(conflict.current.revision||0);
+          if(!state.drafts.has(key)){
+            state.drafts.set(key,draft);
+            if(conflict.rawDraftKey&&conflict.rawDraftKey!==key)state.drafts.delete(conflict.rawDraftKey);
+            if(legacyKey!==key)state.drafts.delete(legacyKey);
+          }
+        }
+      }else{
+        state.drafts.delete(key);
+        if(conflict.rawDraftKey)state.drafts.delete(conflict.rawDraftKey);
+        state.drafts.delete(legacyKey);
+      }
       conflict.resolved=true;
       persistDrafts();
+      scheduleCloudDraft();
+      updateDirtyStatus();
     }
     function conflictLabel(conflict){
       const subject=(conflict.scope==="student"?state.classData.students:state.classData.groups).find(item=>item.id===conflict.subjectId);
@@ -4561,8 +4689,24 @@
     function renderConflicts(){els.conflictList.replaceChildren();state.conflicts.forEach(conflict=>{const item=node("section","conflict-item");const suffix=conflict.resolved?" · 已处理":conflict.structureReason?` · ${conflict.structureReason}`:"";item.append(node("div","conflict-context",`${conflictLabel(conflict)}${suffix}`));const values=node("div","conflict-values");const local=node("div","conflict-value");local.append(node("small","","本地草稿"),node("div","",conflict.localText||"（空）"));const server=node("div","conflict-value");server.append(node("small","",conflict.structureInvalid?"服务器历史记录":"服务器版本"),node("div","",conflict.current?.raw||"（空）"));values.append(local,server);const actions=node("div","conflict-actions");const useServer=node("button","btn",conflict.structureInvalid?"丢弃本地草稿":"采用服务器");useServer.type="button";const keepLocal=node("button","btn primary",conflict.structureInvalid?"不可保留":"保留本地");keepLocal.type="button";useServer.disabled=Boolean(conflict.resolved);keepLocal.disabled=Boolean(conflict.resolved||conflict.structureInvalid);useServer.addEventListener("click",()=>{resolveConflict(conflict,false);renderConflicts();});keepLocal.addEventListener("click",()=>{resolveConflict(conflict,true);renderConflicts();});actions.append(useServer,keepLocal);item.append(values,actions);els.conflictList.append(item);});$("keepLocalAll").disabled=state.conflicts.some(conflict=>!conflict.resolved&&conflict.structureInvalid);}
     function showConflicts(conflicts,mode="cell",fallbackPeriodId=activePeriodId()){state.conflicts=conflicts.map(item=>({...item,periodId:item.periodId||fallbackPeriodId,resolved:false}));els.conflictTitle.textContent=mode==="structure"?"部分草稿无法应用":"发现多人编辑冲突";els.conflictDescription.textContent=mode==="structure"?"这些草稿对应的期次、学生、项目或小组已归档或已删除。可丢弃失效草稿；若为已归档对象且需保留，请先恢复对应对象。":"服务器中的同一单元格已经改变。请逐项选择要保留的版本，然后再次保存。";$("useServerAll").textContent=mode==="structure"?"全部丢弃草稿":"全部采用服务器";$("keepLocalAll").textContent=mode==="structure"?"不可保留":"全部保留本地";renderConflicts();els.conflictDialog.showModal();}
     async function refreshClass(){if(!state.classData)return;await loadClass(state.classData.classId);}
-    async function logout(){if(state.drafts.size&&!confirm("仍有未保存积分，确定退出吗？"))return;try{if(!isLocalDemo)await api("/api/auth/logout",{method:"POST",headers:{"X-CSRF-Token":state.session.csrf},body:{}});}finally{location.replace("/login.html");}}
-    function populateClassSelect(classes){els.classSelect.replaceChildren();if(!classes.length){const option=node("option","","未绑定班级");option.value="";els.classSelect.append(option);els.classSelect.disabled=true;return;}for(const item of classes){const option=node("option","",item.name);option.value=item.id;els.classSelect.append(option);}els.classSelect.disabled=false;const preferred=localStorage.getItem("cloud-score:last-class");if(classes.some(item=>item.id===preferred))els.classSelect.value=preferred;}
+    async function logout(){
+      const hasDirty=state.drafts.size>0||(typeof seatingState!=="undefined"&&seatingState.dirty);
+      if(hasDirty&&!confirm("仍有未保存的积分或座位表修改，确定退出吗？"))return;
+      try{
+        if(!isLocalDemo&&state.session?.csrf)await api("/api/auth/logout",{method:"POST",headers:{"X-CSRF-Token":state.session.csrf},body:{}});
+      }finally{
+        const uname=state.session?.username;
+        const cid=state.classData?.classId;
+        state.drafts.clear();
+        state.draftStructureRevision=null;
+        localDraftUpdatedAt=0;
+        if(uname&&cid)safeSessionRemove(`cloud-score:draft:${uname}:${cid}`);
+        if(typeof seatingState!=="undefined")seatingState.dirty=false;
+        resetCloudDraftRuntime(true);
+        location.replace("/login.html");
+      }
+    }
+    function populateClassSelect(classes){els.classSelect.replaceChildren();if(!classes.length){const option=node("option","","未绑定班级");option.value="";els.classSelect.append(option);els.classSelect.disabled=true;return;}for(const item of classes){const option=node("option","",item.name);option.value=item.id;els.classSelect.append(option);}els.classSelect.disabled=false;const preferred=safeStorageGet("cloud-score:last-class");if(classes.some(item=>item.id===preferred))els.classSelect.value=preferred;}
 
     function activeEntities(kind) {
       const source = kind === "student" ? state.classData?.students : kind === "project" ? state.classData?.projects : state.classData?.groups;
@@ -4603,6 +4747,76 @@
             if (op.name !== undefined) item.name = op.name;
             item.version = Number(item.version || 0) + 1;
             item.updatedAt = stamp;
+          }
+        } else if (op.type === "student.archive" || op.type === "group.archive" || op.type === "project.archive") {
+          const listKey = op.type.startsWith("student") ? "students" : op.type.startsWith("group") ? "groups" : "projects";
+          const item = (state.classData[listKey] || []).find((entry) => entry.id === op.id);
+          if (item) {
+            item.active = false;
+            item.version = Number(item.version || 0) + 1;
+            item.updatedAt = stamp;
+            if (op.type === "group.archive") {
+              for (const s of (state.classData.students || [])) {
+                if (s.groupId === op.id) s.groupId = null;
+              }
+            }
+            if (op.type === "student.archive" && Array.isArray(state.classData.seatingCharts)) {
+              for (const c of state.classData.seatingCharts) {
+                if (c.locked) continue;
+                for (const [k, sid] of Object.entries(c.assignments || {})) {
+                  if (sid === op.id) { delete c.assignments[k]; if (c.seatTags) delete c.seatTags[k]; }
+                }
+                for (const es of (c.extraSeats || [])) {
+                  if (es.studentId === op.id) { es.studentId = null; es.seatTag = ""; }
+                }
+              }
+            }
+          }
+        } else if (op.type === "student.restore" || op.type === "group.restore" || op.type === "project.restore") {
+          const listKey = op.type.startsWith("student") ? "students" : op.type.startsWith("group") ? "groups" : "projects";
+          const item = (state.classData[listKey] || []).find((entry) => entry.id === op.id);
+          if (item) {
+            item.active = true;
+            item.order = activeEntities(listKey === "students" ? "student" : listKey === "groups" ? "group" : "project").length;
+            item.version = Number(item.version || 0) + 1;
+            item.updatedAt = stamp;
+          }
+        } else if (op.type === "student.delete" || op.type === "group.delete" || op.type === "project.delete") {
+          const listKey = op.type.startsWith("student") ? "students" : op.type.startsWith("group") ? "groups" : "projects";
+          state.classData[listKey] = (state.classData[listKey] || []).filter((entry) => entry.id !== op.id);
+          if (op.type === "student.delete") {
+            delete state.classData.personalScores?.[op.id];
+            for (const ps of Object.values(state.classData.periodScores || {})) {
+              delete ps?.personalScores?.[op.id];
+            }
+            if (Array.isArray(state.classData.seatingCharts)) {
+              for (const c of state.classData.seatingCharts) {
+                if (c.locked) continue;
+                for (const [k, sid] of Object.entries(c.assignments || {})) {
+                  if (sid === op.id) { delete c.assignments[k]; if (c.seatTags) delete c.seatTags[k]; }
+                }
+                for (const es of (c.extraSeats || [])) {
+                  if (es.studentId === op.id) { es.studentId = null; es.seatTag = ""; }
+                }
+              }
+            }
+          } else if (op.type === "group.delete") {
+            for (const s of (state.classData.students || [])) {
+              if (s.groupId === op.id) s.groupId = null;
+            }
+            delete state.classData.groupScores?.[op.id];
+            for (const ps of Object.values(state.classData.periodScores || {})) {
+              delete ps?.groupScores?.[op.id];
+            }
+          } else if (op.type === "project.delete") {
+            for (const row of Object.values(state.classData.personalScores || {})) {
+              delete row?.[op.id];
+            }
+            for (const ps of Object.values(state.classData.periodScores || {})) {
+              for (const row of Object.values(ps?.personalScores || {})) {
+                delete row?.[op.id];
+              }
+            }
           }
         } else if (op.type === "student.reorder" || op.type === "group.reorder" || op.type === "project.reorder") {
           const listKey = op.type.startsWith("student") ? "students" : op.type.startsWith("group") ? "groups" : "projects";
@@ -4817,7 +5031,7 @@
           const meta = node("div", "entity-meta", `v${item.version}`);
           const actions = node("div", "row-actions");
           actions.append(
-            btn("恢复", "btn small", () => patchStructure({ type: `${kind}.restore`, id: item.id, expectedVersion: item.version }, `${kindLabels(kind)[0]}已恢复`)),
+            btn("恢复", "btn small", () => patchStructure({ type: `${kind}.restore`, id: item.id, expectedVersion: item.version }, `${kindLabels(kind)[0]}已恢复`, { preserveValidDrafts: true })),
             btn("彻底删除", "btn small danger", () => deleteEntity(kind, item, true))
           );
           row.append(ident, meta, actions);
@@ -4831,7 +5045,7 @@
       const target = index + direction;
       if (target < 0 || target >= items.length) return;
       [items[index], items[target]] = [items[target], items[index]];
-      await patchStructure({ type: `${kind}.reorder`, orderedIds: items.map((item) => item.id) }, "显示顺序已更新");
+      await patchStructure({ type: `${kind}.reorder`, orderedIds: items.map((item) => item.id) }, "显示顺序已更新", { preserveValidDrafts: true });
     }
 
     async function sortStudentsAz() {
@@ -5381,14 +5595,16 @@
     }
 
     function getAnnouncementCookie(username) {
-      const prefix = `cs_ann_read_${encodeURIComponent(username)}=`;
-      const parts = document.cookie.split(";");
-      for (const part of parts) {
-        const trimmed = part.trim();
-        if (trimmed.startsWith(prefix)) {
-          return decodeURIComponent(trimmed.slice(prefix.length));
+      try {
+        const prefix = `cs_ann_read_${encodeURIComponent(username)}=`;
+        const parts = String(document.cookie || "").split(";");
+        for (const part of parts) {
+          const trimmed = part.trim();
+          if (trimmed.startsWith(prefix)) {
+            return decodeURIComponent(trimmed.slice(prefix.length));
+          }
         }
-      }
+      } catch {}
       return "";
     }
 
@@ -5399,6 +5615,7 @@
     }
 
     async function checkAndShowAnnouncement() {
+      if (isLocalDemo) return;
       try {
         const res = await api("/api/announcement");
         const ann = res.body?.data?.announcement;
@@ -5461,6 +5678,15 @@
     }
 
     function handleOpenAnnouncement() {
+      if (isLocalDemo) {
+        if (!state.announcement) {
+          state.announcement = { enabled: false, notice: "当前为本地演示模式，不连接服务器公告。", changelog: [] };
+        }
+        renderAnnouncementContent();
+        updateModalDontShowState();
+        els.announcementDialog.showModal();
+        return;
+      }
       if (!state.announcement) {
         api("/api/announcement").then((res) => {
           state.announcement = res.body?.data?.announcement || { enabled: false, notice: "", changelog: [] };
@@ -5747,7 +5973,7 @@
 
     function loadA11yConfig() {
       try {
-        const raw = localStorage.getItem(getA11yStorageKey());
+        const raw = safeStorageGet(getA11yStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           state.a11yConfig = normalizeA11yConfig(parsed);
@@ -5763,7 +5989,7 @@
     function saveA11yConfig() {
       try {
         if (!state.a11yConfig) return;
-        localStorage.setItem(getA11yStorageKey(), JSON.stringify(state.a11yConfig));
+        safeStorageSet(getA11yStorageKey(), JSON.stringify(state.a11yConfig));
       } catch (err) {
         console.warn("保存无障碍配色失败", err);
       }
@@ -6095,6 +6321,10 @@
 
     if (els.classBackupBtn) {
       els.classBackupBtn.addEventListener("click", () => {
+        if (isLocalDemo) {
+          toast("本地演示模式不支持云端备份与快照功能");
+          return;
+        }
         if (!state.classData) {
           toast("请先选择一个有效班级");
           return;
@@ -6152,18 +6382,19 @@
         await patchStructure(ops, `已成功批量导入 ${ops.length} 名学生`, { preserveValidDrafts: true });
         $("batchImportStudentsDialog")?.close();
       } catch (error) {
+        renderTeacherBatchImportStudentsPreview();
         if (errorEl) {
           errorEl.textContent = error?.message || "批量导入失败，请检查后重试。";
           errorEl.classList.remove("hidden");
         }
-        renderTeacherBatchImportStudentsPreview();
       }
     });
-    document.addEventListener?.("paste", (ev) => {
+    $("batchImportStudentsDialog")?.addEventListener?.("paste", (ev) => {
       const dlg = $("batchImportStudentsDialog");
-      if (!dlg || !dlg.open) return;
+      if (!dlg || !dlg.open || els.passwordDialog?.open) return;
       const inputEl = $("batchImportStudentsInput");
-      if (ev.target === inputEl) return;
+      const targetTag = ev.target?.tagName;
+      if (ev.target === inputEl || targetTag === "INPUT" || targetTag === "TEXTAREA" || ev.target?.isContentEditable) return;
       const text = ev.clipboardData?.getData?.("text/plain") || "";
       if (!text.trim()) {
         toast("剪贴板中未检测到文本名单，请先复制学生姓名后再按 Ctrl+V");
@@ -6316,6 +6547,11 @@
 
     els.classSelect.addEventListener("change",async event=>{
       const previous=state.classData?.classId;
+      if(state.saving){
+        toast("正在保存积分，请稍候再切换班级");
+        event.target.value=previous||"";
+        return;
+      }
       const targetClass=event.target.value;
       if(!(await loadClass(targetClass,{resetSort:true})))event.target.value=previous||"";
     });
@@ -6344,7 +6580,7 @@
     if(els.groupOnlyTab){
       els.groupOnlyTab.addEventListener("click",()=>{
         state.groupViewMode="groups-only";
-        try{localStorage.setItem("cloud-score:group-view-mode","groups-only");}catch{}
+        safeStorageSet("cloud-score:group-view-mode","groups-only");
         state.activeIndex=0;
         renderTable();
       });
@@ -6352,21 +6588,21 @@
     if(els.groupWithStudentsTab){
       els.groupWithStudentsTab.addEventListener("click",()=>{
         state.groupViewMode="with-students";
-        try{localStorage.setItem("cloud-score:group-view-mode","with-students");}catch{}
+        safeStorageSet("cloud-score:group-view-mode","with-students");
         state.activeIndex=0;
         renderTable();
       });
     }
     if(els.groupHonorToggle){
-      els.groupHonorToggle.checked=localStorage.getItem("cloud-score:show-group-honor")!=="false";
+      els.groupHonorToggle.checked=safeStorageGet("cloud-score:show-group-honor")!=="false";
       els.groupHonorToggle.addEventListener("change",()=>{
-        try{localStorage.setItem("cloud-score:show-group-honor",String(els.groupHonorToggle.checked));}catch{}
+        safeStorageSet("cloud-score:show-group-honor",String(els.groupHonorToggle.checked));
         renderTable();
       });
     }
-    els.groupTotalToggle.checked=localStorage.getItem("cloud-score:show-group-total")!=="false";
+    els.groupTotalToggle.checked=safeStorageGet("cloud-score:show-group-total")!=="false";
     els.groupTotalToggle.addEventListener("change",()=>{
-      try{localStorage.setItem("cloud-score:show-group-total",String(els.groupTotalToggle.checked));}catch{}
+      safeStorageSet("cloud-score:show-group-total",String(els.groupTotalToggle.checked));
       renderTable();
     });
     els.periodSelect.addEventListener("change", (e) => {
@@ -6520,7 +6756,7 @@
           renderTable();
           return;
         }
-        await patchStructure({ type: "period.update", id: cur.id, name, startDate, endDate, note }, "期次信息已更新");
+        await patchStructure({ type: "period.update", id: cur.id, name, startDate, endDate, note }, "期次信息已更新", { preserveValidDrafts: true });
         els.periodSettingsDialog.close();
         renderTable();
       } catch (err) {
@@ -6543,7 +6779,7 @@
             renderTable();
             return;
           }
-          await patchStructure({ type: "period.restore", id: cur.id }, "期次已恢复");
+          await patchStructure({ type: "period.restore", id: cur.id }, "期次已恢复", { preserveValidDrafts: true });
           els.periodSettingsDialog.close();
           renderTable();
         } catch (err) {
@@ -6559,10 +6795,25 @@
           return;
         }
         if (!confirm(`确定归档期次“${cur.name}”吗？\n归档后期次将被封存为只读历史，不再显示在常规评比列表中，但可随时在管理后台查看与恢复。`)) return;
+        const clearPeriodLocalDrafts = (targetPid) => {
+          let removed = false;
+          for (const key of [...state.drafts.keys()]) {
+            if (parseDraftKey(key).periodId === targetPid) {
+              state.drafts.delete(key);
+              removed = true;
+            }
+          }
+          if (removed) {
+            persistDrafts();
+            updateDirtyStatus();
+            scheduleCloudDraft();
+          }
+        };
         els.archivePeriodBtn.disabled = true;
         try {
           if (isLocalDemo) {
             cur.active = false;
+            clearPeriodLocalDrafts(cur.id);
             toast("期次已归档");
             const remaining = (state.classData.periods || []).filter(p => p.active !== false);
             if (remaining.length) {
@@ -6573,6 +6824,7 @@
             return;
           }
           await patchStructure({ type: "period.archive", id: cur.id }, "期次已归档");
+          clearPeriodLocalDrafts(cur.id);
           const remaining = (state.classData.periods || []).filter(p => p.active !== false);
           if (remaining.length) {
             state.currentPeriodId = remaining[remaining.length - 1].id;
@@ -6613,13 +6865,30 @@
       } else {
         if (!confirm(`确定删除空白期次“${cur.name}”吗？`)) return;
       }
+      const clearDeletedPeriodDrafts = (targetPid) => {
+        let removed = false;
+        for (const key of [...state.drafts.keys()]) {
+          if (parseDraftKey(key).periodId === targetPid) {
+            state.drafts.delete(key);
+            removed = true;
+          }
+        }
+        if (removed) {
+          persistDrafts();
+          updateDirtyStatus();
+          scheduleCloudDraft();
+        }
+      };
       els.deletePeriodBtn.disabled = true;
       try {
         if (isLocalDemo) {
           const idx = state.classData.periods.findIndex(p => p.id === cur.id);
           if (idx !== -1) state.classData.periods.splice(idx, 1);
           delete state.classData.periodScores[cur.id];
-          state.classData.currentPeriodId = state.classData.periods[state.classData.periods.length - 1].id;
+          clearDeletedPeriodDrafts(cur.id);
+          const activeRemain = (state.classData.periods || []).filter(p => p.active !== false);
+          const fallbackPeriod = activeRemain.length ? activeRemain[activeRemain.length - 1] : state.classData.periods[0];
+          state.classData.currentPeriodId = fallbackPeriod?.id || null;
           state.currentPeriodId = state.classData.currentPeriodId;
           toast("期次已成功删除");
           els.periodSettingsDialog.close();
@@ -6627,6 +6896,7 @@
           return;
         }
         await patchStructure({ type: "period.delete", id: cur.id, force }, "期次已成功删除");
+        clearDeletedPeriodDrafts(cur.id);
         const remaining = (state.classData.periods || []).filter(p => p.id !== cur.id);
         const activeRemain = remaining.filter(p => p.active !== false);
         state.currentPeriodId = activeRemain.length ? activeRemain[activeRemain.length - 1].id : (remaining[0]?.id || null);
@@ -6693,20 +6963,26 @@
     }
 
     function openPurgeModal() {
-      if (!state.classData) return;
+      if (!state.classData || purgeConfirmBusy) return;
       if ((state.classData.students || []).length === 0) {
         toast("当前班级尚无学生，无需清空。");
         return;
       }
-      if (purgeCountdownTimer) clearInterval(purgeCountdownTimer);
+      if (purgeCountdownTimer) {
+        clearInterval(purgeCountdownTimer);
+        purgeCountdownTimer = null;
+      }
+      if (els.purgeClearGroupHonorCheck) els.purgeClearGroupHonorCheck.checked = true;
+      const clearSeatCheck = $("purgeClearSeatingHistoryCheck");
+      if (clearSeatCheck) clearSeatCheck.checked = true;
+      els.purgeAnswerInput.disabled = true;
+      els.purgeConfirmBtn.disabled = true;
       generatePurgeMathChallenge();
       let remainingSec = 10;
       els.purgeTimerCount.textContent = String(remainingSec);
       els.purgeCountdownBox.style.display = "";
       els.purgeCountdownBox.style.color = "var(--danger)";
       els.purgeCountdownBox.textContent = `🔒 请仔细阅读警告，冷静等待 (${remainingSec}s)...`;
-      els.purgeAnswerInput.disabled = true;
-      els.purgeConfirmBtn.disabled = true;
 
       purgeCountdownTimer = setInterval(() => {
         remainingSec--;
@@ -6760,7 +7036,7 @@
 
     if (els.purgeConfirmBtn) {
       els.purgeConfirmBtn.addEventListener("click", async () => {
-        if (!state.classData) return;
+        if (!state.classData || purgeConfirmBusy) return;
         const count = (state.classData.students || []).length;
         const clearGroupHonor = Boolean(els.purgeClearGroupHonorCheck?.checked);
         const clearSeatingHistory = Boolean($("purgeClearSeatingHistoryCheck")?.checked);
@@ -6768,6 +7044,17 @@
         const seatingHint = clearSeatingHistory ? "，并清空历史座位表（保留 1 份空白教室物理布局模板）" : "（保留历史锁定座位表，清空当前座位表学生占位）";
         if (!confirm(`【终极二次确认】\n\n即将永久彻底清空班级“${state.classData.name}”的全部 ${count} 名学生及所有期次个人历史积分记录${honorHint}${seatingHint}！\n此操作不可撤销，确定执行毕业清空吗？`)) {
           return;
+        }
+        purgeConfirmBusy = true;
+        cloudDraftLocked = true;
+        clearTimeout(cloudDraftDebounceTimer);
+        cloudDraftDebounceTimer = null;
+        clearTimeout(cloudDraftThrottleTimer);
+        cloudDraftThrottleTimer = null;
+        if (cloudDraftAbortController) {
+          try { cloudDraftAbortController.abort(); } catch {}
+          cloudDraftAbortController = null;
+          inFlightCloudDraftFingerprint = null;
         }
         els.purgeConfirmBtn.disabled = true;
         try {
@@ -6780,9 +7067,6 @@
             }
             persistDrafts();
             resetCloudDraftRuntime(true);
-            if (state.drafts.size > 0) {
-              scheduleCloudDraft();
-            }
             updateDirtyStatus();
           };
           if (isLocalDemo) {
@@ -6803,7 +7087,7 @@
               } else {
                 state.classData.seatingCharts = state.classData.seatingCharts.map((c) => (c.locked ? c : clearOcc(c)));
               }
-              try { localStorage.setItem("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId })); } catch {}
+              safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
             }
             clearAffectedLocalDrafts();
             toast(clearGroupHonor ? "全班学生、个人积分及小组共同荣誉已清空！" : "全班学生及个人历史积分已全部清空！");
@@ -6823,21 +7107,28 @@
         } catch (err) {
           toast(err.message);
         } finally {
-          els.purgeConfirmBtn.disabled = false;
+          purgeConfirmBusy = false;
+          cloudDraftLocked = false;
+          if (state.drafts.size > 0) scheduleCloudDraft();
+          checkPurgeAnswer();
         }
       });
     }
 
     async function loadClassSnapshots() {
+      if (isLocalDemo) return;
       const classId = els.classSelect.value;
       if (!classId) return;
+      const loadToken = classLoadToken;
       els.classSnapshotsList.replaceChildren(node("div", "empty", "正在读取班级快照…"));
       try {
         const res = await api(`/api/classes/${encodeURIComponent(classId)}/snapshots`);
+        if (loadToken !== classLoadToken || state.classData?.classId !== classId) return;
         state.snapshotsList = res.body?.data?.snapshots || [];
         state.snapshotsCurrent = res.body?.data?.current || null;
         renderClassSnapshots();
       } catch (err) {
+        if (loadToken !== classLoadToken || state.classData?.classId !== classId) return;
         els.classSnapshotsList.replaceChildren(node("div", "empty", "获取快照失败：" + err.message));
       }
     }
@@ -6889,12 +7180,17 @@
     }
 
     async function exportClassBackup(snapshotId = null) {
+      if (isLocalDemo) {
+        toast("本地演示模式不支持导出云端班级备份");
+        return;
+      }
       const classId = els.classSelect.value;
       if (!classId) return;
       try {
         const query = snapshotId ? `?snapshotId=${encodeURIComponent(snapshotId)}` : "";
         const resp = await fetch(`/api/classes/${encodeURIComponent(classId)}/backup/export${query}`, {
           credentials: "same-origin",
+          cache: "no-store",
           headers: { Accept: "application/octet-stream" },
         });
         if (resp.status === 401) {
@@ -6909,11 +7205,12 @@
         let filename = `cloud-score-backup_${classId}.csbak`;
         const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
         if (utf8Match) {
-          filename = decodeURIComponent(utf8Match[1]);
+          try { filename = decodeURIComponent(utf8Match[1]); } catch {}
         } else {
           const asciiMatch = /filename="([^"]+)"/i.exec(disposition);
           if (asciiMatch) filename = asciiMatch[1];
         }
+        filename = String(filename || "").replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").replace(/^\.+/, "_") || `cloud-score-backup_${classId}.csbak`;
 
         const blob = await resp.blob();
         const url = URL.createObjectURL(blob);
@@ -6923,7 +7220,7 @@
         document.body.append(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1000);
         toast("已成功导出班级加密备份！");
       } catch (err) {
         toast("导出备份失败: " + err.message);
@@ -7136,17 +7433,28 @@
     }
 
     async function openClassRestoreConfirmModal(data) {
+      if (classRestoreBusy) return;
+      const seq = ++classRestoreConfirmSeq;
       pendingClassRestoreData = data;
-      if (classRestoreCountdownTimer) clearInterval(classRestoreCountdownTimer);
+      if (classRestoreCountdownTimer) {
+        clearInterval(classRestoreCountdownTimer);
+        classRestoreCountdownTimer = null;
+      }
 
       const classId = els.classSelect.value;
       let currentStats = null;
       if (!isLocalDemo && classId) {
         try {
           const res = await api(`/api/classes/${encodeURIComponent(classId)}/snapshots`);
+          if (seq !== classRestoreConfirmSeq || classRestoreBusy) return;
           state.snapshotsCurrent = res.body?.data?.current || null;
           currentStats = state.snapshotsCurrent;
         } catch {}
+      }
+      if (seq !== classRestoreConfirmSeq || classRestoreBusy) return;
+      if (classRestoreCountdownTimer) {
+        clearInterval(classRestoreCountdownTimer);
+        classRestoreCountdownTimer = null;
       }
       if (!currentStats) {
         currentStats = {
@@ -7164,15 +7472,14 @@
         ? `即将回滚至快照【${data.snapshotNote || "历史快照"}】状态，当前班级数据将被覆盖。`
         : "即将使用所选本地 .csbak 备份全量覆盖当前班级数据。";
 
+      els.classRestoreAnswerInput.disabled = true;
+      els.classRestoreConfirmBtn.disabled = true;
       generateClassRestoreMathChallenge();
 
       let remainingSec = 10;
       els.classRestoreTimerCount.textContent = String(remainingSec);
       els.classRestoreCountdownBox.style.color = "var(--danger)";
       els.classRestoreCountdownBox.textContent = `🔒 请仔细核对以上数据差异，冷静等待 (${remainingSec}s)...`;
-
-      els.classRestoreAnswerInput.disabled = true;
-      els.classRestoreConfirmBtn.disabled = true;
 
       classRestoreCountdownTimer = setInterval(() => {
         remainingSec--;
@@ -7193,6 +7500,7 @@
     }
 
     function closeClassRestoreConfirmModal() {
+      classRestoreConfirmSeq += 1;
       if (classRestoreCountdownTimer) {
         clearInterval(classRestoreCountdownTimer);
         classRestoreCountdownTimer = null;
@@ -7203,6 +7511,7 @@
 
     if (els.classRestoreConfirmDialog) {
       els.classRestoreConfirmDialog.addEventListener("close", () => {
+        classRestoreConfirmSeq += 1;
         if (classRestoreCountdownTimer) {
           clearInterval(classRestoreCountdownTimer);
           classRestoreCountdownTimer = null;
@@ -7222,7 +7531,7 @@
 
     if (els.classRestoreConfirmBtn) {
       els.classRestoreConfirmBtn.addEventListener("click", async () => {
-        if (!pendingClassRestoreData) return;
+        if (!pendingClassRestoreData || classRestoreBusy) return;
         const classId = els.classSelect.value;
         if (!classId) return;
 
@@ -7231,6 +7540,17 @@
           return;
         }
 
+        classRestoreBusy = true;
+        cloudDraftLocked = true;
+        clearTimeout(cloudDraftDebounceTimer);
+        cloudDraftDebounceTimer = null;
+        clearTimeout(cloudDraftThrottleTimer);
+        cloudDraftThrottleTimer = null;
+        if (cloudDraftAbortController) {
+          try { cloudDraftAbortController.abort(); } catch {}
+          cloudDraftAbortController = null;
+          inFlightCloudDraftFingerprint = null;
+        }
         els.classRestoreConfirmBtn.disabled = true;
         try {
           if (pendingClassRestoreData.type === "snapshot") {
@@ -7253,7 +7573,7 @@
           state.draftStructureRevision = null;
           localDraftUpdatedAt = 0;
           if (state.session && state.classData) {
-            sessionStorage.removeItem(`cloud-score:draft:${state.session.username}:${state.classData.classId}`);
+            safeSessionRemove(`cloud-score:draft:${state.session.username}:${state.classData.classId}`);
           }
           updateDirtyStatus();
 
@@ -7261,11 +7581,13 @@
           els.classBackupDialog?.close();
           els.structureDialog?.close();
           toast("🎉 班级数据已成功恢复！");
-          await loadClass(classId, { discard: true });
+          await loadClass(classId, { discard: true, resetPeriod: true });
         } catch (err) {
           toast("覆盖恢复失败：" + err.message);
         } finally {
-          els.classRestoreConfirmBtn.disabled = false;
+          classRestoreBusy = false;
+          cloudDraftLocked = false;
+          checkClassRestoreAnswer();
         }
       });
     }
@@ -7275,15 +7597,24 @@
       els.restoreCloudDraftBtn.addEventListener("click", () => {
         if (!pendingCloudDraft || !Array.isArray(pendingCloudDraft.items)) return;
         const draftToRestore = pendingCloudDraft;
-        state.drafts = new Map(draftToRestore.items);
+        const fallbackPid = draftToRestore.periodId || activePeriodId();
+        const validEntries = parseValidDraftEntries(draftToRestore.items, fallbackPid);
+        if (!validEntries.length) {
+          toast("云端草稿内容为空或格式无效，无法恢复");
+          els.cloudDraftDialog.close();
+          return;
+        }
+        state.drafts = new Map(validEntries);
         state.draftStructureRevision = Number.isInteger(draftToRestore.structureRevision) ? draftToRestore.structureRevision : state.classData.structureRevision;
         const candidatePeriodId = draftToRestore.periodId
-          || (draftToRestore.items.length > 0 ? parseDraftKey(draftToRestore.items[0][0]).periodId : null);
+          || (validEntries.length > 0 ? parseDraftKey(validEntries[0][0]).periodId : null);
         if (candidatePeriodId && state.classData?.periods?.some((p) => p.id === candidatePeriodId)) {
           state.currentPeriodId = candidatePeriodId;
         }
         persistDrafts();
+        pendingCloudDraft = null;
         hasCloudDraftOnServer = true;
+        cloudDraftAdoptedByTab = true;
         lastCloudDraftFingerprint = computeDraftFingerprint();
         if (state.draftStructureRevision !== state.classData.structureRevision) {
           showNotice("云端草稿创建后班级结构曾发生变化。草稿已恢复，请核对后保存。", { showClearInvalidDrafts: true });
@@ -7304,6 +7635,7 @@
           });
           pendingCloudDraft = null;
           hasCloudDraftOnServer = false;
+          cloudDraftAdoptedByTab = false;
           lastCloudDraftFingerprint = "";
           els.cloudDraftDialog.close();
           toast("已清空云端草稿");
@@ -7315,7 +7647,7 @@
 
     function handleEmergencyDraftSync() {
       const needsSync = (state.drafts.size > 0 && computeDraftFingerprint() !== lastCloudDraftFingerprint)
-        || (state.drafts.size === 0 && hasCloudDraftOnServer);
+        || (state.drafts.size === 0 && hasCloudDraftOnServer && cloudDraftAdoptedByTab && !pendingCloudDraft);
       if (needsSync && !state.saving && !cloudDraftLocked) {
         clearTimeout(cloudDraftDebounceTimer);
         cloudDraftDebounceTimer = null;
@@ -7332,30 +7664,58 @@
     window.addEventListener("pagehide", () => {
       handleEmergencyDraftSync();
     });
+    function hasAnyOpenDialog() {
+      if (typeof document.querySelectorAll === "function") {
+        const dialogs = document.querySelectorAll("dialog");
+        if (dialogs && typeof dialogs.length === "number") {
+          return [...dialogs].some((d) => Boolean(d?.open));
+        }
+      }
+      return [
+        els.conflictDialog, els.passwordDialog, els.announcementDialog, els.tutorialDialog,
+        els.a11yDialog, els.advSortDialog, els.structureDialog, els.classBackupDialog,
+        els.createClassSnapshotDialog, els.editClassSnapshotDialog, els.classRestoreConfirmDialog,
+        els.entityDialog, els.newPeriodDialog, els.periodSettingsDialog, els.purgeStudentsDialog,
+        els.cloudDraftDialog, els.quickGroupDialog, els.groupMembersDialog, els.randomGroupColorDialog,
+        $("newSeatingChartDialog"), $("seatingHistoryDialog"), $("seatingSeatEditDialog"),
+        $("seatingExportDialog"), $("seatingWatermarkVerifyDialog"), $("batchImportStudentsDialog"),
+      ].some((d) => Boolean(d?.open));
+    }
     $("useServerAll").addEventListener("click",()=>{state.conflicts.forEach(conflict=>{if(!conflict.resolved)resolveConflict(conflict,false);});renderConflicts();});
     $("keepLocalAll").addEventListener("click",()=>{state.conflicts.forEach(conflict=>{if(!conflict.resolved)resolveConflict(conflict,true);});renderConflicts();});
-    $("conflictDone").addEventListener("click",()=>{if(state.conflicts.some(item=>!item.resolved)){toast("请先处理所有冲突");return;}els.conflictDialog.close();renderTable();});
+    $("conflictDone").addEventListener("click",()=>{if(state.conflicts.some(item=>!item.resolved)){toast("请先处理所有冲突");return;}els.conflictDialog.close();scheduleCloudDraft();updateDirtyStatus();renderTable();});
     els.conflictDialog.addEventListener("cancel",event=>{if(state.conflicts.some(item=>!item.resolved)){event.preventDefault();toast("请先处理所有冲突");}});
     window.addEventListener("keydown",event=>{
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){
         event.preventDefault();
-        if(typeof seatingState!=="undefined"&&seatingState.open){saveSeatingChart();}else{saveScores();}
+        if(!navigator.onLine){toast("当前离线，无法保存");return;}
+        if(hasAnyOpenDialog())return;
+        if(typeof seatingState!=="undefined"&&seatingState.open){saveSeatingChart();}
+        else{
+          if(els.cellEditor?.classList?.contains("open")){
+            if(!applyEditor())return;
+          }
+          saveScores();
+        }
         return;
       }
       if(typeof seatingState!=="undefined"&&seatingState.open&&!["INPUT","TEXTAREA","SELECT"].includes(event.target?.tagName)&&!event.target?.isContentEditable){
-        const hasOpenSeatingDialog=[$("newSeatingChartDialog"),$("seatingHistoryDialog"),$("seatingSeatEditDialog"),$("seatingExportDialog"),$("seatingWatermarkVerifyDialog"),$("batchImportStudentsDialog"),els.advSortDialog].some(d=>Boolean(d?.open));
+        const hasOpenSeatingDialog=hasAnyOpenDialog();
         if(!hasOpenSeatingDialog){
           if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){
+            if(seatingState.fullscreen)return;
             event.preventDefault();
             if(event.shiftKey)seatingRedo();else seatingUndo();
             return;
           }
           if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){
+            if(seatingState.fullscreen)return;
             event.preventDefault();
             seatingRedo();
             return;
           }
           if(event.key==="Delete"||event.key==="Del"){
+            if(seatingState.fullscreen)return;
             event.preventDefault();
             handleSeatingDeleteKey();
             return;
@@ -7366,12 +7726,8 @@
               exitSeatingFullscreen();
               return;
             }
-            if(seatingState.specialModeActive||seatingState.quickPlaceGroupId||seatingState.selectedStudentId||seatingState.selectedProp||seatingState.selectedSeat){
-              seatingState.specialModeActive=false;
-              seatingState.quickPlaceGroupId=null;
-              seatingState.selectedStudentId=null;
-              seatingState.selectedProp=null;
-              seatingState.selectedSeat=null;
+            if(seatingState.specialModeActive||seatingState.quickPlaceGroupId||seatingState.selectedStudentId||seatingState.selectedProp||seatingState.selectedSeat||seatingState.highlightGroupId){
+              resetSeatingTransientModes();
               renderSeatingWorkspace();
               return;
             }
@@ -7381,14 +7737,15 @@
       if(event.key==="Escape"&&els.cellEditor.classList.contains("open"))closeEditor();
     });
     window.addEventListener("beforeunload",event=>{if(state.drafts.size||(typeof seatingState!=="undefined"&&seatingState.dirty)){event.preventDefault();event.returnValue="";}});
-    function getSystemTheme() { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
-    function getStoredTheme() { return localStorage.getItem("cloud-score:theme") || "auto"; }
+    function getSystemTheme() { return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light"; }
+    function getStoredTheme() { return normalizeThemeValue(safeStorageGet("cloud-score:theme") || teacherMemoryTheme); }
     function applyTheme(theme) {
-      if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+      const safeTheme = normalizeThemeValue(theme);
+      if (safeTheme === "dark" || safeTheme === "light") document.documentElement.setAttribute("data-theme", safeTheme);
       else document.documentElement.removeAttribute("data-theme");
       if (els.themeIcon) {
-        els.themeIcon.textContent = theme === "dark" ? "深色" : theme === "light" ? "浅色" : "自动";
-        const desc = theme === "auto" ? `跟随系统（${getSystemTheme() === "dark" ? "深色" : "浅色"}）` : (theme === "dark" ? "深色模式" : "浅色模式");
+        els.themeIcon.textContent = safeTheme === "dark" ? "深色" : safeTheme === "light" ? "浅色" : "自动";
+        const desc = safeTheme === "auto" ? `跟随系统（${getSystemTheme() === "dark" ? "深色" : "浅色"}）` : (safeTheme === "dark" ? "深色模式" : "浅色模式");
         els.themeBtn.title = `当前主题：${desc}（点击切换）`;
       }
       if (typeof applyA11yTheme === "function" && state.a11yConfig) {
@@ -7403,13 +7760,14 @@
     function cycleTheme() {
       const current = getStoredTheme();
       const next = current === "auto" ? "dark" : current === "dark" ? "light" : "auto";
-      if (next === "auto") localStorage.removeItem("cloud-score:theme");
-      else localStorage.setItem("cloud-score:theme", next);
+      teacherMemoryTheme = next;
+      if (next === "auto") safeStorageRemove("cloud-score:theme");
+      else safeStorageSet("cloud-score:theme", next);
       applyTheme(next);
     }
     if (els.themeBtn) els.themeBtn.addEventListener("click", cycleTheme);
     applyTheme(getStoredTheme());
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    window.matchMedia?.("(prefers-color-scheme: dark)")?.addEventListener?.("change", () => {
       if (getStoredTheme() === "auto") applyTheme("auto");
     });
 
@@ -7421,7 +7779,7 @@
         applyTableColWidths();
       }
     });
-    window.addEventListener("online",()=>updateDirtyStatus());
+    window.addEventListener("online",()=>{updateDirtyStatus();if(state.drafts.size>0)scheduleCloudDraft();});
     window.addEventListener("offline",()=>updateDirtyStatus());
     // ==================== v1.19.2 座位表工作台、高清双模式导图与统一 v2 离线暗水印引擎 ====================
     const SEATING_WM_KEYWORD = "Cloud-Score-Watermark";
@@ -7456,15 +7814,75 @@
       }
       return crc & 0xFFFF;
     }
+    const SEATING_SHA256_K = new Uint32Array([
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+    ]);
+    function seatingWmSha256BytesFallback(inputBytes) {
+      const bytes = inputBytes instanceof Uint8Array ? inputBytes : new Uint8Array(inputBytes || 0);
+      const len = bytes.length;
+      const bitLenHi = Math.floor(len / 0x20000000);
+      const bitLenLo = (len << 3) >>> 0;
+      const paddedLen = (((len + 9 + 63) >> 6) << 6);
+      const buf = new Uint8Array(paddedLen);
+      buf.set(bytes, 0);
+      buf[len] = 0x80;
+      const view = new DataView(buf.buffer);
+      view.setUint32(paddedLen - 8, bitLenHi, false);
+      view.setUint32(paddedLen - 4, bitLenLo, false);
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const w = new Uint32Array(64);
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i += 1) {
+          const x0 = w[i - 15], x1 = w[i - 2];
+          const s0 = ((x0 >>> 7) | (x0 << 25)) ^ ((x0 >>> 18) | (x0 << 14)) ^ (x0 >>> 3);
+          const s1 = ((x1 >>> 17) | (x1 << 15)) ^ ((x1 >>> 19) | (x1 << 13)) ^ (x1 >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let i = 0; i < 64; i += 1) {
+          const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + SEATING_SHA256_K[i] + w[i]) >>> 0;
+          const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      }
+      const out = new Uint8Array(32);
+      const outView = new DataView(out.buffer);
+      outView.setUint32(0, h0, false); outView.setUint32(4, h1, false);
+      outView.setUint32(8, h2, false); outView.setUint32(12, h3, false);
+      outView.setUint32(16, h4, false); outView.setUint32(20, h5, false);
+      outView.setUint32(24, h6, false); outView.setUint32(28, h7, false);
+      return out;
+    }
     async function seatingSha256Short(text, hexLen = 8) {
       const bytes = new TextEncoder().encode(String(text || ""));
+      let digest = null;
       if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
-        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-        let hex = "";
-        for (let i = 0; i < digest.length; i += 1) hex += digest[i].toString(16).padStart(2, "0");
-        return hex.slice(0, hexLen);
+        try {
+          digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        } catch {
+          digest = null;
+        }
       }
-      return seatingCrc32(bytes).toString(16).padStart(8, "0").slice(0, hexLen);
+      if (!digest) digest = seatingWmSha256BytesFallback(bytes);
+      let hex = "";
+      for (let i = 0; i < digest.length; i += 1) hex += digest[i].toString(16).padStart(2, "0");
+      return hex.slice(0, hexLen);
     }
     function seatingGcd(a, b) {
       let x = Math.abs(a), y = Math.abs(b);
@@ -7557,17 +7975,20 @@
     }
     function packWmTriplet(rawDomain, rawTeacher, rawClassId, maxBytes = 44) {
       const enc = new TextEncoder();
-      let dom = String(rawDomain || "local").replace(/\s*\(本地演示\)\s*/g, "").replace(/\|/g, "_");
-      let tea = String(rawTeacher || "t").replace(/\|/g, "_");
-      let cid = String(rawClassId || "c").replace(/\|/g, "_");
-      const pack = (a, b, c) => `${a}|${b}|${c}`;
-      let str = pack(dom, tea, cid);
-      while (enc.encode(str).length > maxBytes && dom.length > 8) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > maxBytes && cid.length > 4) { cid = cid.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > maxBytes && tea.length > 4) { tea = tea.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > maxBytes && dom.length > 2) { dom = dom.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > maxBytes && tea.length > 1) { tea = tea.slice(0, -1); str = pack(dom, tea, cid); }
-      while (enc.encode(str).length > maxBytes && cid.length > 1) { cid = cid.slice(0, -1); str = pack(dom, tea, cid); }
+      const dom = Array.from(String(rawDomain || "local").replace(/\s*\(本地演示\)\s*/g, "").replace(/\|/g, "_"));
+      const tea = Array.from(String(rawTeacher || "t").replace(/\|/g, "_"));
+      const cid = Array.from(String(rawClassId || "c").replace(/\|/g, "_"));
+      const pack = () => `${dom.join("")}|${tea.join("")}|${cid.join("")}`;
+      let str = pack();
+      while (enc.encode(str).length > maxBytes && dom.length > 8) { dom.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && cid.length > 4) { cid.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && tea.length > 4) { tea.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && dom.length > 2) { dom.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && tea.length > 1) { tea.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && cid.length > 1) { cid.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && dom.length > 0) { dom.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && cid.length > 0) { cid.pop(); str = pack(); }
+      while (enc.encode(str).length > maxBytes && tea.length > 0) { tea.pop(); str = pack(); }
       return str;
     }
     function buildCompactDctPayload(meta, dateCompact) {
@@ -8072,8 +8493,18 @@
       }
       return `${sx.toFixed(3)}×（宽） / ${sy.toFixed(3)}×（高）`;
     }
+    function trimUtf8CodePoints(text, maxBytes) {
+      const enc = new TextEncoder();
+      const chars = Array.from(String(text || ""));
+      let bytes = enc.encode(chars.join(""));
+      while (bytes.length > maxBytes && chars.length > 0) {
+        chars.pop();
+        bytes = enc.encode(chars.join(""));
+      }
+      return bytes;
+    }
     function buildWmSpreadFrame(layout, payloadStr, localMins = 0, { shaHex = "000000", isBW = false, isStudent = false } = {}) {
-      const rawBytes = new TextEncoder().encode(String(payloadStr || "")).subarray(0, WM_SS_MAX_PAYLOAD_BYTES);
+      const rawBytes = trimUtf8CodePoints(payloadStr, WM_SS_MAX_PAYLOAD_BYTES);
       const data = new Uint8Array(WM_SS_DATA_BYTES);
       const m = Number(localMins) >>> 0;
       data[0] = layout.magic0;
@@ -8663,7 +9094,7 @@
         },
       };
     }
-    function extractPeriodicWatermark(rgba, width, height, layout, { isExport = false, sharedCtx = null, allowBlindSweep = true, fastOnly = false } = {}) {
+    function extractPeriodicWatermark(rgba, width, height, layout, { isExport = false, sharedCtx = null, allowBlindSweep = true, fastOnly = false, skipFastPaths = false, blindSweepBudgetMs = 6000 } = {}) {
       if (!rgba || width < 160 || height < 160) {
         return { hit: false, reason: "图片尺寸过小（需至少 160×160 像素）" };
       }
@@ -8674,37 +9105,41 @@
       }
       const finish = (r, pathTag) => ({ ...r, path: pathTag });
 
-      // Path 1: 全图比例匹配 2048×1440（毫秒级命中未裁切的微信/QQ/钉钉等群聊转发图与原图）
-      if (isExport) {
-        const ar = width / height;
-        const targetAr = WM_SS_EXPORT_W / WM_SS_EXPORT_H;
-        if (Math.abs(ar - targetAr) / targetAr <= 0.025) {
-          const sx = width / WM_SS_EXPORT_W, sy = height / WM_SS_EXPORT_H;
-          if (sx >= 0.32 && sx <= 2.2) {
-            const r = wmRefineAndDecode(resObj, layout, sx, sy, false);
-            if (r.hit) return finish(r, "全图比例同步");
-            if (r.snr >= 6) {
-              const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, sx, sy, 4.3);
-              if (r2.hit) return finish(r2, "全图比例同步");
+      if (!skipFastPaths) {
+        // Path 1: 全图比例匹配 2048×1440（毫秒级命中未裁切的微信/QQ/钉钉等群聊转发图与原图）
+        if (isExport) {
+          const ar = width / height;
+          const targetAr = WM_SS_EXPORT_W / WM_SS_EXPORT_H;
+          if (Math.abs(ar - targetAr) / targetAr <= 0.025) {
+            const sx = width / WM_SS_EXPORT_W, sy = height / WM_SS_EXPORT_H;
+            if (sx >= 0.32 && sx <= 2.2) {
+              const r = wmRefineAndDecode(resObj, layout, sx, sy, false);
+              if (r.hit) return finish(r, "全图比例同步");
+              if (r.snr >= 6) {
+                const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, sx, sy, 4.3);
+                if (r2.hit) return finish(r2, "全图比例同步");
+              }
             }
           }
         }
-      }
 
-      // Path 2: 1:1 原生尺度（毫秒级命中本地未缩放截屏与原图裁切）
-      {
-        const r = wmDecodeFineAtScale(resObj, layout, 1, 1, 4.5);
-        if (r.hit) return finish(r, "原生 1:1 同步");
-        if (r.snr >= 6) {
-          const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, 1, 1, 4.4);
-          if (r2.hit) return finish(r2, "原生 1:1 同步");
+        // Path 2: 1:1 原生尺度（毫秒级命中本地未缩放截屏与原图裁切）
+        {
+          const r = wmDecodeFineAtScale(resObj, layout, 1, 1, 4.5);
+          if (r.hit) return finish(r, "原生 1:1 同步");
+          if (r.snr >= 6) {
+            const r2 = wmDecodeFineAtScale(ctx.getCompactRes(), layout, 1, 1, 4.4);
+            if (r2.hit) return finish(r2, "原生 1:1 同步");
+          }
         }
       }
 
       if (fastOnly) {
         return {
           hit: false,
-          reason: "已命中导出图 Layer 3 暗水印（原生 1:1 未检测到网页层水印，已跳过耗时多尺度盲扫）",
+          reason: isExport
+            ? "快速同步路径未检测到导出图 Layer 3 暗水印（已命中另一层，跳过耗时多尺度盲扫）"
+            : "快速同步路径未检测到网页防截屏 Layer 4 暗水印（已命中另一层，跳过耗时多尺度盲扫）",
         };
       }
 
@@ -8736,8 +9171,12 @@
       if (allowBlindSweep) {
         const swRes = ctx.getSweepWindow();
         const stepRatio = seatingClamp(0.95 * (WM_SS_CELL / Math.max(swRes.width, swRes.height)), 0.005, 0.011);
+        const nowMs = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+        const sweepStartMs = nowMs();
+        const budgetMs = Number.isFinite(blindSweepBudgetMs) ? Math.max(0, blindSweepBudgetMs) : 6000;
         const topScales = [];
         for (let s = 0.36; s <= 1.55; s *= (1 + stepRatio)) {
+          if (nowMs() - sweepStartMs > budgetMs) break;
           const q = wmFoldAndScoreCoarse(swRes, layout, s, s);
           if (q >= 4.6) {
             topScales.push({ s, snr: q });
@@ -8749,6 +9188,7 @@
         }
         topScales.sort((a, b) => b.snr - a.snr);
         for (const ts of topScales.slice(0, 6)) {
+          if (nowMs() - sweepStartMs > budgetMs) break;
           const r = wmRefineAndDecode(resObj, layout, ts.s, ts.s, false);
           if (r.hit) return finish(r, "多尺度盲扫同步");
         }
@@ -8882,12 +9322,15 @@
     let seatingScreenWmObserver = null;
     let seatingScreenWmResizeObserver = null;
     let seatingScreenWmTimer = null;
+    let seatingScreenWmRetryTimer = null;
+    let seatingScreenWmLastRedrawAt = 0;
     let seatingScreenWmLastSize = { w: 0, h: 0 };
     let seatingScreenWmDrawing = false;
     function stopSeatingScreenWmGuards() {
       if (seatingScreenWmObserver) { try { seatingScreenWmObserver.disconnect(); } catch {} seatingScreenWmObserver = null; }
       if (seatingScreenWmResizeObserver) { try { seatingScreenWmResizeObserver.disconnect(); } catch {} seatingScreenWmResizeObserver = null; }
       if (seatingScreenWmTimer) { clearInterval(seatingScreenWmTimer); seatingScreenWmTimer = null; }
+      if (seatingScreenWmRetryTimer) { clearTimeout(seatingScreenWmRetryTimer); seatingScreenWmRetryTimer = null; }
     }
     function renderSeatingScreenWatermark(stage) {
       if (!stage || !seatingState.open) return;
@@ -8959,33 +9402,132 @@
           ctx.restore();
         }
         stage.append(wmCanvas);
+        seatingScreenWmLastRedrawAt = Date.now();
         if (typeof MutationObserver === "function") {
+          const scheduleWmRepair = () => {
+            if (seatingScreenWmDrawing || !seatingState.open) return;
+            const nowMs = Date.now();
+            const elapsed = nowMs - seatingScreenWmLastRedrawAt;
+            if (elapsed >= 120) {
+              renderSeatingScreenWatermark(stage);
+            } else if (!seatingScreenWmRetryTimer) {
+              seatingScreenWmRetryTimer = setTimeout(() => {
+                seatingScreenWmRetryTimer = null;
+                if (seatingState.open && !seatingScreenWmDrawing) renderSeatingScreenWatermark(stage);
+              }, Math.max(20, 120 - elapsed));
+            }
+          };
           seatingScreenWmObserver = new MutationObserver(() => {
             if (seatingScreenWmDrawing || !seatingState.open) return;
             const cur = stage.querySelector?.("canvas.seating-screen-wm-layer");
-            const tampered = !cur || cur !== wmCanvas || cur.hidden || cur.style.display === "none" || cur.style.visibility === "hidden" || (cur.style.opacity !== "" && Number(cur.style.opacity) < 0.99);
-            if (tampered) renderSeatingScreenWatermark(stage);
+            let computedHidden = false;
+            if (cur && typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+              try {
+                const cs = window.getComputedStyle(cur);
+                if (cs && (cs.display === "none" || cs.visibility === "hidden" || cs.width === "0px" || cs.height === "0px" || (cs.opacity !== "" && Number(cs.opacity) < 0.99))) {
+                  computedHidden = true;
+                }
+              } catch {}
+            }
+            const tampered = !cur || cur !== wmCanvas || cur.hidden || cur.className !== "seating-screen-wm-layer" || cur.width !== physW || cur.height !== physH || cur.style.display === "none" || cur.style.visibility === "hidden" || (cur.style.opacity !== "" && Number(cur.style.opacity) < 0.99) || computedHidden;
+            if (tampered) scheduleWmRepair();
           });
           seatingScreenWmObserver.observe(stage, { childList: true });
-          seatingScreenWmObserver.observe(wmCanvas, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+          seatingScreenWmObserver.observe(wmCanvas, { attributes: true, attributeFilter: ["style", "class", "hidden", "width", "height"] });
         }
       } finally {
         seatingScreenWmDrawing = false;
       }
     }
+    function normalizeSeatingWmMinuteDate(rawDateText, rawIsoDate) {
+      const s = String(rawDateText || "").trim();
+      const m = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})/.exec(s);
+      if (m) return m[1];
+      const d = new Date(rawIsoDate || s);
+      if (!Number.isNaN(d.getTime())) {
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      return s;
+    }
+    function analyzeSeatingWatermarkIntegrity(report) {
+      const warnings = [];
+      const l1 = report.layer1;
+      const l2 = report.layer2;
+      const l3 = report.layer3;
+      const l4 = report.layer4;
+      if (l1?.hit && !l1.shaValid) {
+        warnings.push("Layer 1 (PNG iTXt) SHA-256 完整性校验未通过，元数据可能已被篡改。");
+      }
+      if (l2?.hit && !l2.shaValid) {
+        warnings.push("Layer 2 (像素域 LSB) SHA-256 完整性校验未通过，元数据可能已被篡改。");
+      }
+      if (l1?.hit && l2?.hit) {
+        const m1 = l1.meta || {}, m2 = l2.meta || {};
+        if (m1.domain !== m2.domain || m1.teacher !== m2.teacher || m1.classId !== m2.classId || (m1.dateText || m1.date) !== (m2.dateText || m2.date) || m1.sha !== m2.sha) {
+          warnings.push("跨层冲突：Layer 1 (PNG iTXt) 与 Layer 2 (LSB) 归属信息或校验签不一致，图片元数据疑似被篡改或拼接。");
+        }
+      }
+      const fullLayers = [];
+      if (l1?.hit) fullLayers.push({ name: "Layer 1", meta: l1.meta || {} });
+      if (l2?.hit) fullLayers.push({ name: "Layer 2", meta: l2.meta || {} });
+      const compactLayers = [];
+      if (l3?.hit) compactLayers.push({ name: "Layer 3", data: l3, checkSig: true });
+      if (l4?.hit) compactLayers.push({ name: "Layer 4", data: l4, checkSig: false });
+      for (const fl of fullLayers) {
+        const expectedTriplet = packWmTriplet(fl.meta.domain, fl.meta.teacher, fl.meta.classId, 44);
+        const fullMinDate = normalizeSeatingWmMinuteDate(fl.meta.dateText, fl.meta.date);
+        const fullSig6 = String(fl.meta.sha || "").slice(0, 6).toLowerCase();
+        for (const cl of compactLayers) {
+          const actualTriplet = `${cl.data.domain || ""}|${cl.data.teacher || ""}|${cl.data.classId || ""}`;
+          const compactMinDate = normalizeSeatingWmMinuteDate(cl.data.date, cl.data.date);
+          const diffs = [];
+          if (expectedTriplet !== actualTriplet) diffs.push("站点/教师/班级归属");
+          if (fullMinDate && compactMinDate && fullMinDate !== compactMinDate) diffs.push("时间戳");
+          if (cl.checkSig && fullSig6 && cl.data.sig && cl.data.sig.toLowerCase() !== fullSig6) diffs.push("防伪短签");
+          if (diffs.length > 0) {
+            warnings.push(`跨层冲突：${fl.name} 与 ${cl.name} 的${diffs.join("、")}不一致，图片疑似经过篡改或二次合成。`);
+          }
+        }
+      }
+      if (l3?.hit && l4?.hit) {
+        const d3 = `${l3.domain || ""}|${l3.teacher || ""}|${l3.classId || ""}`;
+        const d4 = `${l4.domain || ""}|${l4.teacher || ""}|${l4.classId || ""}`;
+        const t3 = normalizeSeatingWmMinuteDate(l3.date, l3.date);
+        const t4 = normalizeSeatingWmMinuteDate(l4.date, l4.date);
+        if (d3 !== d4 || (t3 && t4 && t3 !== t4)) {
+          warnings.push("跨层冲突：Layer 3（导图水印）与 Layer 4（网页防截屏水印）的归属或时间不一致。");
+        }
+      }
+      return { hasWarning: warnings.length > 0, warnings };
+    }
     async function verifySeatingWatermark({ pngBytes = null, imageData = null } = {}) {
       const layer1 = pngBytes ? await extractPngItxtChunk(pngBytes) : { hit: false, reason: "未提供原始文件字节" };
       const layer2 = imageData ? await extractLsbWatermark(imageData.data, imageData.width, imageData.height) : { hit: false, reason: "未解码像素数据" };
       const sharedCtx = imageData ? createWmVerifyContext(imageData.data, imageData.width, imageData.height) : null;
-      const layer3 = imageData ? extractDctWatermark(imageData.data, imageData.width, imageData.height, sharedCtx) : { hit: false, reason: "未解码像素数据" };
-      const layer4 = imageData ? extractScreenWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { allowBlindSweep: !layer3.hit, fastOnly: layer3.hit }) : { hit: false, reason: "未解码像素数据" };
-      return { layer1, layer2, layer3, layer4, anyHit: Boolean(layer1.hit || layer2.hit || layer3.hit || layer4.hit) };
+      let layer3 = { hit: false, reason: "未解码像素数据" };
+      let layer4 = { hit: false, reason: "未解码像素数据" };
+      if (imageData) {
+        // 先依次跑 Layer 3 与 Layer 4 快速路径（P1–P2），命中任意一层即可跳过另一层的重度多尺度盲扫
+        layer3 = extractDctWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { fastOnly: true });
+        layer4 = extractScreenWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { fastOnly: true });
+        if (!layer3.hit && !layer4.hit) {
+          layer3 = extractDctWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { skipFastPaths: true });
+          if (!layer3.hit) {
+            layer4 = extractScreenWatermark(imageData.data, imageData.width, imageData.height, sharedCtx, { skipFastPaths: true, allowBlindSweep: true });
+          }
+        }
+      }
+      const report = { layer1, layer2, layer3, layer4, anyHit: Boolean(layer1.hit || layer2.hit || layer3.hit || layer4.hit) };
+      report.integrity = analyzeSeatingWatermarkIntegrity(report);
+      return report;
     }
 
     // ==================== 座位表状态、拓扑算法、视角变换与工作台交互 ====================
     var seatingState = {
       open: false,
       fullscreen: false,
+      saving: false,
       workingChart: null,
       dirty: false,
       viewMode: "podium", // "podium" | "student"
@@ -9248,6 +9790,7 @@
       updateSeatingTopbarState();
     }
     function seatingUndo() {
+      if (seatingState.fullscreen || !assertSeatingEditable()) return;
       if (!seatingState.undoStack.length || !seatingState.workingChart) return;
       seatingState.redoStack.push(JSON.stringify(seatingState.workingChart));
       seatingState.workingChart = JSON.parse(seatingState.undoStack.pop());
@@ -9255,6 +9798,7 @@
       renderSeatingWorkspace();
     }
     function seatingRedo() {
+      if (seatingState.fullscreen || !assertSeatingEditable()) return;
       if (!seatingState.redoStack.length || !seatingState.workingChart) return;
       seatingState.undoStack.push(JSON.stringify(seatingState.workingChart));
       seatingState.workingChart = JSON.parse(seatingState.redoStack.pop());
@@ -9263,8 +9807,9 @@
     }
     function assertSeatingEditable() {
       if (!seatingState.workingChart) return false;
+      if (seatingState.fullscreen) return false;
       if (seatingState.workingChart.locked) {
-        toast("当前历史座位表已锁定（只读），请点击上方【🔓 解锁编辑】或【📋 基于此布局新建】");
+        toast("当前历史座位表已锁定（只读），请点击上方【解锁编辑】或【基于此布局新建】");
         return false;
       }
       return true;
@@ -9285,6 +9830,14 @@
         }
       }
     }
+    function resetSeatingTransientModes() {
+      seatingState.selectedProp = null;
+      seatingState.selectedSeat = null;
+      seatingState.selectedStudentId = null;
+      seatingState.quickPlaceGroupId = null;
+      seatingState.specialModeActive = false;
+      seatingState.highlightGroupId = null;
+    }
     function assignStudentToGridCell(studentId, key) {
       if (!assertSeatingEditable()) return false;
       const chart = seatingState.workingChart;
@@ -9292,10 +9845,13 @@
         toast(`该位置为【${chart.specialCells[key].label}】，无法安排学生`);
         return false;
       }
+      if (chart.assignments?.[key] === studentId) return true;
       pushSeatingUndo();
       removeStudentFromWorkingChart(studentId);
+      if (chart.seatTags && Object.prototype.hasOwnProperty.call(chart.seatTags, key)) {
+        delete chart.seatTags[key];
+      }
       chart.assignments[key] = studentId;
-      if (chart.seatTags && !chart.assignments[key]) delete chart.seatTags[key];
       renderSeatingWorkspace();
       return true;
     }
@@ -9308,8 +9864,10 @@
         toast(`独立座【${es.label}】已设为预留座，无法安排本班学生`);
         return false;
       }
+      if (es.studentId === studentId) return true;
       pushSeatingUndo();
       removeStudentFromWorkingChart(studentId);
+      es.seatTag = "";
       es.studentId = studentId;
       renderSeatingWorkspace();
       return true;
@@ -9337,6 +9895,8 @@
       };
       const setSlot = (ref, val) => {
         if (ref.kind === "grid") {
+          if (!chart.assignments || typeof chart.assignments !== "object") chart.assignments = {};
+          if (!chart.seatTags || typeof chart.seatTags !== "object") chart.seatTags = {};
           if (val.sid) {
             chart.assignments[ref.id] = val.sid;
             if (val.tag) chart.seatTags[ref.id] = val.tag; else delete chart.seatTags[ref.id];
@@ -9544,11 +10104,7 @@
         seatingState.dirty = false;
         seatingState.undoStack = [];
         seatingState.redoStack = [];
-        seatingState.selectedProp = null;
-        seatingState.selectedSeat = null;
-        seatingState.selectedStudentId = null;
-        seatingState.quickPlaceGroupId = null;
-        seatingState.highlightGroupId = null;
+        resetSeatingTransientModes();
       }
       if (!seatingState.open) return;
       if (charts.length === 0) {
@@ -9584,7 +10140,11 @@
           const w = Math.round(stage.clientWidth || 0);
           const h = Math.round(stage.clientHeight || 0);
           if (Math.abs(w - seatingScreenWmLastSize.w) > 8 || Math.abs(h - seatingScreenWmLastSize.h) > 8) {
-            renderSeatingScreenWatermark(stage);
+            if (seatingState.fullscreen) {
+              renderSeatingCanvas();
+            } else {
+              renderSeatingScreenWatermark(stage);
+            }
           }
         });
         seatingScreenWmResizeObserver.observe(stage);
@@ -9676,11 +10236,8 @@
       document.body?.classList?.remove("seating-mode-active");
       document.body?.classList?.remove("seating-fullscreen-active");
       seatingState.dirty = false;
-      seatingState.quickPlaceGroupId = null;
-      seatingState.specialModeActive = false;
-      seatingState.selectedStudentId = null;
-      seatingState.selectedProp = null;
-      seatingState.selectedSeat = null;
+      resetSeatingTransientModes();
+      seatingState.lastExportInfo = null;
       $("seatingWorkspace")?.classList.add("hidden");
       const toolbar = document.querySelector(".toolbar");
       if (toolbar) toolbar.classList.remove("hidden");
@@ -9816,8 +10373,12 @@
           ? `参考：期末总评 (${state.summaryMode === "project" ? "按项目" : "按期次"})`
           : `参考：${currentPeriodObj()?.name || "当前期次"}`;
       }
-      $("seatingScoreScopeStudent")?.classList.toggle("active", seatingState.scoreScope === "student");
-      $("seatingScoreScopeGroup")?.classList.toggle("active", seatingState.scoreScope === "group");
+      const studentScopeBtn = $("seatingScoreScopeStudent");
+      const groupScopeBtn = $("seatingScoreScopeGroup");
+      studentScopeBtn?.classList.toggle("active", seatingState.scoreScope === "student");
+      studentScopeBtn?.setAttribute("aria-pressed", seatingState.scoreScope === "student" ? "true" : "false");
+      groupScopeBtn?.classList.toggle("active", seatingState.scoreScope === "group");
+      groupScopeBtn?.setAttribute("aria-pressed", seatingState.scoreScope === "group" ? "true" : "false");
       renderSeatingSortBadge();
       const activeStudents = getLeftPaneOrderedStudents();
       const seatedMap = getSeatedLocationMap(chart);
@@ -10008,7 +10569,7 @@
       if (!bar || !chart) return;
       const sel = seatingState.selectedProp;
       const selSeat = seatingState.selectedSeat;
-      if ((!sel && !selSeat) || chart.locked) {
+      if ((!sel && !selSeat) || chart.locked || seatingState.fullscreen) {
         bar.classList.add("hidden");
         bar.replaceChildren();
         return;
@@ -10092,9 +10653,19 @@
           renderSeatingWorkspace();
         });
         const wInp = node("input"); wInp.type = "number"; wInp.min = "6"; wInp.max = "35"; wInp.value = String(seatingRound1(Number(es.w) || 13)); wInp.style.width = "50px";
-        wInp.addEventListener("change", () => { pushSeatingUndo(); es.w = seatingClamp(Number(wInp.value) || 13, 6, 35); renderSeatingCanvas(); });
+        wInp.addEventListener("change", () => {
+          pushSeatingUndo();
+          es.w = seatingClamp(Number(wInp.value) || 13, 6, 35);
+          es.x = seatingRound1(seatingClamp(Number(es.x) || 0, 0, Math.min(94, Math.max(0, 100 - es.w))));
+          renderSeatingCanvas();
+        });
         const hInp = node("input"); hInp.type = "number"; hInp.min = "5"; hInp.max = "25"; hInp.value = String(seatingRound1(Number(es.h) || 10.5)); hInp.style.width = "50px";
-        hInp.addEventListener("change", () => { pushSeatingUndo(); es.h = seatingClamp(Number(hInp.value) || 10.5, 5, 25); renderSeatingCanvas(); });
+        hInp.addEventListener("change", () => {
+          pushSeatingUndo();
+          es.h = seatingClamp(Number(hInp.value) || 10.5, 5, 25);
+          es.y = seatingRound1(seatingClamp(Number(es.y) || 0, 0, Math.min(94, Math.max(0, 100 - es.h))));
+          renderSeatingCanvas();
+        });
         bar.append(nameInp, kindSel, node("span", "", "宽%"), wInp, node("span", "", "高%"), hInp);
         if (es.seatKind === "student" && es.studentId) {
           bar.append(
@@ -10151,7 +10722,7 @@
     }
     function openSeatingSeatEditDialog(ref) {
       const chart = seatingState.workingChart;
-      if (!chart || chart.locked) return;
+      if (!chart || chart.locked || seatingState.fullscreen) return;
       seatingState.editingSeatRef = ref;
       let sid = null, curTag = "", locLabel = "";
       if (ref.kind === "grid") {
@@ -10175,7 +10746,7 @@
     }
     function handleSeatingCellClick(r, c) {
       const chart = seatingState.workingChart;
-      if (!chart) return;
+      if (!chart || seatingState.fullscreen) return;
       const key = `${r}_${c}`;
       if (seatingState.specialModeActive) {
         if (!assertSeatingEditable()) return;
@@ -10281,6 +10852,7 @@
       const chart = seatingState.workingChart;
       if (!stage || !chart) return;
       const flipped = seatingState.viewMode === "student";
+      const readOnly = Boolean(chart.locked || seatingState.fullscreen);
       const isPodiumTop = (chart.podiumZone === "top") !== flipped;
       const hasTopExtra = !isPodiumTop && (chart.extraSeats || []).some((e) => transformExtraSeatForView(e, flipped).y < 14);
       const hasBottomExtra = isPodiumTop && (chart.extraSeats || []).some((e) => {
@@ -10322,10 +10894,11 @@
           const canonAisleIdx = flipped ? (chart.cols - (vc + 1)) : (vc + 1);
           const gapBtn = node("button", `seating-aisle-gap-btn${isAisle ? " is-aisle" : ""}`, isAisle ? "║" : "+");
           gapBtn.type = "button";
+          gapBtn.disabled = readOnly;
           gapBtn.title = isAisle ? "点击取消此处列间过道" : "点击在此两列间拉开过道";
           gapBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            if (!assertSeatingEditable()) return;
+            if (readOnly || !assertSeatingEditable()) return;
             pushSeatingUndo();
             const set = new Set(chart.aisleAfterCols || []);
             if (set.has(canonAisleIdx)) set.delete(canonAisleIdx);
@@ -10357,7 +10930,7 @@
             cell.classList.add(special.kind === "reserved" ? "is-reserved" : "is-obstacle");
             cell.append(node("span", "seating-cell-special-label", `${special.kind === "reserved" ? "🔖 " : "🚧 "}${special.label}`));
           } else if (info) {
-            cell.draggable = !chart.locked;
+            cell.draggable = !readOnly;
             const grpColor = info.groupColor;
             if (grpColor) {
               const pal = buildGroupColorPalette(grpColor, isDark);
@@ -10394,29 +10967,33 @@
               cell.title = `${info.name}（${info.groupName} · 离群/隔离单座，悬停高亮主小组；选中按 Delete 可移回未入座）`;
               cell.addEventListener("mouseenter", () => {
                 if (seatingState.highlightGroupId !== info.groupId) {
-                  stage.querySelectorAll?.(`[data-group-id="${info.groupId}"]`).forEach?.((n) => n.classList.add("is-group-highlight"));
+                  stage.querySelectorAll?.("[data-group-id]").forEach?.((n) => {
+                    if (n.dataset?.groupId === info.groupId) n.classList.add("is-group-highlight");
+                  });
                 }
               });
               cell.addEventListener("mouseleave", () => {
                 if (seatingState.highlightGroupId !== info.groupId) {
-                  stage.querySelectorAll?.(`[data-group-id="${info.groupId}"]`).forEach?.((n) => n.classList.remove("is-group-highlight"));
+                  stage.querySelectorAll?.("[data-group-id]").forEach?.((n) => {
+                    if (n.dataset?.groupId === info.groupId) n.classList.remove("is-group-highlight");
+                  });
                 }
               });
             }
             if (info.groupId) cell.dataset.groupId = info.groupId;
             cell.addEventListener("dragstart", (ev) => {
-              if (chart.locked) { ev.preventDefault(); return; }
+              if (readOnly) { ev.preventDefault(); return; }
               ev.dataTransfer?.setData("text/plain", JSON.stringify({ type: "seat", kind: "grid", id: key }));
             });
             cell.addEventListener("dblclick", (ev) => {
               ev.stopPropagation();
-              if (!chart.locked) openSeatingSeatEditDialog({ kind: "grid", id: key });
+              if (!readOnly) openSeatingSeatEditDialog({ kind: "grid", id: key });
             });
           } else if (chart.options?.showCoordWatermark !== false) {
             cell.append(node("span", "seating-cell-coord", formatSeatCoord(canonR, canonC, chart)));
           }
           cell.addEventListener("dragover", (ev) => {
-            if (chart.locked) return;
+            if (readOnly) return;
             ev.preventDefault();
             cell.classList.add("is-drag-over");
           });
@@ -10424,7 +11001,7 @@
           cell.addEventListener("drop", (ev) => {
             ev.preventDefault();
             cell.classList.remove("is-drag-over");
-            if (chart.locked) return;
+            if (readOnly) return;
             try {
               const payload = JSON.parse(ev.dataTransfer?.getData("text/plain") || "{}");
               if (payload.type === "student" && payload.studentId) assignStudentToGridCell(payload.studentId, key);
@@ -10433,6 +11010,7 @@
           });
           cell.addEventListener("click", (ev) => {
             ev.stopPropagation();
+            if (readOnly) return;
             handleSeatingCellClick(canonR, canonC);
           });
           rowEl.append(cell);
@@ -10446,9 +11024,9 @@
       stage.append(gridWrap);
 
       // 允许把左侧学生直接拖到画布空白处自动生成讲台旁/独立座位
-      stage.ondragover = (ev) => { if (!chart.locked) ev.preventDefault(); };
+      stage.ondragover = (ev) => { if (!readOnly) ev.preventDefault(); };
       stage.ondrop = (ev) => {
-        if (chart.locked || ev.target !== stage) return;
+        if (readOnly || ev.target !== stage) return;
         ev.preventDefault();
         try {
           const payload = JSON.parse(ev.dataTransfer?.getData("text/plain") || "{}");
@@ -10495,11 +11073,10 @@
         podEl.style.height = `${vp.h}%`;
         podEl.append(node("span", "", pod.label));
         podEl.addEventListener("pointerdown", (ev) => {
-          if (chart.locked || ev.target?.classList?.contains("seating-resize-handle")) return;
+          if (readOnly || ev.target?.classList?.contains("seating-resize-handle")) return;
           ev.stopPropagation();
           seatingState.selectedProp = { type: "podium", id: pod.id };
           seatingState.selectedSeat = null;
-          renderSeatingPropBar();
           const rect = stage.getBoundingClientRect();
           const startX = ev.clientX, startY = ev.clientY, origX = pod.x, origY = pod.y;
           let moved = false;
@@ -10518,13 +11095,15 @@
           const onUp = () => {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onUp);
             if (moved) renderSeatingWorkspace();
-            else renderSeatingCanvas();
+            else { renderSeatingPropBar(); renderSeatingCanvas(); }
           };
           window.addEventListener("pointermove", onMove);
           window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onUp);
         });
-        if (!chart.locked) {
+        if (!readOnly) {
           const rh = node("span", "seating-resize-handle");
           rh.title = "拖动调整宽与高（支持超宽拉长至 96%）";
           rh.addEventListener("pointerdown", (ev) => {
@@ -10540,10 +11119,21 @@
               const dh = ((me.clientY - startY) / rect.height) * 100;
               if (!moved && (Math.abs(dw) > 0.4 || Math.abs(dh) > 0.4)) { pushSeatingUndo(); moved = true; }
               if (moved) {
-                pod.w = seatingRound1(seatingClamp(origW + dw, 6, 96));
-                pod.h = seatingRound1(seatingClamp(origH + dh, 4, 40));
-                pod.x = seatingRound1(seatingClamp(origX, 0, Math.max(0, 100 - pod.w)));
-                pod.y = seatingRound1(seatingClamp(origY, 0, Math.max(0, 100 - pod.h)));
+                if (flipped) {
+                  const maxW = Math.min(96, Math.max(6, origX + origW));
+                  const maxH = Math.min(40, Math.max(4, origY + origH));
+                  const nextW = seatingRound1(seatingClamp(origW + dw, 6, maxW));
+                  const nextH = seatingRound1(seatingClamp(origH + dh, 4, maxH));
+                  pod.w = nextW;
+                  pod.h = nextH;
+                  pod.x = seatingRound1(seatingClamp(origX - (nextW - origW), 0, Math.max(0, 100 - nextW)));
+                  pod.y = seatingRound1(seatingClamp(origY - (nextH - origH), 0, Math.max(0, 100 - nextH)));
+                } else {
+                  pod.w = seatingRound1(seatingClamp(origW + dw, 6, 96));
+                  pod.h = seatingRound1(seatingClamp(origH + dh, 4, 40));
+                  pod.x = seatingRound1(seatingClamp(origX, 0, Math.max(0, 100 - pod.w)));
+                  pod.y = seatingRound1(seatingClamp(origY, 0, Math.max(0, 100 - pod.h)));
+                }
                 const nv = transformPodiumForView(pod, flipped);
                 podEl.style.left = `${nv.x}%`; podEl.style.top = `${nv.y}%`;
                 podEl.style.width = `${nv.w}%`; podEl.style.height = `${nv.h}%`;
@@ -10552,10 +11142,12 @@
             const onUp = () => {
               window.removeEventListener("pointermove", onMove);
               window.removeEventListener("pointerup", onUp);
+              window.removeEventListener("pointercancel", onUp);
               if (moved) renderSeatingWorkspace();
             };
             window.addEventListener("pointermove", onMove);
             window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", onUp);
           });
           podEl.append(rh);
         }
@@ -10570,7 +11162,7 @@
         applyOpeningElStyle(opEl, op, flipped);
         const isVert = vo.wall === "left" || vo.wall === "right";
         opEl.append(node("span", "seating-opening-label", op.label));
-        if (!chart.locked) {
+        if (!readOnly) {
           // 1) 角标缩放手柄（与讲台完全一致：同时自由拖调门窗长度与宽/厚度！）
           const crh = node("span", "seating-resize-handle");
           crh.title = "拖动调整门/窗大小（长度与宽厚）";
@@ -10614,10 +11206,12 @@
             const onUp = () => {
               window.removeEventListener("pointermove", onMove);
               window.removeEventListener("pointerup", onUp);
+              window.removeEventListener("pointercancel", onUp);
               if (moved) renderSeatingWorkspace();
             };
             window.addEventListener("pointermove", onMove);
             window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", onUp);
           });
           opEl.append(crh);
 
@@ -10660,20 +11254,21 @@
               const onUp = () => {
                 window.removeEventListener("pointermove", onMove);
                 window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointercancel", onUp);
                 if (moved) renderSeatingWorkspace();
               };
               window.addEventListener("pointermove", onMove);
               window.addEventListener("pointerup", onUp);
+              window.addEventListener("pointercancel", onUp);
             });
             opEl.append(hEl);
           }
         }
         opEl.addEventListener("pointerdown", (ev) => {
-          if (chart.locked || ev.target?.classList?.contains("seating-opening-handle") || ev.target?.classList?.contains("seating-resize-handle")) return;
+          if (readOnly || ev.target?.classList?.contains("seating-opening-handle") || ev.target?.classList?.contains("seating-resize-handle")) return;
           ev.stopPropagation();
           seatingState.selectedProp = { type: "opening", id: op.id };
           seatingState.selectedSeat = null;
-          renderSeatingPropBar();
           const rect = stage.getBoundingClientRect();
           const startX = ev.clientX, startY = ev.clientY;
           let moved = false;
@@ -10701,11 +11296,13 @@
           const onUp = () => {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onUp);
             if (moved) renderSeatingWorkspace();
-            else renderSeatingCanvas();
+            else { renderSeatingPropBar(); renderSeatingCanvas(); }
           };
           window.addEventListener("pointermove", onMove);
           window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onUp);
         });
         stage.append(opEl);
       }
@@ -10723,7 +11320,9 @@
         esEl.style.width = `${ve.w}%`;
         esEl.style.height = `${ve.h}%`;
         esEl.dataset.extraSeatId = es.id;
-        esEl.title = "直接鼠标拖动移动位置，右下角手柄缩放大小；双击或选中后按 Delete 可移回未入座/删除";
+        esEl.title = info
+          ? "直接鼠标拖动移动位置，右下角手柄缩放大小；双击可编辑座位微注，选中后按 Delete 可移回未入座或删除"
+          : "直接鼠标拖动移动位置，右下角手柄缩放大小；选中后按 Delete 可删除";
         if (es.seatKind === "reserved") {
           esEl.append(node("span", "seating-cell-special-label", `🔖 ${es.label}`));
         } else if (info) {
@@ -10746,17 +11345,17 @@
           if (chart.options?.showScores) esEl.append(node("span", "seating-cell-score", `${info.score > 0 ? "+" : ""}${formatScore(info.score)}`));
           esEl.addEventListener("dblclick", (ev) => {
             ev.stopPropagation();
-            if (!chart.locked) openSeatingSeatEditDialog({ kind: "extra", id: es.id });
+            if (!readOnly) openSeatingSeatEditDialog({ kind: "extra", id: es.id });
           });
         } else {
           esEl.append(node("span", "seating-extra-label", es.label), node("span", "seating-cell-coord", "空独立座"));
         }
-        esEl.addEventListener("dragover", (ev) => { if (!chart.locked) { ev.preventDefault(); esEl.classList.add("is-drag-over"); } });
+        esEl.addEventListener("dragover", (ev) => { if (!readOnly) { ev.preventDefault(); esEl.classList.add("is-drag-over"); } });
         esEl.addEventListener("dragleave", () => esEl.classList.remove("is-drag-over"));
         esEl.addEventListener("drop", (ev) => {
           ev.preventDefault();
           esEl.classList.remove("is-drag-over");
-          if (chart.locked) return;
+          if (readOnly) return;
           try {
             const payload = JSON.parse(ev.dataTransfer?.getData("text/plain") || "{}");
             if (payload.type === "student" && payload.studentId) assignStudentToExtraSeat(payload.studentId, es.id);
@@ -10766,11 +11365,24 @@
         esEl.addEventListener("click", (ev) => {
           ev.stopPropagation();
           if (Date.now() < seatingState._suppressClickUntil) return;
-          if (chart.locked) return;
+          if (readOnly) return;
           if (seatingState.quickPlaceGroupId && es.seatKind === "student" && !es.studentId) {
             const seatedMap = getSeatedLocationMap(chart);
             const nextMember = getLeftPaneOrderedStudents().find((s) => s.groupId === seatingState.quickPlaceGroupId && !seatedMap.has(s.id));
-            if (nextMember) { assignStudentToExtraSeat(nextMember.id, es.id); return; }
+            if (nextMember) {
+              assignStudentToExtraSeat(nextMember.id, es.id);
+              const stillLeft = getLeftPaneOrderedStudents().some((s) => s.groupId === seatingState.quickPlaceGroupId && !getSeatedLocationMap(chart).has(s.id));
+              if (!stillLeft) {
+                toast("本小组成员已全部排完！");
+                seatingState.quickPlaceGroupId = null;
+                renderSeatingWorkspace();
+              }
+              return;
+            }
+            toast("该小组所有成员已全部入座！");
+            seatingState.quickPlaceGroupId = null;
+            renderSeatingWorkspace();
+            return;
           }
           if (seatingState.selectedStudentId && es.seatKind === "student") {
             if (assignStudentToExtraSeat(seatingState.selectedStudentId, es.id)) {
@@ -10785,11 +11397,11 @@
           renderSeatingCanvas();
         });
         esEl.addEventListener("pointerdown", (ev) => {
-          if (chart.locked || ev.target?.classList?.contains("seating-resize-handle")) return;
+          if (readOnly || ev.target?.classList?.contains("seating-resize-handle")) return;
+          if (seatingState.selectedStudentId || seatingState.quickPlaceGroupId) return;
           ev.stopPropagation();
           seatingState.selectedProp = { type: "extraSeat", id: es.id };
           seatingState.selectedSeat = null;
-          renderSeatingPropBar();
           const rect = stage.getBoundingClientRect();
           const startX = ev.clientX, startY = ev.clientY, origX = es.x, origY = es.y;
           const esW = seatingClamp(Number(es.w) || 13, 6, 35);
@@ -10801,8 +11413,8 @@
             const dy = ((me.clientY - startY) / rect.height) * 100 * (flipped ? -1 : 1);
             if (!moved && (Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4)) { pushSeatingUndo(); moved = true; }
             if (moved) {
-              es.x = seatingRound1(seatingClamp(origX + dx, 0, Math.min(94, 100 - esW)));
-              es.y = seatingRound1(seatingClamp(origY + dy, 0, Math.min(94, 100 - esH)));
+              es.x = seatingRound1(seatingClamp(origX + dx, 0, Math.min(94, Math.max(0, 100 - esW))));
+              es.y = seatingRound1(seatingClamp(origY + dy, 0, Math.min(94, Math.max(0, 100 - esH))));
               const nv = transformExtraSeatForView(es, flipped);
               esEl.style.left = `${nv.x}%`; esEl.style.top = `${nv.y}%`;
             }
@@ -10810,15 +11422,19 @@
           const onUp = () => {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onUp);
             if (moved) {
               seatingState._suppressClickUntil = Date.now() + 200;
               renderSeatingWorkspace();
+            } else {
+              renderSeatingPropBar();
             }
           };
           window.addEventListener("pointermove", onMove);
           window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onUp);
         });
-        if (!chart.locked) {
+        if (!readOnly) {
           const erh = node("span", "seating-resize-handle");
           erh.title = "拖动调整独立座宽与高";
           erh.addEventListener("pointerdown", (ev) => {
@@ -10827,6 +11443,7 @@
             seatingState.selectedSeat = null;
             const rect = stage.getBoundingClientRect();
             const startX = ev.clientX, startY = ev.clientY;
+            const origX = Number(es.x) || 0, origY = Number(es.y) || 0;
             const origW = seatingClamp(Number(es.w) || 13, 6, 35);
             const origH = seatingClamp(Number(es.h) || 10.5, 5, 25);
             let moved = false;
@@ -10836,14 +11453,30 @@
               const dh = ((me.clientY - startY) / rect.height) * 100;
               if (!moved && (Math.abs(dw) > 0.4 || Math.abs(dh) > 0.4)) { pushSeatingUndo(); moved = true; }
               if (moved) {
-                es.w = seatingRound1(seatingClamp(origW + dw, 6, 35));
-                es.h = seatingRound1(seatingClamp(origH + dh, 5, 25));
-                esEl.style.width = `${es.w}%`; esEl.style.height = `${es.h}%`;
+                if (flipped) {
+                  const maxW = Math.min(35, Math.max(6, origX + origW));
+                  const maxH = Math.min(25, Math.max(5, origY + origH));
+                  const nextW = seatingRound1(seatingClamp(origW + dw, 6, maxW));
+                  const nextH = seatingRound1(seatingClamp(origH + dh, 5, maxH));
+                  es.w = nextW;
+                  es.h = nextH;
+                  es.x = seatingRound1(seatingClamp(origX - (nextW - origW), 0, Math.min(94, Math.max(0, 100 - nextW))));
+                  es.y = seatingRound1(seatingClamp(origY - (nextH - origH), 0, Math.min(94, Math.max(0, 100 - nextH))));
+                } else {
+                  es.w = seatingRound1(seatingClamp(origW + dw, 6, 35));
+                  es.h = seatingRound1(seatingClamp(origH + dh, 5, 25));
+                  es.x = seatingRound1(seatingClamp(origX, 0, Math.min(94, Math.max(0, 100 - es.w))));
+                  es.y = seatingRound1(seatingClamp(origY, 0, Math.min(94, Math.max(0, 100 - es.h))));
+                }
+                const nv = transformExtraSeatForView(es, flipped);
+                esEl.style.left = `${nv.x}%`; esEl.style.top = `${nv.y}%`;
+                esEl.style.width = `${nv.w}%`; esEl.style.height = `${nv.h}%`;
               }
             };
             const onUp = () => {
               window.removeEventListener("pointermove", onMove);
               window.removeEventListener("pointerup", onUp);
+              window.removeEventListener("pointercancel", onUp);
               if (moved) {
                 seatingState._suppressClickUntil = Date.now() + 200;
                 renderSeatingWorkspace();
@@ -10851,6 +11484,7 @@
             };
             window.addEventListener("pointermove", onMove);
             window.addEventListener("pointerup", onUp);
+            window.addEventListener("pointercancel", onUp);
           });
           esEl.append(erh);
         }
@@ -10871,7 +11505,7 @@
     // ==================== 云端保存 / 新建 / 历史管理 ====================
     async function saveSeatingChart() {
       const chart = seatingState.workingChart;
-      if (!chart || !state.classData) return false;
+      if (!chart || !state.classData || seatingState.saving) return false;
       if (chart.locked && !chart._unsavedNew) {
         toast("已锁定的历史座位表请先解锁再保存");
         return false;
@@ -10887,7 +11521,7 @@
         state.classData.currentSeatingChartId = clean.id;
         seatingState.workingChart = JSON.parse(JSON.stringify(clean));
         seatingState.dirty = false;
-        try { localStorage.setItem("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId })); } catch {}
+        safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
         renderSeatingWorkspace();
         toast("座位表已保存到本地演示环境");
         return true;
@@ -10895,6 +11529,9 @@
       const isNew = Boolean(chart._unsavedNew) || !(state.classData.seatingCharts || []).some((c) => c.id === chart.id);
       const payloadChart = JSON.parse(JSON.stringify(chart));
       delete payloadChart._unsavedNew;
+      seatingState.saving = true;
+      const saveBtn = $("seatingSaveBtn");
+      if (saveBtn) saveBtn.disabled = true;
       try {
         const res = await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/seating`, {
           method: isNew ? "POST" : "PUT",
@@ -10915,14 +11552,25 @@
         toast("座位表已保存到云端");
         return true;
       } catch (err) {
-        if (err.status === 409 && err.details?.class) {
-          state.classData = err.details.class;
-          state.etag = err.details.etag || state.etag;
+        if (err.status === 409) {
+          if (err.details?.class) {
+            state.classData = err.details.class;
+            state.etag = err.details.etag || state.etag;
+          } else {
+            try {
+              const refreshed = await api(`/api/classes/${encodeURIComponent(state.classData.classId)}`);
+              state.classData = refreshed.body.data.class;
+              state.etag = refreshed.etag || refreshed.body.etag;
+            } catch {}
+          }
           toast("班级数据已有新保存，请再次点击保存座位表");
         } else {
           toast(`保存座位表失败：${err.message}`);
         }
         return false;
+      } finally {
+        seatingState.saving = false;
+        if (saveBtn) saveBtn.disabled = false;
       }
     }
     function openNewSeatingChartDialog(defaultMode = "layout-only", baseChart = null) {
@@ -10964,6 +11612,25 @@
           chartPayload.seatTags = {};
           chartPayload.rosterSnapshot = {};
           chartPayload.extraSeats = (chartPayload.extraSeats || []).map((e) => ({ ...e, studentId: null, seatTag: "" }));
+        } else {
+          const activeStuIds = new Set(active(state.classData?.students || []).map((s) => s.id));
+          const filteredAssignments = {};
+          for (const [k, sid] of Object.entries(chartPayload.assignments || {})) {
+            if (activeStuIds.has(sid)) filteredAssignments[k] = sid;
+          }
+          chartPayload.assignments = filteredAssignments;
+          const filteredTags = {};
+          for (const [k, tag] of Object.entries(chartPayload.seatTags || {})) {
+            if (Object.prototype.hasOwnProperty.call(filteredAssignments, k)) filteredTags[k] = tag;
+          }
+          chartPayload.seatTags = filteredTags;
+          chartPayload.rosterSnapshot = {};
+          chartPayload.extraSeats = (chartPayload.extraSeats || []).map((e) => {
+            if (e.seatKind === "student" && e.studentId && !activeStuIds.has(e.studentId)) {
+              return { ...e, studentId: null, seatTag: "" };
+            }
+            return e;
+          });
         }
       }
       if (isLocalDemo) {
@@ -10976,7 +11643,8 @@
         seatingState.dirty = false;
         seatingState.undoStack = [];
         seatingState.redoStack = [];
-        try { localStorage.setItem("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId })); } catch {}
+        resetSeatingTransientModes();
+        safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
         $("newSeatingChartDialog")?.close();
         renderSeatingWorkspace();
         toast("已创建新座位表，原有座位表已自动锁定归档");
@@ -10994,6 +11662,7 @@
         seatingState.dirty = false;
         seatingState.undoStack = [];
         seatingState.redoStack = [];
+        resetSeatingTransientModes();
         $("newSeatingChartDialog")?.close();
         renderSeatingWorkspace();
         toast("已创建新座位表，原有座位表已自动锁定留档");
@@ -11003,11 +11672,26 @@
     }
     async function toggleSeatingChartLock(chartId, nextLocked) {
       if (!state.classData) return;
+      const isWorkingTarget = seatingState.workingChart?.id === chartId;
+      if (isWorkingTarget && seatingState.dirty) {
+        if (!confirm("当前座位表有未保存的修改，切换锁定状态将丢弃未保存修改并清空撤销记录，确定继续吗？")) {
+          return;
+        }
+      }
+      const clearWorkingEditingState = () => {
+        seatingState.dirty = false;
+        seatingState.undoStack = [];
+        seatingState.redoStack = [];
+        resetSeatingTransientModes();
+      };
       if (isLocalDemo) {
         const c = (state.classData.seatingCharts || []).find((x) => x.id === chartId);
         if (c) c.locked = nextLocked;
-        if (seatingState.workingChart?.id === chartId) seatingState.workingChart.locked = nextLocked;
-        try { localStorage.setItem("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId })); } catch {}
+        if (isWorkingTarget) {
+          seatingState.workingChart = c ? JSON.parse(JSON.stringify(c)) : { ...seatingState.workingChart, locked: nextLocked };
+          clearWorkingEditingState();
+        }
+        safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
         renderSeatingWorkspace();
         if ($("seatingHistoryDialog")?.open) renderSeatingHistoryList();
         toast(nextLocked ? "已锁定该座位表" : "已解锁，可编辑此座位表");
@@ -11021,8 +11705,9 @@
         });
         state.classData = res.body.data.class;
         state.etag = res.etag || res.body.etag;
-        if (seatingState.workingChart?.id === chartId) {
+        if (isWorkingTarget) {
           seatingState.workingChart = JSON.parse(JSON.stringify(res.body.data.seatingChart));
+          clearWorkingEditingState();
         }
         renderSeatingWorkspace();
         if ($("seatingHistoryDialog")?.open) renderSeatingHistoryList();
@@ -11045,6 +11730,7 @@
           seatingState.workingChart.name = chart.name;
           seatingState.workingChart.note = chart.note;
         }
+        safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
         renderSeatingWorkspace();
         renderSeatingHistoryList();
         toast("已更新座位表名称与备注");
@@ -11074,7 +11760,7 @@
       if (isLocalDemo) {
         state.classData.seatingCharts = (state.classData.seatingCharts || []).filter((c) => c.id !== chart.id);
         state.classData.currentSeatingChartId = state.classData.seatingCharts[state.classData.seatingCharts.length - 1]?.id || null;
-        try { localStorage.setItem("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId })); } catch {}
+        safeStorageSet("cloud-score:demo-seating:class-a", JSON.stringify({ seatingCharts: state.classData.seatingCharts, currentSeatingChartId: state.classData.currentSeatingChartId }));
         syncSeatingWithClassData({ resetDirty: true });
         renderSeatingHistoryList();
         toast("已删除座位表");
@@ -11101,7 +11787,7 @@
       const charts = [...(state.classData?.seatingCharts || [])].reverse();
       box.replaceChildren();
       if (!charts.length) {
-        box.append(node("div", "", "当前班级尚未保存云端座位表，点击【保存座位表】或【+ 新建座位表】即可创建。"));
+        box.append(node("div", "", "当前班级尚未保存云端座位表，点击【保存座位表】或【新建座位表】即可创建。"));
         return;
       }
       for (const c of charts) {
@@ -11110,7 +11796,7 @@
         const head = node("div", "seating-history-head");
         const seatedCount = Object.keys(c.assignments || {}).length + (c.extraSeats || []).filter((e) => e.seatKind === "student" && e.studentId).length;
         head.append(
-          node("strong", "", `${c.locked ? "🔒 " : "✏️ "}${c.name}`),
+          node("strong", "", `${c.locked ? "[已锁] " : ""}${c.name}`),
           node("span", "seating-stats-badge", `${c.rows}×${c.cols} · 已排 ${seatedCount} 人 · ${c.updatedBy || "教师"} · ${formatTime(c.updatedAt)}`)
         );
         if (c.note) item.append(head, node("div", "seating-stats-badge", `备注：${c.note}`));
@@ -11123,6 +11809,7 @@
             seatingState.dirty = false;
             seatingState.undoStack = [];
             seatingState.redoStack = [];
+            resetSeatingTransientModes();
             $("seatingHistoryDialog")?.close();
             renderSeatingWorkspace();
           }),
@@ -11257,8 +11944,17 @@
       const groupColorMap = resolveSeatingGroupColorMap({ ...chart, options: { ...(chart.options || {}), colorByGroup: colorGroup } });
       const topo = computeSeatGroupTopology({ ...chart, options: { ...(chart.options || {}), colorByGroup: colorGroup } }, groupColorMap);
       const activeGroups = active(state.classData?.groups || []).sort((a, b) => compareGroupName(a.name, b.name));
+      const legendGroupMap = new Map();
+      for (const g of activeGroups) legendGroupMap.set(g.id, { id: g.id, name: g.name, color: groupColorMap.get(g.id)?.color || null });
+      const collectChartGroup = (info) => {
+        if (!info?.groupId || legendGroupMap.has(info.groupId)) return;
+        legendGroupMap.set(info.groupId, { id: info.groupId, name: info.groupName || info.groupId, color: info.groupColor || null });
+      };
+      for (const info of topo.cellInfo.values()) collectChartGroup(info);
+      for (const info of topo.extraInfo.values()) collectChartGroup(info);
+      const legendGroups = [...legendGroupMap.values()].sort((a, b) => compareGroupName(a.name, b.name));
       const groupNumMap = new Map();
-      activeGroups.forEach((g, idx) => groupNumMap.set(g.id, SEATING_CIRCLED_NUMS[idx] || `(${idx + 1})`));
+      legendGroups.forEach((g, idx) => groupNumMap.set(g.id, SEATING_CIRCLED_NUMS[idx] || `(${idx + 1})`));
 
       const meta = metaBundle?.meta || {
         domain: seatingSchoolDomain(),
@@ -11272,7 +11968,7 @@
       const M = 18;
       const topBarH = 54;
       const footerH = 38;
-      const legendH = (showLegend && activeGroups.length > 0) ? 38 : 0;
+      const legendH = (showLegend && legendGroups.length > 0) ? 38 : 0;
       const stageX = M, stageY = M + topBarH + 10;
       const stageW = W - M * 2;
       const stageH = H - stageY - footerH - (legendH ? legendH + 8 : 0) - 10 - M;
@@ -11297,7 +11993,8 @@
       ctx.font = `600 17px ${SEATING_EXPORT_FONT_FAMILY}`;
       ctx.fillStyle = isBW ? "#000000" : "#1f4f48";
       ctx.textAlign = "right";
-      const headerRight = `${meta.domain} ｜ 教师：${meta.teacher} ｜ ${dp.dateShort} ｜ ${flipped ? "学生视角(180°)" : "讲台视角"} ｜ 已排 ${seatedTotal}/${activeStuTotal}${resCount ? ` · 预留 ${resCount}` : ""}`;
+      const seatedLabel = chart.locked ? `已排 ${seatedTotal} 人` : `已排 ${seatedTotal}/${activeStuTotal}`;
+      const headerRight = `${meta.domain} ｜ 教师：${meta.teacher} ｜ ${dp.dateShort} ｜ ${flipped ? "学生视角(180°)" : "讲台视角"} ｜ ${seatedLabel}${resCount ? ` · 预留 ${resCount}` : ""}`;
       drawText(headerRight, W - M - 18, M + topBarH / 2, 1220);
 
       // 2) 教室外框
@@ -11621,11 +12318,13 @@
           ctx.font = `bold ${rFs}px ${SEATING_EXPORT_FONT_FAMILY}`;
           drawText(`🔖 ${es.label}`, ex + ew / 2, ey + eh / 2, ew - 12);
         } else if (info) {
-          const badge = `${info.groupName ? `${isBW ? (groupNumMap.get(info.groupId) || "") + " " : ""}${info.groupName}` : ""}${es.seatTag ? `${info.groupName ? " · " : ""}${es.seatTag}` : ""}`;
+          const showGrpBadge = chart.options?.showGroupNameOnSeat !== false && Boolean(info.groupName);
+          const badge = `${showGrpBadge ? `${isBW ? (groupNumMap.get(info.groupId) || "") + " " : ""}${info.groupName}` : ""}${es.seatTag ? `${showGrpBadge ? " · " : ""}${es.seatTag}` : ""}`;
           const showTopLabel = Boolean(es.label && es.label !== "独立座" && es.label !== "讲台旁");
           const topRes = showTopLabel ? 20 : 6;
-          const botRes = badge ? 26 : 6;
-          const availH = Math.max(24, eh - topRes - botRes - 4);
+          const scoreRes = showScores ? 20 : 0;
+          const botRes = (badge ? 24 : 0) + scoreRes + 6;
+          const availH = Math.max(22, eh - topRes - botRes - 4);
           const nameColor = isBW ? "#000000" : (colorGroup && info.groupColor ? buildGroupColorPalette(info.groupColor, false).text : "#0f172a");
           if (showTopLabel) {
             ctx.fillStyle = isBW ? "#000000" : "#64748b";
@@ -11636,7 +12335,12 @@
           if (badge) {
             ctx.font = `bold 14px ${SEATING_EXPORT_FONT_FAMILY}`;
             ctx.fillStyle = "#000000";
-            drawText(badge, ex + ew / 2, ey + eh - 14, ew - 10);
+            drawText(badge, ex + ew / 2, ey + eh - (showScores ? 32 : 14), ew - 10);
+          }
+          if (showScores) {
+            ctx.font = `bold 14px ${SEATING_EXPORT_FONT_FAMILY}`;
+            ctx.fillStyle = isBW ? "#000000" : "#475569";
+            drawText(`${info.score > 0 ? "+" : ""}${formatScore(info.score)} 分`, ex + ew / 2, ey + eh - 12, ew - 10);
           }
         } else {
           ctx.fillStyle = isBW ? "#555555" : "#94a3b8";
@@ -11656,9 +12360,9 @@
         ctx.fillStyle = isBW ? "#000000" : "#334155";
         drawText("小组图例：", lx, ly);
         lx += 82;
-        for (const g of activeGroups) {
+        for (const g of legendGroups) {
           if (lx > W - M - 130) break;
-          const gc = groupColorMap.get(g.id)?.color || "#176b61";
+          const gc = groupColorMap.get(g.id)?.color || g.color || "#176b61";
           const label = `${isBW ? (groupNumMap.get(g.id) || "") + " " : ""}${g.name}`;
           if (!isBW) {
             ctx.fillStyle = gc;
@@ -11721,6 +12425,8 @@
       return seatingState.lastExportInfo;
     }
     var seatingPrintSession = null;
+    var seatingPrintRunSeq = 0;
+    var seatingPrintClosingDialog = false;
     function readSeatingExportOptions() {
       return {
         mode: $("seatingExportModeSelect")?.value || "color",
@@ -11752,6 +12458,7 @@
       }
       if (!session) return;
       window.removeEventListener?.("afterprint", session.onAfterPrint);
+      if (session.onFocusFallback) window.removeEventListener?.("focus", session.onFocusFallback);
       if (session.mql && session.onMediaChange) {
         if (typeof session.mql.removeEventListener === "function") session.mql.removeEventListener("change", session.onMediaChange);
         else if (typeof session.mql.removeListener === "function") session.mql.removeListener(session.onMediaChange);
@@ -11762,23 +12469,14 @@
       }
       if (session.imgEl) {
         if (typeof session.imgEl.removeAttribute === "function") session.imgEl.removeAttribute("src");
-        session.imgEl.src = "";
+        else session.imgEl.src = "";
       }
       if (typeof session.prevTitle === "string") {
         document.title = session.prevTitle;
       }
       if (reopenDialog && session.shouldReopen && seatingState.open) {
         const exportDialog = $("seatingExportDialog");
-        const knownDialogs = [
-          els.passwordDialog, els.announcementDialog, els.tutorialDialog, els.a11yDialog,
-          els.classBackupDialog, els.cloudDraftDialog, els.structureDialog, els.advSortDialog,
-          $("newSeatingChartDialog"), $("seatingHistoryDialog"), $("seatingSeatEditDialog"),
-          $("seatingWatermarkVerifyDialog"), $("batchImportStudentsDialog"), exportDialog,
-        ];
-        const hasOpenDialog = typeof document.querySelectorAll === "function"
-          ? [...document.querySelectorAll("dialog")].some((d) => Boolean(d?.open))
-          : knownDialogs.some((d) => Boolean(d?.open));
-        if (exportDialog && !exportDialog.open && !hasOpenDialog) {
+        if (exportDialog && !exportDialog.open && !hasAnyOpenDialog()) {
           exportDialog.showModal?.();
         }
       }
@@ -11794,7 +12492,9 @@
       if (!printRoot || !imgEl) {
         throw new Error("未找到打印容器");
       }
+      const runSeq = ++seatingPrintRunSeq;
       const exported = await exportSeatingChartPng(chart, exportOpts);
+      if (runSeq !== seatingPrintRunSeq) return null;
       const dataUrl = bytesToPngDataUrl(exported.pngBytes) || (typeof exported.rendered?.canvas?.toDataURL === "function" ? exported.rendered.canvas.toDataURL("image/png") : "");
       if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) {
         throw new Error("无法生成打印图像数据");
@@ -11803,6 +12503,11 @@
       imgEl.src = dataUrl;
       if (typeof imgEl.decode === "function") {
         try { await imgEl.decode(); } catch {}
+      }
+      if (runSeq !== seatingPrintRunSeq) {
+        if (typeof imgEl.removeAttribute === "function") imgEl.removeAttribute("src");
+        else imgEl.src = "";
+        return null;
       }
       const prevTitle = typeof document.title === "string" ? document.title : "";
       const pageStyle = document.createElement("style");
@@ -11814,16 +12519,23 @@
       document.title = String(exported.filename || "座位表").replace(/\.png$/i, "");
       const exportDialog = $("seatingExportDialog");
       const shouldReopen = Boolean(exportDialog?.open);
-      if (shouldReopen) exportDialog.close?.();
+      if (shouldReopen) {
+        seatingPrintClosingDialog = true;
+        try { exportDialog.close?.(); } finally { seatingPrintClosingDialog = false; }
+      }
       let sawPrintMedia = false;
       const onAfterPrint = () => cleanupSeatingPrintState({ reopenDialog: true });
       const onMediaChange = (ev) => {
         if (ev?.matches) sawPrintMedia = true;
         else if (sawPrintMedia) cleanupSeatingPrintState({ reopenDialog: true });
       };
+      const onFocusFallback = () => {
+        if (seatingPrintSession) cleanupSeatingPrintState({ reopenDialog: true });
+      };
       const mql = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
-      seatingPrintSession = { prevTitle, pageStyle, imgEl, shouldReopen, onAfterPrint, mql, onMediaChange };
+      seatingPrintSession = { prevTitle, pageStyle, imgEl, shouldReopen, onAfterPrint, onFocusFallback, mql, onMediaChange };
       window.addEventListener?.("afterprint", onAfterPrint);
+      window.addEventListener?.("focus", onFocusFallback);
       if (mql) {
         if (typeof mql.addEventListener === "function") mql.addEventListener("change", onMediaChange);
         else if (typeof mql.addListener === "function") mql.addListener(onMediaChange);
@@ -11831,6 +12543,10 @@
       try {
         if (typeof requestAnimationFrame === "function") {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        if (runSeq !== seatingPrintRunSeq) {
+          cleanupSeatingPrintState({ reopenDialog: false });
+          return null;
         }
         window.print();
         return { filename: exported.filename, dataUrl, exported };
@@ -11860,10 +12576,17 @@
         srcNote.style.padding = "2px 4px";
         container.append(srcNote);
       }
-      const buildLayerCard = (title, hit, rows, missMsg) => {
-        const card = node("div", `wm-layer-card ${hit ? "is-hit" : "is-miss"}`);
-        card.append(node("strong", "", `${hit ? "✅ " : "⚪ "}${title}：${hit ? "已命中" : "未命中"}`));
-        if (hit) {
+      const integrity = report.integrity || analyzeSeatingWatermarkIntegrity(report);
+      if (integrity.hasWarning) {
+        const banner = node("div", "wm-conflict-banner", `完整性与跨层一致性告警：\n${integrity.warnings.map((w, i) => `${i + 1}. ${w}`).join("\n")}`);
+        container.append(banner);
+      }
+      const buildLayerCard = (title, status, rows, missMsg) => {
+        const cls = status === "hit" ? "is-hit" : status === "warn" ? "is-warn" : "is-miss";
+        const label = status === "hit" ? "已命中" : status === "warn" ? "已命中（完整性校验异常）" : "未命中";
+        const card = node("div", `wm-layer-card ${cls}`);
+        card.append(node("strong", "", `${title}：${label}`));
+        if (status !== "miss") {
           const kv = node("div", "wm-kv-grid");
           for (const [k, v] of rows) {
             kv.append(node("span", "wm-kv-k", k), node("span", "wm-kv-v", v));
@@ -11887,19 +12610,19 @@
       container.append(
         buildLayerCard(
           "Layer 1 · PNG 原生 iTXt 元数据",
-          report.layer1.hit,
-          report.layer1.hit ? metaRows(report.layer1.meta, [["完整性校验", `CRC32 正常 · SHA-256 ${report.layer1.shaValid ? "通过 (" + report.layer1.meta.sha + ")" : "不匹配"}`]]) : [],
+          report.layer1.hit ? (report.layer1.shaValid ? "hit" : "warn") : "miss",
+          report.layer1.hit ? metaRows(report.layer1.meta, [["完整性校验", `CRC32 正常 · SHA-256 ${report.layer1.shaValid ? "通过 (" + report.layer1.meta.sha + ")" : "不匹配（疑似篡改）"}`]]) : [],
           report.layer1.reason
         ),
         buildLayerCard(
           "Layer 2 · 像素域 7 副本 LSB 暗水印",
-          report.layer2.hit,
-          report.layer2.hit ? metaRows(report.layer2.meta, [["完整性校验", `CRC32 正常 · SHA-256 ${report.layer2.shaValid ? "通过" : "不匹配"}（${report.layer2.copies} 副本多数表决）`]]) : [],
+          report.layer2.hit ? (report.layer2.shaValid ? "hit" : "warn") : "miss",
+          report.layer2.hit ? metaRows(report.layer2.meta, [["完整性校验", `CRC32 正常 · SHA-256 ${report.layer2.shaValid ? "通过" : "不匹配（疑似篡改）"}（${report.layer2.copies} 副本多数表决）`]]) : [],
           report.layer2.reason
         ),
         buildLayerCard(
           "Layer 3 · 周期扩频抗缩放/压缩/裁切暗水印（导图 v2）",
-          report.layer3.hit,
+          report.layer3.hit ? "hit" : "miss",
           report.layer3.hit ? [
             ["学校站点", report.layer3.domain || "—"],
             ["操作教师", report.layer3.teacher || "—"],
@@ -11914,7 +12637,7 @@
         ),
         buildLayerCard(
           "Layer 4 · 网页防截屏周期扩频暗水印（抗缩放/裁切 v2）",
-          Boolean(report.layer4?.hit),
+          report.layer4?.hit ? "hit" : "miss",
           report.layer4?.hit ? [
             ["学校站点", report.layer4.domain || "—"],
             ["操作教师", report.layer4.teacher || "—"],
@@ -11961,36 +12684,63 @@
         container.append(revealCard);
       }
     }
+    const SEATING_WM_MAX_FILE_BYTES = 25 * 1024 * 1024;
+    const SEATING_WM_MAX_SIDE = 6000;
+    const SEATING_WM_MAX_PIXELS = 16_000_000;
+    function assertSeatingWmImageDimensions(w, h) {
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) {
+        throw new Error("图片尺寸无效。");
+      }
+      if (Math.max(w, h) > SEATING_WM_MAX_SIDE || w * h > SEATING_WM_MAX_PIXELS) {
+        throw new Error(`图片分辨率过高（${w}×${h}），超过安全上限（单边 ${SEATING_WM_MAX_SIDE} 像素且总计 1600 万像素），请缩放或裁剪后重试。`);
+      }
+    }
     async function decodeImageFileToImageData(file) {
+      if (file && Number(file.size) > SEATING_WM_MAX_FILE_BYTES) {
+        throw new Error("图片文件过大（上限 25 MB），请压缩或裁剪后重试。");
+      }
       const buf = new Uint8Array(await file.arrayBuffer());
       let imageData = null;
       if (typeof createImageBitmap === "function") {
+        let bmp = null;
         try {
-          const bmp = await createImageBitmap(file);
+          bmp = await createImageBitmap(file);
+          assertSeatingWmImageDimensions(bmp.width, bmp.height);
           const c = document.createElement("canvas");
           c.width = bmp.width; c.height = bmp.height;
           const cx = c.getContext("2d");
           cx.drawImage(bmp, 0, 0);
           imageData = cx.getImageData(0, 0, bmp.width, bmp.height);
-          bmp.close?.();
-        } catch {}
+        } catch (err) {
+          if (err && /分辨率过高|图片尺寸无效/.test(err.message || "")) throw err;
+        } finally {
+          bmp?.close?.();
+        }
       }
-      if (!imageData && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      if (!imageData && typeof FileReader === "function" && typeof Image === "function") {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("无法读取图片文件"));
+          reader.readAsDataURL(file);
+        });
         imageData = await new Promise((resolve, reject) => {
           const img = new Image();
-          const u = URL.createObjectURL(file);
           img.onload = () => {
             try {
+              const w = img.naturalWidth || img.width;
+              const h = img.naturalHeight || img.height;
+              assertSeatingWmImageDimensions(w, h);
               const c = document.createElement("canvas");
-              c.width = img.naturalWidth || img.width;
-              c.height = img.naturalHeight || img.height;
+              c.width = w;
+              c.height = h;
               const cx = c.getContext("2d");
               cx.drawImage(img, 0, 0);
-              resolve(cx.getImageData(0, 0, c.width, c.height));
-            } catch (e) { reject(e); } finally { URL.revokeObjectURL(u); }
+              resolve(cx.getImageData(0, 0, w, h));
+            } catch (e) { reject(e); }
           };
-          img.onerror = () => { URL.revokeObjectURL(u); reject(new Error("无法读取图片像素")); };
-          img.src = u;
+          img.onerror = () => reject(new Error("无法读取图片像素"));
+          img.src = dataUrl;
         });
       }
       return { pngBytes: buf, imageData };
@@ -12041,9 +12791,11 @@
         splitter?.classList.remove("is-dragging");
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     });
     $("seatingChartSelect")?.addEventListener("change", (ev) => {
       const targetId = ev.target.value;
@@ -12057,7 +12809,7 @@
       seatingState.dirty = false;
       seatingState.undoStack = [];
       seatingState.redoStack = [];
-      seatingState.selectedProp = null;
+      resetSeatingTransientModes();
       renderSeatingWorkspace();
     });
     $("seatingNewChartBtn")?.addEventListener("click", () => openNewSeatingChartDialog("layout-only"));
@@ -12094,6 +12846,7 @@
     $("seatingScoreScopeStudent")?.addEventListener("click", () => {
       seatingState.scoreScope = "student";
       seatingState.quickPlaceGroupId = null;
+      seatingState.highlightGroupId = null;
       if (state.scope !== "student") {
         state.scope = "student";
         restoreAdvSort();
@@ -12102,6 +12855,7 @@
     });
     $("seatingScoreScopeGroup")?.addEventListener("click", () => {
       seatingState.scoreScope = "group";
+      seatingState.highlightGroupId = null;
       if (state.scope !== "group") {
         state.scope = "group";
         restoreAdvSort();
@@ -12124,7 +12878,8 @@
       toggleSort(targetField, false);
       const isAdv = Boolean(state.advSort?.active && state.advSort.rules?.length === 1 && state.advSort.rules[0].field === targetField);
       if (isAdv) {
-        toast(state.advSort.rules[0].dir === "asc" ? "已按总分升序排列（高级排序 · 同分拼音 A-Z 保底）" : "已按总分降序排列（高级排序 · 同分拼音 A-Z 保底）");
+        const tieLabel = state.scope === "group" ? "同分组名自然序保底" : "同分拼音 A-Z 保底";
+        toast(state.advSort.rules[0].dir === "asc" ? `已按总分升序排列（高级排序 · ${tieLabel}）` : `已按总分降序排列（高级排序 · ${tieLabel}）`);
       } else {
         toast("已恢复默认录入顺序");
       }
@@ -12138,7 +12893,10 @@
       const chart = seatingState.workingChart;
       const nextRows = seatingClamp(Math.round(Number($("seatingRowsInput")?.value) || chart.rows), 1, 15);
       const nextCols = seatingClamp(Math.round(Number($("seatingColsInput")?.value) || chart.cols), 1, 16);
-      if (nextRows === chart.rows && nextCols === chart.cols) return;
+      if (nextRows === chart.rows && nextCols === chart.cols) {
+        syncSeatingCanvasControls();
+        return;
+      }
       const croppedStudents = Object.entries(chart.assignments || {}).filter(([k]) => {
         const [r, c] = k.split("_").map(Number);
         return r >= nextRows || c >= nextCols;
@@ -12379,8 +13137,11 @@
       renderSeatingWorkspace();
     });
     $("seatingExportBtn")?.addEventListener("click", () => openSeatingExportDialog(seatingState.workingChart));
-    $("seatingExportCloseBtn")?.addEventListener("click", () => $("seatingExportDialog")?.close());
-    $("seatingExportCancelBtn")?.addEventListener("click", () => $("seatingExportDialog")?.close());
+    $("seatingExportCloseBtn")?.addEventListener("click", () => { seatingPrintRunSeq += 1; $("seatingExportDialog")?.close(); });
+    $("seatingExportCancelBtn")?.addEventListener("click", () => { seatingPrintRunSeq += 1; $("seatingExportDialog")?.close(); });
+    $("seatingExportDialog")?.addEventListener("close", () => {
+      if (!seatingPrintClosingDialog) seatingPrintRunSeq += 1;
+    });
     $("seatingExportConfirmBtn")?.addEventListener("click", async () => {
       const chart = seatingState.exportTargetChart || seatingState.workingChart;
       if (!chart) return;
@@ -12431,28 +13192,53 @@
       }
     });
     let seatingLastWmFile = null;
+    let seatingWmVerifySeq = 0;
+    function clearSeatingWatermarkVerifyState() {
+      seatingWmVerifySeq += 1;
+      seatingLastWmFile = null;
+      const fileInput = $("seatingWmFileInput");
+      if (fileInput) fileInput.value = "";
+      const runBtn = $("seatingWmRunBtn");
+      if (runBtn) runBtn.disabled = false;
+      const box = $("seatingWmResultBox");
+      if (box) box.replaceChildren();
+    }
     async function runSeatingWatermarkVerifyFile(file, sourceDesc = "") {
       const box = $("seatingWmResultBox");
+      const runBtn = $("seatingWmRunBtn");
       if (!file) { toast("请先选择图片或按 Ctrl+V 粘贴剪贴板图片"); return; }
+      if (Number(file.size) > SEATING_WM_MAX_FILE_BYTES) {
+        const msg = "图片文件过大（上限 25 MB），请压缩或裁剪后重试。";
+        if (box) box.replaceChildren(node("div", "", `解析失败：${msg}`));
+        toast(msg);
+        return;
+      }
+      const seq = ++seatingWmVerifySeq;
       seatingLastWmFile = file;
+      if (runBtn) runBtn.disabled = true;
       if (box) box.replaceChildren(node("div", "", `${sourceDesc ? `${sourceDesc} · ` : ""}正在本地离线逐层解析 4 层暗水印，请稍候…`));
       if (typeof requestAnimationFrame === "function") await new Promise((r) => requestAnimationFrame(r));
       try {
         const decoded = await decodeImageFileToImageData(file);
+        if (seq !== seatingWmVerifySeq) return;
         const report = await verifySeatingWatermark(decoded);
+        if (seq !== seatingWmVerifySeq) return;
         const dimInfo = decoded.imageData ? `（${decoded.imageData.width}×${decoded.imageData.height}）` : "";
         renderWatermarkVerifyResult(box, report, {
           imageData: decoded.imageData,
           sourceDesc: `${sourceDesc || (file.name ? `已查验文件：${file.name}` : "已查验图片")}${dimInfo}`,
         });
       } catch (err) {
+        if (seq !== seatingWmVerifySeq) return;
         if (box) box.replaceChildren(node("div", "", `解析失败：${err.message}`));
+      } finally {
+        if (seq === seatingWmVerifySeq && runBtn) runBtn.disabled = false;
       }
     }
     $("verifyWatermarkBtn")?.addEventListener("click", () => $("seatingWatermarkVerifyDialog")?.showModal());
-    $("seatingWmVerifyCloseBtn")?.addEventListener("click", () => { seatingLastWmFile = null; $("seatingWatermarkVerifyDialog")?.close(); });
-    $("seatingWmDoneBtn")?.addEventListener("click", () => { seatingLastWmFile = null; $("seatingWatermarkVerifyDialog")?.close(); });
-    $("seatingWatermarkVerifyDialog")?.addEventListener("close", () => { seatingLastWmFile = null; });
+    $("seatingWmVerifyCloseBtn")?.addEventListener("click", () => { clearSeatingWatermarkVerifyState(); $("seatingWatermarkVerifyDialog")?.close(); });
+    $("seatingWmDoneBtn")?.addEventListener("click", () => { clearSeatingWatermarkVerifyState(); $("seatingWatermarkVerifyDialog")?.close(); });
+    $("seatingWatermarkVerifyDialog")?.addEventListener("close", () => { clearSeatingWatermarkVerifyState(); });
     $("seatingWmRunBtn")?.addEventListener("click", async () => {
       const file = $("seatingWmFileInput")?.files?.[0] || seatingLastWmFile;
       await runSeatingWatermarkVerifyFile(file);
@@ -12481,6 +13267,8 @@
         return;
       }
       ev.preventDefault();
+      const fileInput = $("seatingWmFileInput");
+      if (fileInput) fileInput.value = "";
       runSeatingWatermarkVerifyFile(pastedFile, "已从剪贴板粘贴图片");
     });
 

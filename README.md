@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="https://github.com/mayunqing1230/Cloud-Score"><img src="https://img.shields.io/badge/GitHub-mayunqing1230%2FCloud--Score-blue?logo=github" alt="GitHub Repo"></a>
-  <img src="https://img.shields.io/badge/Version-v1.19.3-brightgreen.svg" alt="Version: v1.19.3">
+  <img src="https://img.shields.io/badge/Version-v1.20.0-brightgreen.svg" alt="Version: v1.20.0">
   <img src="https://img.shields.io/badge/Architecture-Serverless%20%7C%204--Files-orange.svg" alt="Serverless">
-  <img src="https://img.shields.io/badge/Tests-98%2F98%20Pass-success.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-114%2F114%20Pass-success.svg" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
 </p>
 
@@ -74,7 +74,7 @@
 - **专为更换 Cloudflare 账号、新建 Pages 与新 R2 存储桶打造**：
   - 管理员后台新增独立顶栏入口【全站迁移】（与【数据备份与快照】完全分离，不影响日常回滚习惯），支持一键将整座站点的完整数据打包迁移至全新 Cloudflare 账号下的新 Pages + 新 R2，或镜像重建到目标 R2。
 - **全站资产零遗漏打包（含根密钥与熵源生态）**：
-  - 完整包含 `system/catalog.json`（含 `security.backupMasterKey` 备份加密根密钥、全部教师账号及原 PBKDF2 密码哈希、有效与已归档班级目录、密码安全策略）、`system/announcement.json`（系统公告与版本时间线）、`system/snapshots.json` 与 `snapshots/{snapshotId}.json`（管理员全局快照）、全部 `classes/{classId}.json`（含已归档班级）、班级云快照 `classes/{classId}_snapshots.json` 与 `classes/snapshots/{classId}_{snapshotId}.json`，以及 7 天内未过期的教师云草稿 `drafts/{classId}_{username}.json`；
+  - 完整包含 `system/catalog.json`（含 `security.backupMasterKey` 备份加密根密钥、全部教师账号及原 PBKDF2 密码哈希、有效与已归档班级目录、密码安全策略）、`system/announcement.json`（系统公告与版本时间线）、`system/snapshots.json` 与 `snapshots/{snapshotId}.json`（管理员全局快照）、全部 `classes/{classId}.json`（含已归档班级）、班级云快照 `classes/{classId}_snapshots.json` 与 `classes/snapshots/{classId}_{snapshotId}.json`，以及 7 天内未过期的教师云草稿 `drafts/{classId}/{username}.json`（同时兼容读取并规范迁移历史 `drafts/{classId}_{username}.json`）；
   - 导出初始化阶段自动锁定或生成 `backupMasterKey`，确保迁移到全新 R2 后，教师以往本地导出的 `.csbak` 班级加密备份**依然可直接解密恢复**，全校教师无需重置密码即可继续使用原密码登录。
 - **高敏环境隔离与默认口令加密封装（`.csmigrate v2`）**：
   - 默认生成高强度加密单文件 **`.csmigrate`**（`CompressionStream("gzip")` 压缩 + `PBKDF2-SHA-256` 200,000 次迭代 + `AES-256-GCM` 认证加密；`v1.16.0` 升级为 `cloud-score-site-migration-enc-v2` 全元数据 GCM AAD 绑定，导入端向下兼容历史 `v1`），高级选项支持切换导出明文 `.json`（`cloud-score-site-migration-v1`，导入强制校验每项对象合法 64 位 SHA-256，**已完成真实跨站迁移实测通过**）；
@@ -113,7 +113,7 @@
   - 离开即时抢救：监听 `visibilitychange` 与 `pagehide` 事件，在载荷 `<= 60 KB` 时启用 `fetch` 的 `keepalive: true` 保证切屏或关机瞬间未保存草稿（含撤销归零后的清空指令）可靠上云；
   - 7 天自动过期策略：逾期草稿视为失效并自动丢弃清理。
 - **多教师与跨设备物理隔离**：
-  - R2 专属隔离路径：`drafts/${classId}_${username}.json`，一人一档彻底物理隔离；
+  - R2 专属斜杠隔离路径：`drafts/{classId}/{username}.json`（`v1.20.0` 起彻底杜绝含下划线的 `classId`/`username` 键名歧义碰撞，并自动兼容清理旧版 `drafts/{classId}_{username}.json`），一人一档彻底物理隔离；
   - 班级内多位教师同时打分互不干扰；同一位教师在办公室与教室多设备切换时无缝同步暂存草稿。
 - **居中模态恢复与防误触确认**：
   - 教师进入班级时若探测到有效云草稿，按启动串行队列居中弹出 `<dialog id="cloudDraftDialog">`，清晰呈现草稿保存时间与修改单元格项数；若本机已有更新的本地草稿，自动展示双时间戳对比警示防盲目覆盖，恢复时自动切换至草稿所属期次并核验结构版本；
@@ -152,7 +152,7 @@
 - **云端快照与单时间线分阶段回滚（适配 20 班满编与 Workers 免费版 50 子请求上限）**：
   - 管理员在后台专属【💾 数据备份与快照】视图中随时手动拍摄命名快照，支持快照列表浏览、备注修改与快照删除；
   - 自动记录系统全量数据（教师账号、班级结构、全期次积分、密码策略、系统公告与更新日志）及班级/学生/教师/期次统计；
-  - 回滚采用 5 阶段分批引擎（`/api/admin/snapshots` 自动急救快照 → `/api/admin/restore/{prepare,batch,cleanup,commit}`，每请求子请求严格 ≤ 30，支持进度条实时反馈）：回滚前**强制自动拍摄 `[系统自动] 覆盖前急救快照`**（FIFO 滚动保留最近 **5** 份自动急救快照，绝不影响手动快照），自动保留现网 `security.backupMasterKey`、单调递增各班版本号、统一清理目标班与孤立班云草稿及孤立班级，并通过递增 `security.sessionEpoch` 以 O(1) 即时吊销所有活动教师会话（保持当前管理员在线），彻底阻断旧草稿反向覆盖。
+  - 回滚采用 5 阶段分批引擎（`/api/admin/snapshots` 自动急救快照 → `/api/admin/restore/{prepare,batch,commit,cleanup}`，每请求子请求严格 ≤ 30，支持进度条实时反馈；`v1.20.0` 升级为 **先原子 `commit`、后执行 `cleanup`**，杜绝清理中途网络中断破坏现网数据）：回滚前**强制自动拍摄 `[系统自动] 覆盖前急救快照`**（FIFO 滚动保留最近 **5** 份自动急救快照，绝不影响手动快照），自动保留现网 `security.backupMasterKey`、单调递增各班版本号、清理目标班与孤立班云草稿及孤立班级，并通过递增 `security.sessionEpoch` 以 O(1) 即时吊销所有活动教师会话（保持当前管理员在线），彻底阻断旧草稿反向覆盖。
 - **本地全量 JSON 备份一键导出与覆盖导入**：
   - 零外部依赖，支持直接从网页端一键下载完整系统备份 `.json` 文件（支持导出当前数据或指定历史快照）；
   - 支持直接上传本地 `.json` 备份文件恢复覆盖当前数据，后端请求体上限放宽至 25MB（`MAX_BACKUP_BODY_BYTES`），适应全校几十个班级的大规模数据；
@@ -262,10 +262,10 @@
   - **阶梯式渐进延时**：4~5 次连续失败强制延迟 2 秒响应，6~7 次延迟 4 秒，大幅拉长自动化爆破脚本的时间成本；
   - **单 IP 宽松全局频控**：15 分钟内累计失败 60 次触发 10 分钟全局网络保护，严密防范跨账号“密码喷洒”撞库；
   - **管理端安全监控与一键解封**：管理员后台（`admin.html`）提供【🛡️ 登录安全】面板，脱敏展示受限名单（支持截断状态与批量剩余项提示），支持单项精准解封与一键解除所有锁定（单子请求批量清理）。
-- **边缘服务端门控、严格 CSP 与纵深加固（v1.15.2–v1.16.0）**：
-  - `_worker.js` 在边缘优先对 `/admin*`、`/teacher*` 实施服务端会话与角色拦截（未登录直跳 `/login.html`、跨角色即时互转、本地 `?demo=1` 保留预览）；CLI 部署（`npm run deploy` 与 `wrangler.toml.example`）强制构建并发布 `release/`，杜绝绕过 `_worker.js` 边缘防护；
-  - 全部静态页面统一下发 HTTP `Content-Security-Policy`（含内联脚本 SHA-256 哈希与 `frame-ancestors 'none'; object-src 'none'`）、`Cache-Control: no-store, no-cache, must-revalidate`、`Cross-Origin-Opener-Policy: same-origin`、`X-Frame-Options: DENY`；
-  - Cookie 强制启用 `HttpOnly; SameSite=Strict; Secure; Path=/`（生产环境使用 `__Host-` 前缀）；所有写接口均采用恒定时间 `async assertCsrf` 与精确同源校验；教师账号绑定不可预测唯一 `uid` 与 `security.sessionEpoch` 杜绝删号同名重建会话复活与旧草稿继承；教师改密强制先验原密、5 次错密自动吊销会话、禁止新旧同密并同步刷新 CSRF；`.csbak` 强制 `v2` AES-GCM 元数据 AAD 认证防篡改。
+- **边缘服务端门控、严格 CSP 与纵深加固（v1.15.2–v1.20.0）**：
+  - `_worker.js` 在边缘优先对生产环境 `*.pages.dev` 非 API 页面路由直返 `421`（零 R2 访问）、对非 API 的非 `GET/HEAD` 请求直返 `405`（附带 `Allow: GET, HEAD`），并对 `/admin*`、`/teacher*` 实施服务端会话与角色拦截（未登录直跳 `/login.html`、跨角色即时互转、R2 瞬时 5xx 故障保留合法 Cookie 绝不误踢在线用户、本地 `?demo=1` 保留预览）；CLI 部署（`npm run deploy` 与 `wrangler.toml.example`）强制构建并发布 `release/`，杜绝绕过 `_worker.js` 边缘防护；
+  - 全部静态页面统一下发 HTTP `Content-Security-Policy`（含内联脚本 SHA-256 哈希与 `frame-ancestors 'none'; object-src 'none'`）、`Cache-Control: no-store, no-cache, must-revalidate`、`Cross-Origin-Opener-Policy: same-origin`、`Cross-Origin-Resource-Policy: same-origin`、`X-Frame-Options: DENY`；
+  - Cookie 强制启用 `HttpOnly; SameSite=Strict; Secure; Path=/`（生产环境使用 `__Host-` 前缀）；所有写接口均采用恒定时间 `async assertCsrf` 与精确同源校验；教师账号绑定不可预测唯一 `uid` 与 `security.sessionEpoch` 杜绝删号同名重建会话复活与旧草稿继承；教师改密强制先验原密、5 次错密自动吊销会话、禁止新旧同密并同步刷新 CSRF；`.csbak` 强制 `v2` AES-GCM 元数据 AAD 认证防篡改；生产部署建议同步启用 Cloudflare WAF 对 `/api/auth/login` 的边缘限流规则。
 
 ---
 
@@ -293,7 +293,7 @@ snapshots/{snapshotId}.json    # 管理员云端快照完整实体正文（全�
 classes/{classId}.json         # 班级稳定结构（含 group.color）、期次、个人积分与小组共同荣誉（p_sys_group_honor）、云端多套座位表（seatingCharts，上限 30 套）、修订号与变更回执
 classes/{classId}_snapshots.json # 班级云端快照索引（手动快照配额10个、自动急救快照FIFO保留2个）
 classes/snapshots/{classId}_{snapshotId}.json # 班级快照数据实体（结构、期次与全期积分矩阵）
-drafts/{classId}_{username}.json # 教师私有云端草稿暂存（一人一档物理隔离，7天自动过期）
+drafts/{classId}/{username}.json # 教师私有云端草稿暂存（斜杠路径一人一档隔离，7天自动过期；兼容读取旧版 drafts/{classId}_{username}.json）
 sessions/{tokenHash}.json      # 不透明会话、角色权限、教师 uid、CSRF 凭证、sessionEpoch 与固定过期时间
 captchas/used_{jti}.json       # 无状态 HMAC 验证码验签通过后单次防重放标记（GET 零写入）
 guards/acc_{hash}.json         # IP + 账号组合键失败计数、冷却锚点与 2 分钟冷静锁定记录
@@ -313,7 +313,7 @@ guards/ip_{hash}.json          # 单 IP 全局宽松频控记录（15 分钟 60 
 
 | 维度 | 建议指标 / 边界 | 说明 |
 | :--- | :--- | :--- |
-| **有效班级数量** | 最多 20 个班级 | 支持年级多班并行管理 |
+| **班级数量** | 有效班级最多 20 个；总班级（含已归档）硬上限 35 个 | 支持年级多班并行管理，`MAX_TOTAL_CLASSES = 35` 严守 Workers 免费版 50 子请求安全裕度 |
 | **教师账号数量** | 最多 100 个教师 | 支持多对多权限交叉绑定 |
 | **每班学生容量** | 最多 100 名学生 | 满足超大班额教学需要 |
 | **每班评分项目** | 最多 30 个项目 | 自定义德智体美劳等多维度考评（另内置固定项【小组共同荣誉】不占用配额） |
@@ -357,10 +357,12 @@ guards/ip_{hash}.json          # 单 IP 全局宽松频控记录（15 分钟 60 
 
 4. **绑定自定义域名并初始化登录（必做）**：
    - 进入 Pages 项目的 **Custom domains（自定义域名）** 标签页，绑定你自己的域名（如 `https://score.yourdomain.com`）并等待 DNS 与 SSL 生效；
-   - **请务必仅通过已绑定的自定义域名访问系统**（生产环境下直接访问默认 `*.pages.dev` 域名的 API 请求会按安全策略返回 `421 CUSTOM_DOMAIN_REQUIRED`，页面亦会提示切换自定义域名）；
+   - **请务必仅通过已绑定的自定义域名访问系统**（生产环境下直接访问默认 `*.pages.dev` 域名的 API 与页面请求均会按安全策略返回 `421` 且不触发 R2 访问）；
    - 打开 `https://score.yourdomain.com`，系统将自动跳转至 `/login.html`；
    - 账号输入 `admin`，密码输入你在 Secret 中配置的 `ADMIN` 密码，计算数学题即可进入管理后台建班、添加教师、设置密码策略。
-   - **可选推荐（R2 自动清理规则）**：在 Cloudflare R2 存储桶 **Settings $\rightarrow$ Object lifecycle rules** 中为 `captchas/`、`guards/`、`sessions/` 配置 **1 天自动过期删除**，保持桶内零临时碎片累积。
+   - **可选推荐（R2 自动清理规则与 Cloudflare WAF 登录限流）**：
+     - 在 Cloudflare R2 存储桶 **Settings $\rightarrow$ Object lifecycle rules** 中为 `captchas/`、`guards/`、`sessions/` 配置 **1 天自动过期删除**，保持桶内零临时碎片累积；
+     - 在自定义域名对应的 Cloudflare **Security $\rightarrow$ WAF $\rightarrow$ Rate limiting rules** 中，针对 `URI Path equals /api/auth/login` 配置边缘限流规则（如单 IP 每分钟 15–20 次），与应用层账号冷静锁形成边缘 + 应用双层防爆破防线。
 
 ---
 
@@ -414,8 +416,8 @@ guards/ip_{hash}.json          # 单 IP 全局宽松频控记录（15 分钟 60 
   3. 使用新 `ADMIN` 口令通过新站点的**自定义域名**登录 `/admin.html` $\rightarrow$ **🌐 全站迁移**，上传 `.csmigrate` 并输入迁移口令解密，确认体检对比无误后提交导入（支持全新空 R2 直接初始化，也支持非空 R2 全量严格镜像覆盖；传输已内置免费版分片、`429/5xx` 自动退避重试与二分降批容错）。迁移完成后全校教师可直接用原密码登录，历史 `.csbak` 班级备份文件仍可继续解密。
 
 ### Q7: 打开 `*.pages.dev` 域名时提示“请通过已绑定的自定义域名访问系统”或返回 `421`？
-- **排查原因**：为防范他人通过默认 `*.pages.dev` 或预览域名绕过自有域名的 Cloudflare WAF / 访问策略，系统在生产环境默认阻止非本地回环对 `*.pages.dev` 的 `/api/*` 请求（返回 `421 CUSTOM_DOMAIN_REQUIRED`）。
-- **解决方案**：在 Cloudflare Pages 的 **Custom domains** 中绑定你自己的域名，并统一使用该自定义域名访问系统即可正常加载验证码与登录；同时建议在 R2 存储桶配置 `captchas/`、`guards/`、`sessions/` 的 **1 天生命周期自动删除规则**。
+- **排查原因**：为防范他人通过默认 `*.pages.dev` 或预览域名绕过自有域名的 Cloudflare WAF / 访问策略，系统在生产环境默认拦截非本地回环对 `*.pages.dev` 的 `/api/*` 与页面请求（均返回 `421`，且零 R2 访问）。
+- **解决方案**：在 Cloudflare Pages 的 **Custom domains** 中绑定你自己的域名，并统一使用该自定义域名访问系统即可正常加载验证码与登录；同时建议在 R2 存储桶配置 `captchas/`、`guards/`、`sessions/` 的 **1 天生命周期自动删除规则**，并在自定义域名下配置 **Cloudflare WAF Rate Limiting** 规则保护 `/api/auth/login` 接口。
 
 ### Q8: 【小组共同荣誉】是如何计入小组总分与个人总分的？自定义小组颜色和视觉无障碍冲突吗？
 - **计分口径**：`小组总分` = 组内全部在用成员的个人评分总和 + `小组共同荣誉`（**只计 1 次，不会按组员人数重复翻倍**；已归档学生不计入）；`个人总分` = 该生个人各评分项目总和 + 当前所属小组的 `小组共同荣誉`（未分组学生记 `0`）。即使在【个人积分】页取消勾选隐藏【小组共同荣誉】列，该分数也仍会准确计入【个人总分】。
@@ -427,7 +429,24 @@ guards/ip_{hash}.json          # 单 IP 全局宽松频控记录（15 分钟 60 
 
 ---
 
-## v1.19.3 核心更新亮点（2026-12-08）
+## v1.20.0 核心更新亮点（2026-12-13）
+
+本版本针对整站执行了全栈安全审计与功能稳定性深度排查，**全量闭环修复 38 项安全与功能审计发现**（覆盖 15 项安全加固与 23 项功能/边界/测试补全），严格维持 4 核心文件与零外部运行时依赖架构，自动化测试由 98 项扩充至 **114/114 全绿**。
+
+- **边缘与后端安全深度加固**：
+  - **云草稿路径斜杠隔离**：云端草稿键由 `drafts/{classId}_{username}.json` 升级为 `drafts/{classId}/{username}.json`，根除含下划线的班级 ID 与教师用户名拼接碰撞风险，同时向下兼容带属主校验的旧路径读取、迁移与自动清理；
+  - **边缘 `_worker.js` 全覆盖门控**：生产环境 `*.pages.dev` 非 API 页面路由直接返回 `421`（零 R2 访问）；非 API 的非 `GET/HEAD` 请求统一返回 `405`（含 `Allow: GET, HEAD`）；全站静态响应下发 `Cross-Origin-Resource-Policy: same-origin`；边缘鉴权遇 R2 瞬时 5xx 故障直接返回 `503` 且**绝不发 `Set-Cookie` 误清合法登录态**；
+  - **全量认证与并发防线细化**：新增 `MAX_TOTAL_CLASSES = 35`（含已归档班级上限）严防超 Workers 免费版 50 子请求上限；管理员密码重置/建号改密及强制改密全面统一 `assertCanLogin`、`verifyPasswordRecord` 与失败保护语义，消除非法用户名计时侧信道；座位表写接口强制忽略客户端伪造的 `rosterSnapshot`；登录安全列表遇到损坏 guard JSON 自动自愈清理且不返回 500。
+- **备份、全站迁移与恢复可靠性加固**：
+  - **5 阶段恢复升级为先原子 `commit`、后执行 `cleanup`**：避免网络中断或异常导致目标库处于半清理残缺态，并补齐清理孤立班级后的快照/草稿残余；
+  - **全站迁移加密防线升级**：`.csmigrate` 客户端解压增加流式分块解压上限（`128 MiB` 上限防 gzip 炸弹 DoS），导出快照直读 R2 流免二次 JSON 序列化，并在关闭/取消口令弹窗时立即擦除内存敏感密文与口令且防异步解包竞态；
+  - **高并发 R2 退避与快照保序**：快照索引 CAS 遇 `429`/可重试错误采用安全随机退避重试，`throttleHotObject` 防系统时钟倒流阻塞，班级自动快照 FIFO 保留严格维持倒序不篡改手动快照位置，公告发布引入 ETag CAS 并发冲突检测。
+- **暗水印验证引擎与双端前端体验打磨**：
+  - **零 `blob:` 零 CSP 放宽图像解码与像素 DoS 护栏**：双端【暗水印验证】放弃 `URL.createObjectURL(file)` 改为 `FileReader.readAsDataURL` 配合文件与像素上限（文件 ≤ `25 MB`、单边 ≤ `6000px`、总像素 ≤ `16MP`），严格遵守 `img-src 'self' data:;`；
+  - **跨层验签、纯 JS SHA-256 兜底与快速通道优先**：非安全上下文下离线暗水印短签无缝回退至内置纯 JS SHA-256，Layer 1/2/3/4 强制校验域/班/师短签一致性防伪造拼接，Layer 3/4 命中前优先执行轻量快速路径且自动截断 UTF-8 码点避免多字节截断乱码；Layer 4 `MutationObserver` 同步监视 `class/hidden/width/height` 与计算样式防隐藏绕过；
+  - **教师端与管理端缺陷与文案收口**：修复教师端退出登录残留本地/云草稿运行态、历史期次 `serverCell` 误退回当前期次积分、归档/删除期次残留草稿、非破坏性结构操作误清草稿、Demo 模式归档/恢复/删期次与改名持久化缺失、缺少 `--panel-header-bg` 与 `.group-total-cell.negative` 样式变量等细节；管理端恢复/迁移失败自动复位进度条与按钮、随机配色弹窗补齐错误展示并统一移除非高危冗余图标；教师端教程中心补齐【批量导入学生】与【全屏显示】说明。
+
+### 历史里程碑：v1.19.3（2026-12-08）
 
 - **座位表导出弹窗新增【打印】功能（纯前端零后端改动）**：
   - 在【导出高清座位表图片】弹窗底部新增**醒目实心蓝色**【打印】按钮（浅色 `#2563eb` / 悬停 `#1d4ed8`、深色边框 `#3b82f6` / 悬停 `#3b82f6`，与白底【取消】及深青绿【立即生成并下载 PNG】形成清晰区分，避免习惯性误点下载），完全复用当前所选配色（彩色群发版 / 黑白打印版）、视角与全部开关，并**强制保留防裁/防截屏明水印与三层离线暗水印**；

@@ -26,6 +26,7 @@ const PBKDF2_ITERATIONS = 100_000;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_CELL_LENGTH = 500;
 const MAX_CLASSES = 20;
+const MAX_TOTAL_CLASSES = 35;
 const MAX_TEACHERS = 100;
 const MAX_STUDENTS = 100;
 const MAX_PROJECTS = 30;
@@ -142,15 +143,23 @@ function parseCookies(header) {
 }
 
 function bytesToBase64Url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const chunks = [];
+  const CHUNK_SIZE = 32768;
+  for (let offset = 0; offset < view.length; offset += CHUNK_SIZE) {
+    chunks.push(String.fromCharCode(...view.subarray(offset, offset + CHUNK_SIZE)));
+  }
+  return btoa(chunks.join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function base64UrlToBytes(value) {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((value.length + 3) % 4);
   const binary = atob(padded);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
 }
 
 function parseBase64UrlStrict(value, exactBytes = null, minBytes = 0) {
@@ -354,16 +363,18 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
     for (const [key, entry] of Object.entries(raw.specialCells)) {
       if (specialCount >= MAX_SEATING_SPECIAL_CELLS) break;
       if (!key || RESERVED_OBJECT_KEYS.has(key.toLowerCase())) continue;
-      const match = /^(\d+)_(\d+)$/.exec(key);
+      const match = /^(0|[1-9]\d*)_(0|[1-9]\d*)$/.exec(key);
       if (!match) continue;
       const r = Number(match[1]);
       const c = Number(match[2]);
       if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      const normKey = `${r}_${c}`;
+      if (Object.prototype.hasOwnProperty.call(specialCells, normKey)) continue;
       if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
       const kind = entry.kind === "obstacle" ? "obstacle" : (entry.kind === "reserved" ? "reserved" : null);
       if (!kind) continue;
       const label = cleanSeatingText(entry.label, 10, kind === "reserved" ? "预留位" : "障碍");
-      specialCells[`${r}_${c}`] = { kind, label };
+      specialCells[normKey] = { kind, label };
       specialCount += 1;
     }
   }
@@ -398,18 +409,20 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
   if (raw.assignments && typeof raw.assignments === "object" && !Array.isArray(raw.assignments)) {
     for (const [key, rawSid] of Object.entries(raw.assignments)) {
       if (!key || RESERVED_OBJECT_KEYS.has(key.toLowerCase())) continue;
-      const match = /^(\d+)_(\d+)$/.exec(key);
+      const match = /^(0|[1-9]\d*)_(0|[1-9]\d*)$/.exec(key);
       if (!match) continue;
       const r = Number(match[1]);
       const c = Number(match[2]);
       if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
       const normKey = `${r}_${c}`;
-      if (Object.prototype.hasOwnProperty.call(specialCells, normKey)) continue;
+      if (Object.prototype.hasOwnProperty.call(specialCells, normKey) || Object.prototype.hasOwnProperty.call(assignments, normKey)) continue;
       if (typeof rawSid !== "string") continue;
       const sid = rawSid.trim();
       if (!sid || sid.length > 80 || RESERVED_OBJECT_KEYS.has(sid.toLowerCase())) continue;
-      if (!preserveHistoricalRoster && !allowInvalidFallback && !studentById.has(sid) && !existingStudentIds.has(sid)) {
-        throw new ApiError(400, "INVALID_SEATING_STUDENT", "座位表中包含不属于当前班级的学生。");
+      const liveStudent = studentById.get(sid);
+      const isActiveLiveStudent = Boolean(liveStudent && liveStudent.active !== false);
+      if (!preserveHistoricalRoster && !allowInvalidFallback && !isActiveLiveStudent && !existingStudentIds.has(sid)) {
+        throw new ApiError(400, "INVALID_SEATING_STUDENT", liveStudent ? "座位表中包含已归档的学生。" : "座位表中包含不属于当前班级的学生。");
       }
       if (usedStudentIds.has(sid)) continue;
       usedStudentIds.add(sid);
@@ -437,21 +450,27 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
       let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedExtraSeatIds.has(rawId)
         ? rawId
         : `es_${extraSeats.length + 1}`;
-      while (usedExtraSeatIds.has(itemId)) itemId = `es_${extraSeats.length + 1}_${usedExtraSeatIds.size}`;
+      let extraSuffix = 1;
+      while (usedExtraSeatIds.has(itemId)) {
+        itemId = `es_${extraSeats.length + 1}_${extraSuffix}`;
+        extraSuffix += 1;
+      }
       usedExtraSeatIds.add(itemId);
 
       const seatKind = item.seatKind === "reserved" ? "reserved" : "student";
       const label = cleanSeatingText(item.label, 12, seatKind === "reserved" ? "听课教师" : "独立座");
-      const x = clampSeatingNumber(item.x, 0, 94, 24);
-      const y = clampSeatingNumber(item.y, 0, 94, 82);
       const w = clampSeatingNumber(item.w, 6, 35, 13);
       const h = clampSeatingNumber(item.h, 5, 25, 10.5);
+      const x = clampSeatingNumber(item.x, 0, Math.min(94, Math.max(0, 100 - w)), 24);
+      const y = clampSeatingNumber(item.y, 0, Math.min(94, Math.max(0, 100 - h)), 82);
       let studentId = null;
       if (seatKind === "student" && typeof item.studentId === "string" && item.studentId.trim()) {
         const sid = item.studentId.trim();
         if (sid.length <= 80 && !RESERVED_OBJECT_KEYS.has(sid.toLowerCase())) {
-          if (!preserveHistoricalRoster && !allowInvalidFallback && !studentById.has(sid) && !existingStudentIds.has(sid)) {
-            throw new ApiError(400, "INVALID_SEATING_STUDENT", "独立座位中包含不属于当前班级的学生。");
+          const liveStudent = studentById.get(sid);
+          const isActiveLiveStudent = Boolean(liveStudent && liveStudent.active !== false);
+          if (!preserveHistoricalRoster && !allowInvalidFallback && !isActiveLiveStudent && !existingStudentIds.has(sid)) {
+            throw new ApiError(400, "INVALID_SEATING_STUDENT", liveStudent ? "独立座位中包含已归档的学生。" : "独立座位中包含不属于当前班级的学生。");
           }
           if (!usedStudentIds.has(sid)) {
             usedStudentIds.add(sid);
@@ -474,7 +493,11 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
       let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedPodiumIds.has(rawId)
         ? rawId
         : `pod_${podiums.length + 1}`;
-      while (usedPodiumIds.has(itemId)) itemId = `pod_${podiums.length + 1}_${usedPodiumIds.size}`;
+      let podiumSuffix = 1;
+      while (usedPodiumIds.has(itemId)) {
+        itemId = `pod_${podiums.length + 1}_${podiumSuffix}`;
+        podiumSuffix += 1;
+      }
       usedPodiumIds.add(itemId);
 
       const kind = item.kind === "desk" ? "desk" : "podium";
@@ -502,7 +525,11 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
       let itemId = rawId && /^[A-Za-z0-9_-]{1,40}$/.test(rawId) && !RESERVED_OBJECT_KEYS.has(rawId.toLowerCase()) && !usedOpeningIds.has(rawId)
         ? rawId
         : `op_${openings.length + 1}`;
-      while (usedOpeningIds.has(itemId)) itemId = `op_${openings.length + 1}_${usedOpeningIds.size}`;
+      let openingSuffix = 1;
+      while (usedOpeningIds.has(itemId)) {
+        itemId = `op_${openings.length + 1}_${openingSuffix}`;
+        openingSuffix += 1;
+      }
       usedOpeningIds.add(itemId);
 
       const kind = item.kind === "window" ? "window" : "door";
@@ -527,8 +554,9 @@ function sanitizeSeatingChart(raw, classData, options = {}) {
       if (!info || typeof info !== "object" || Array.isArray(info)) continue;
       const snapName = cleanSeatingText(info.name, 50, "");
       if (!snapName) continue;
-      const snapGroupId = typeof info.groupId === "string" && info.groupId.trim() && !RESERVED_OBJECT_KEYS.has(info.groupId.trim().toLowerCase())
-        ? info.groupId.trim().slice(0, 80)
+      const rawSnapGroupId = typeof info.groupId === "string" ? info.groupId.trim() : "";
+      const snapGroupId = /^[A-Za-z0-9_-]{1,80}$/.test(rawSnapGroupId) && !RESERVED_OBJECT_KEYS.has(rawSnapGroupId.toLowerCase())
+        ? rawSnapGroupId
         : null;
       mergedOldSnapshot[sid] = {
         name: snapName,
@@ -707,10 +735,11 @@ function validatePasswordWithPolicy(password, policy) {
 }
 
 function assertMutationId(value) {
-  if (!MUTATION_PATTERN.test(String(value ?? ""))) {
+  const str = String(value ?? "");
+  if (!MUTATION_PATTERN.test(str) || RESERVED_OBJECT_KEYS.has(str.toLowerCase())) {
     throw new ApiError(400, "INVALID_MUTATION_ID", "mutationId 格式无效。" );
   }
-  return String(value);
+  return str;
 }
 
 function normalizedScoreSource(text) {
@@ -1109,6 +1138,23 @@ async function putJsonObject(bucket, key, data, condition) {
   return putRawJsonBytes(bucket, key, JSON.stringify(data), condition);
 }
 
+async function putObjectWithRetry(bucket, key, body, condition, { isRawBytes = false, errorMessage = "写入存储失败，请稍后重试。" } = {}) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return isRawBytes
+        ? await putRawJsonBytes(bucket, key, body, condition)
+        : await putJsonObject(bucket, key, body, condition);
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        if (error instanceof ApiError) throw error;
+        throw new ApiError(503, "R2_WRITE_FAILED", errorMessage);
+      }
+      await wait(1100 + secureRandomInt(300));
+    }
+  }
+  return null;
+}
+
 function isRetryableR2Error(error) {
   const message = String(error?.message || error);
   return /429|10058|TooManyRequests|503|ServiceUnavailable|10043|10001|InternalError/i.test(message);
@@ -1124,8 +1170,12 @@ async function wait(milliseconds) {
 }
 
 async function throttleHotObject(lastWriteAtMs) {
-  const elapsed = Date.now() - Number(lastWriteAtMs || 0);
-  if (elapsed < 1050) await wait(1050 - elapsed + secureRandomInt(120));
+  const ts = Number(lastWriteAtMs || 0);
+  if (!Number.isFinite(ts) || ts <= 0) return;
+  const elapsed = Date.now() - ts;
+  if (elapsed >= 0 && elapsed < 1050) {
+    await wait(Math.min(1200, 1050 - elapsed + secureRandomInt(120)));
+  }
 }
 
 async function loadCatalog(bucket, createIfMissing = false) {
@@ -1149,7 +1199,34 @@ function classKey(classId) {
 const DRAFT_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
 
 function draftKey(classId, username) {
+  return `drafts/${classId}/${username}.json`;
+}
+
+function legacyDraftKey(classId, username) {
   return `drafts/${classId}_${username}.json`;
+}
+
+function isOwnedDraftRecord(data, classId, username) {
+  return Boolean(
+    data &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    data.classId === classId &&
+    data.username === username,
+  );
+}
+
+async function deleteOwnedLegacyDraft(bucket, classId, username) {
+  if (!bucket) return false;
+  const legacyKey = legacyDraftKey(classId, username);
+  try {
+    const rec = await readJsonObject(bucket, legacyKey);
+    if (rec && isOwnedDraftRecord(rec.data, classId, username)) {
+      await bucket.delete(legacyKey);
+      return true;
+    }
+  } catch {}
+  return false;
 }
 
 async function loadClass(bucket, classId, fallbackName = classId) {
@@ -1203,11 +1280,16 @@ async function readRequestJson(request, maxBytes = MAX_BODY_BYTES) {
   } catch {
     throw new ApiError(400, "INVALID_JSON", "请求 JSON 格式无效。" );
   }
+  let parsed;
   try {
-    return JSON.parse(text || "{}");
+    parsed = JSON.parse(text || "{}");
   } catch {
     throw new ApiError(400, "INVALID_JSON", "请求 JSON 格式无效。" );
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new ApiError(400, "INVALID_JSON", "请求 JSON 必须是对象。" );
+  }
+  return parsed;
 }
 
 async function readRequestBinary(request, maxBytes = MAX_BACKUP_BODY_BYTES) {
@@ -1474,6 +1556,7 @@ async function incrementLoginGuardCounter(env, key, { limit, lockMs, now, baseRe
       expiresAt: Math.max(blockedUntil, now + LOGIN_WINDOW_MS),
       updatedAt: nowIso(),
     };
+    let retryWaitMs = 30 + secureRandomInt(61);
     try {
       const saved = await putJsonObject(
         env.R2,
@@ -1488,8 +1571,9 @@ async function incrementLoginGuardCounter(env, key, { limit, lockMs, now, baseRe
       if (!isRetryableR2Error(error) || attempt === 4) {
         throw new ApiError(503, "LOGIN_BUSY", "登录安全校验繁忙，请稍后重试。", { retryAfter: 1 });
       }
+      retryWaitMs = 1050 + secureRandomInt(200);
     }
-    if (attempt < 4) await wait(30 + secureRandomInt(61));
+    if (attempt < 4) await wait(retryWaitMs);
   }
   throw new ApiError(503, "LOGIN_BUSY", "登录安全校验繁忙，请稍后重试。", { retryAfter: 1 });
 }
@@ -1657,7 +1741,7 @@ function sanitizeCatalog(catalog) {
     updatedAt: item.updatedAt,
   }));
   teachers.sort((a, b) => a.username.localeCompare(b.username));
-  classes.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+  classes.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "zh-CN"));
   return {
     schemaVersion: catalog.schemaVersion,
     revision: catalog.revision,
@@ -1696,7 +1780,10 @@ async function mutationHash(actor, target, body) {
 }
 
 function checkReceipt(container, mutationId, payloadHash, actor) {
-  const receipt = container.receipts?.[mutationId];
+  if (!container.receipts || !Object.prototype.hasOwnProperty.call(container.receipts, mutationId)) {
+    return null;
+  }
+  const receipt = container.receipts[mutationId];
   if (!receipt) return null;
   if (receipt.payloadHash !== payloadHash || receipt.actor !== actor) {
     throw new ApiError(409, "MUTATION_ID_REUSED", "mutationId 已被另一项操作使用。" );
@@ -1762,12 +1849,36 @@ function normalizeClassIds(values, catalog) {
   return ids;
 }
 
+function isEmptyInitialClassObject(data, classId) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  if (data.classId !== classId) return false;
+  if (Number(data.revision || 0) !== 0 || Number(data.structureRevision || 0) !== 0) return false;
+  if (!Array.isArray(data.students) || data.students.length > 0) return false;
+  if (!Array.isArray(data.projects) || data.projects.length > 0) return false;
+  if (!Array.isArray(data.groups) || data.groups.length > 0) return false;
+  if (Array.isArray(data.seatingCharts) && data.seatingCharts.length > 0) return false;
+  if (data.personalScores && typeof data.personalScores === "object" && Object.keys(data.personalScores).length > 0) return false;
+  if (data.groupScores && typeof data.groupScores === "object" && Object.keys(data.groupScores).length > 0) return false;
+  if (Array.isArray(data.periods) && (data.periods.length > 1 || (data.periods.length === 1 && data.periods[0]?.id !== "period_default"))) {
+    return false;
+  }
+  if (data.periodScores && typeof data.periodScores === "object") {
+    for (const entry of Object.values(data.periodScores)) {
+      if (entry?.personalScores && Object.keys(entry.personalScores).length > 0) return false;
+      if (entry?.groupScores && Object.keys(entry.groupScores).length > 0) return false;
+    }
+  }
+  return true;
+}
+
 async function ensureClassObject(env, classId, name) {
   const initial = defaultClass(classId, name);
   const written = await putJsonObject(env.R2, classKey(classId), initial, new Headers({ "If-None-Match": "*" }));
   if (written) return { created: true };
   const existing = await readJsonObject(env.R2, classKey(classId));
-  if (!existing || existing.data.classId !== classId) throw new ApiError(409, "CLASS_STORAGE_CONFLICT", "班级存储已存在且不兼容。" );
+  if (!existing || !isEmptyInitialClassObject(existing.data, classId)) {
+    throw new ApiError(409, "CLASS_STORAGE_CONFLICT", "班级存储已存在且包含非空或不兼容数据。" );
+  }
   return { created: false };
 }
 
@@ -1785,16 +1896,30 @@ async function deleteClassAuxiliaryObjects(env, classId, options = {}) {
   if (includeClassObject) keysToDelete.add(classKey(classId));
 
   if (includeSnapshots) {
-    keysToDelete.add(classSnapshotsKey(classId));
+    const snapIndexKey = classSnapshotsKey(classId);
+    let canDeleteSnapIndex = false;
+    let snapIndexData = null;
     try {
-      const indexData = await loadClassSnapshotsIndex(bucket, classId);
-      for (const snap of indexData.snapshots || []) {
+      const rec = await readJsonObject(bucket, snapIndexKey);
+      if (!rec) {
+        canDeleteSnapIndex = true;
+      } else if (isClassSnapshotsIndexObject(rec.data, classId)) {
+        canDeleteSnapIndex = true;
+        snapIndexData = rec.data;
+      }
+    } catch {
+      // Ignore unreadable or non-index object at snapshot index path during cascade deletion
+      canDeleteSnapIndex = false;
+    }
+    if (canDeleteSnapIndex) {
+      keysToDelete.add(snapIndexKey);
+    }
+    if (snapIndexData) {
+      for (const snap of snapIndexData.snapshots || []) {
         if (typeof snap?.id === "string" && snap.id) {
           keysToDelete.add(classSnapshotDataKey(classId, snap.id));
         }
       }
-    } catch {
-      // Ignore corrupt snapshot index during cascade deletion
     }
   }
 
@@ -1823,12 +1948,21 @@ async function deleteClassAuxiliaryObjects(env, classId, options = {}) {
     }
 
     if (includeDrafts) {
+      const newDraftPrefix = `drafts/${classId}/`;
+      const listedNewDrafts = await listAllR2Objects(bucket, newDraftPrefix);
+      for (const obj of listedNewDrafts) {
+        const key = obj?.key;
+        if (typeof key === "string" && key.startsWith(newDraftPrefix) && key.endsWith(".json")) {
+          keysToDelete.add(key);
+        }
+      }
+
       const draftPrefix = `drafts/${classId}_`;
       const hasKnownClassIds = Array.isArray(options.knownClassIds);
       const listedDrafts = await listAllR2Objects(bucket, draftPrefix);
       for (const obj of listedDrafts) {
         const key = obj?.key;
-        if (typeof key !== "string" || !key.startsWith(draftPrefix) || !key.endsWith(".json")) continue;
+        if (typeof key !== "string" || !key.startsWith(draftPrefix) || !key.endsWith(".json") || key.indexOf("/", 7) !== -1) continue;
         if (hasKnownClassIds) {
           const hitsSibling = longerSiblingClassIds.length > 0 && longerSiblingClassIds.some((sibId) => key.startsWith(`drafts/${sibId}_`));
           if (!hitsSibling) {
@@ -1867,6 +2001,13 @@ async function deleteClassAuxiliaryObjects(env, classId, options = {}) {
 
   if (includeDrafts && typeof options.operatorUsername === "string" && options.operatorUsername && typeof bucket.list !== "function") {
     keysToDelete.add(draftKey(classId, options.operatorUsername));
+    try {
+      const legacyKey = legacyDraftKey(classId, options.operatorUsername);
+      const legacyRec = await readJsonObject(bucket, legacyKey);
+      if (legacyRec && isOwnedDraftRecord(legacyRec.data, classId, options.operatorUsername)) {
+        keysToDelete.add(legacyKey);
+      }
+    } catch {}
   }
 
   const deleted = [];
@@ -1889,6 +2030,13 @@ async function deleteDraftsForTeachers(env, deletedUsernames) {
   for (const obj of listed) {
     const key = obj?.key;
     if (typeof key !== "string" || !key.startsWith("drafts/") || !key.endsWith(".json")) continue;
+    const slashMatch = /^drafts\/([a-z0-9][a-z0-9_-]{0,31})\/([a-z0-9][a-z0-9_-]{0,31})\.json$/.exec(key);
+    if (slashMatch) {
+      if (targetSet.has(slashMatch[2])) {
+        keysToDelete.push(key);
+      }
+      continue;
+    }
     const matchesSuffix = targets.some((u) => key.endsWith(`_${u}.json`));
     if (!matchesSuffix) continue;
     try {
@@ -1992,6 +2140,9 @@ async function planCatalogOperations(source, operations) {
     }
     if (type === "class.create") {
       const classId = normalizeIdentifier(operation.classId, "班级号");
+      if (classId.endsWith("_snapshots")) {
+        throw new ApiError(400, "INVALID_CLASS_ID", "班级号不能以 _snapshots 结尾。");
+      }
       const name = cleanLabel(operation.name || classId, "班级名称", 60);
       if (catalog.classes[classId]) throw new ApiError(409, "CLASS_EXISTS", "班级号已存在，可在归档列表中恢复。" );
       if (deletedClasses.some((entry) => entry.classId === classId)) {
@@ -1999,6 +2150,9 @@ async function planCatalogOperations(source, operations) {
       }
       if (Object.values(catalog.classes).filter((item) => item.active).length >= MAX_CLASSES) {
         throw new ApiError(409, "CLASS_LIMIT", `最多支持 ${MAX_CLASSES} 个有效班级。`);
+      }
+      if (Object.keys(catalog.classes).length >= MAX_TOTAL_CLASSES) {
+        throw new ApiError(409, "CLASS_TOTAL_LIMIT", `班级总数（含已归档）最多支持 ${MAX_TOTAL_CLASSES} 个，请先彻底删除不再需要的已归档班级。`);
       }
       const timestamp = nowIso();
       catalog.classes[classId] = { id: classId, name, active: true, version: 1, createdAt: timestamp, updatedAt: timestamp };
@@ -2295,11 +2449,16 @@ function applyStructureOperations(source, operations, operator = "system") {
       const id = String(operation.id || "");
       const period = (value.periods || []).find((p) => p.id === id);
       if (!period) throw new ApiError(404, "PERIOD_NOT_FOUND", "期次不存在。");
-      value.currentPeriodId = id;
-      if (value.periodScores?.[id]) {
-        value.personalScores = value.periodScores[id].personalScores || {};
-        value.groupScores = value.periodScores[id].groupScores || {};
+      if (period.active === false) {
+        throw new ApiError(409, "PERIOD_ARCHIVED", "已归档期次无法切换为当前期次，请先恢复期次。");
       }
+      value.currentPeriodId = id;
+      if (!value.periodScores || typeof value.periodScores !== "object") value.periodScores = {};
+      if (!value.periodScores[id] || typeof value.periodScores[id] !== "object") {
+        value.periodScores[id] = { personalScores: {}, groupScores: {} };
+      }
+      value.personalScores = value.periodScores[id].personalScores || {};
+      value.groupScores = value.periodScores[id].groupScores || {};
       continue;
     }
     if (type === "period.delete") {
@@ -2584,8 +2743,15 @@ async function handleLogin(context) {
     assertSameOrigin(request);
     const body = await readRequestJson(request);
     const clientIp = getClientIp(request);
-    let username = "";
-    try { username = normalizeIdentifier(body.username, "账号"); } catch { username = "invalid"; }
+    let username = "__invalid__";
+    let validUsername = false;
+    try {
+      username = normalizeIdentifier(body.username, "账号");
+      validUsername = true;
+    } catch {
+      username = "__invalid__";
+      validUsername = false;
+    }
 
     const guardCheck = await checkLoginGuards(env, clientIp, username);
     if (guardCheck.blocked) {
@@ -2627,7 +2793,10 @@ async function handleLogin(context) {
         let authVersion = 0;
         let sessionEpoch = 0;
         let teacherUid = null;
-        if (username === "admin") {
+        if (!validUsername) {
+          await verifyPasswordRecord(password, null);
+          valid = false;
+        } else if (username === "admin") {
           role = "admin";
           valid = await constantTimeDigestEqual(password, env.ADMIN);
         } else {
@@ -2739,7 +2908,17 @@ async function handleAdminCatalogPatch(context) {
 
   const newlyCreatedClassIds = [];
   const rollbackCreatedClasses = async () => {
+    if (newlyCreatedClassIds.length === 0) return;
+    let latestCatalog = null;
+    try {
+      latestCatalog = (await loadCatalog(context.env.R2, false))?.data || null;
+    } catch {
+      return;
+    }
     for (const createdId of newlyCreatedClassIds) {
+      if (latestCatalog?.classes && Object.prototype.hasOwnProperty.call(latestCatalog.classes, createdId)) {
+        continue;
+      }
       try { await context.env.R2.delete(classKey(createdId)); } catch {}
     }
   };
@@ -2808,7 +2987,7 @@ function sanitizeAnnouncement(data) {
   for (const item of rawChangelog) {
     if (!item || typeof item !== "object") continue;
     changelog.push({
-      id: typeof item.id === "string" && item.id ? item.id.slice(0, 64) : `cl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: typeof item.id === "string" && item.id ? item.id.slice(0, 64) : randomId("cl"),
       version: typeof item.version === "string" ? item.version.slice(0, MAX_CHANGELOG_VERSION_LENGTH) : "",
       date: typeof item.date === "string" ? item.date.slice(0, MAX_CHANGELOG_DATE_LENGTH) : "",
       content: typeof item.content === "string" ? item.content.slice(0, MAX_CHANGELOG_CONTENT_LENGTH) : "",
@@ -2852,29 +3031,53 @@ async function handleAdminAnnouncementPut(context) {
     const v = typeof entry.version === "string" ? entry.version.trim().slice(0, MAX_CHANGELOG_VERSION_LENGTH) : "";
     const d = typeof entry.date === "string" ? entry.date.trim().slice(0, MAX_CHANGELOG_DATE_LENGTH) : "";
     const c = typeof entry.content === "string" ? entry.content.trim().slice(0, MAX_CHANGELOG_CONTENT_LENGTH) : "";
-    const id = typeof entry.id === "string" && entry.id.trim() ? entry.id.trim().slice(0, 64) : `cl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const id = typeof entry.id === "string" && entry.id.trim() ? entry.id.trim().slice(0, 64) : randomId("cl");
     changelog.push({ id, version: v, date: d, content: c });
   }
 
-  const current = await loadAnnouncement(context.env.R2);
   const publishAsNew = body.publishAsNew !== false;
-  const now = Date.now();
-  const nextVersion = publishAsNew ? now : (current.data.version || now);
+  const ifMatchRaw = context.request.headers.get("If-Match");
+  const clientExpectedEtag = ifMatchRaw ? normalizeEtag(ifMatchRaw) : null;
 
-  const next = {
-    enabled,
-    notice,
-    changelog,
-    version: nextVersion,
-    updatedAt: now,
-  };
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const current = await loadAnnouncement(context.env.R2);
+    if (clientExpectedEtag && current.etag && normalizeEtag(current.etag) !== clientExpectedEtag) {
+      throw new ApiError(409, "ANNOUNCEMENT_CONFLICT", "系统公告已被其他页面更新，请刷新后重试。");
+    }
+    const now = Date.now();
+    const nextVersion = publishAsNew ? Math.max(now, Number(current.data.version || 0) + 1) : (current.data.version || now);
 
-  const written = await putJsonObject(context.env.R2, ANNOUNCEMENT_KEY, next);
-  if (!written) {
-    throw new ApiError(503, "R2_WRITE_FAILED", "保存公告失败，请稍后重试。");
+    const next = {
+      enabled,
+      notice,
+      changelog,
+      version: nextVersion,
+      updatedAt: now,
+    };
+
+    const condition = current.etag
+      ? { etagMatches: current.etag }
+      : new Headers({ "If-None-Match": "*" });
+    let retryableR2Error = false;
+    try {
+      const written = await putJsonObject(context.env.R2, ANNOUNCEMENT_KEY, next, condition);
+      if (written) {
+        return okResponse({ announcement: next }, { etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
+      }
+      if (clientExpectedEtag) {
+        throw new ApiError(409, "ANNOUNCEMENT_CONFLICT", "系统公告已被其他页面更新，请刷新后重试。");
+      }
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存公告失败，请稍后重试。");
+      }
+      retryableR2Error = true;
+    }
+    if (attempt < 2) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
 
-  return okResponse({ announcement: next }, { etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
+  throw new ApiError(409, "ANNOUNCEMENT_CONFLICT", "系统公告正在并发更新，请稍后重试。");
 }
 
 async function handleAdminSecurityGuardsGet(context) {
@@ -2886,8 +3089,16 @@ async function handleAdminSecurityGuardsGet(context) {
   const guards = [];
   const expiredKeys = [];
   for (const obj of toScan) {
-    const record = await readJsonObject(context.env.R2, obj.key);
-    if (!record?.data) {
+    let record = null;
+    try {
+      record = await readJsonObject(context.env.R2, obj.key);
+    } catch (err) {
+      if (err instanceof SyntaxError || (err instanceof ApiError && err.code === "CORRUPT_DATA")) {
+        expiredKeys.push(obj.key);
+      }
+      continue;
+    }
+    if (!record?.data || typeof record.data !== "object" || Array.isArray(record.data)) {
       expiredKeys.push(obj.key);
       continue;
     }
@@ -2938,14 +3149,24 @@ async function handleAdminSecurityGuardsClear(context) {
   let cleared = 0;
   let remaining = 0;
   if (body?.all) {
-    const allObjects = await listAllR2Objects(context.env.R2, "guards/");
+    const listMeta = { truncated: false };
+    const allObjects = await listAllR2Objects(context.env.R2, "guards/", {
+      maxObjects: GUARD_CLEAR_MAX_KEYS + 1,
+      maxPages: 8,
+      meta: listMeta,
+    });
     const allKeys = allObjects.map((obj) => obj?.key).filter(Boolean);
     const batchKeys = allKeys.slice(0, GUARD_CLEAR_MAX_KEYS);
-    if (batchKeys.length > 0) {
-      await deleteR2KeysBatch(context.env.R2, batchKeys);
+    const deletedKeys = batchKeys.length > 0
+      ? await deleteR2KeysBatch(context.env.R2, batchKeys)
+      : [];
+    cleared = deletedKeys.length;
+    const failedCount = Math.max(0, batchKeys.length - deletedKeys.length);
+    const extraListed = Math.max(0, allKeys.length - batchKeys.length);
+    remaining = extraListed + failedCount;
+    if (remaining === 0 && listMeta.truncated) {
+      remaining = 1;
     }
-    cleared = batchKeys.length;
-    remaining = Math.max(0, allKeys.length - batchKeys.length);
   } else if (typeof body?.key === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(body.key)) {
     await context.env.R2.delete(`guards/${body.key}.json`);
     cleared = 1;
@@ -2981,7 +3202,9 @@ async function loadSnapshotsIndexWithMeta(bucket) {
     data: {
       schemaVersion: 1,
       updatedAt: data.updatedAt || nowIso(),
-      snapshots: Array.isArray(data.snapshots) ? data.snapshots : [],
+      snapshots: Array.isArray(data.snapshots)
+        ? data.snapshots.filter((s) => s && typeof s === "object" && !Array.isArray(s))
+        : [],
     },
     etag: record.etag || null,
     exists: true,
@@ -3001,28 +3224,6 @@ async function saveSnapshotsIndex(bucket, indexData, expectedEtag = undefined) {
   return putJsonObject(bucket, SNAPSHOTS_KEY, indexData, condition);
 }
 
-async function clearAllTeacherSessions(env, maxReads = 20) {
-  try {
-    if (typeof env?.R2?.list !== "function") return 0;
-    const listing = await env.R2.list({ prefix: "sessions/", limit: maxReads });
-    const toDelete = [];
-    for (const obj of (listing.objects || []).slice(0, maxReads)) {
-      try {
-        const record = await readJsonObject(env.R2, obj.key);
-        if (record?.data?.role === "teacher") {
-          toDelete.push(obj.key);
-        }
-      } catch {}
-    }
-    if (toDelete.length > 0) {
-      await deleteR2KeysBatch(env.R2, toDelete);
-    }
-    return toDelete.length;
-  } catch {
-    return 0;
-  }
-}
-
 async function createFullBackupPayload(env, options = {}) {
   const catalogRecord = await loadCatalog(env.R2, true);
   const catalog = catalogRecord.data;
@@ -3039,9 +3240,13 @@ async function createFullBackupPayload(env, options = {}) {
         classes[classId] = classRecord.data;
         totalStudents += (classRecord.data.students || []).filter((s) => s.active).length;
         totalPeriods += (classRecord.data.periods || []).length;
-      } catch {
-        const fallback = defaultClass(classId, catalog.classes[classId]?.name || classId);
-        classes[classId] = fallback;
+      } catch (err) {
+        if (err instanceof ApiError && err.code === "CLASS_NOT_FOUND") {
+          const fallback = defaultClass(classId, catalog.classes[classId]?.name || classId);
+          classes[classId] = fallback;
+          return;
+        }
+        throw err;
       }
     })
   );
@@ -3059,7 +3264,7 @@ async function createFullBackupPayload(env, options = {}) {
   return {
     meta: {
       app: "Cloud-Score",
-      version: "1.10.0",
+      version: "1.20.0",
       schemaVersion: APP_SCHEMA_VERSION,
       createdAt: nowIso(),
       createdBy: options.createdBy || "admin",
@@ -3131,6 +3336,7 @@ async function createSnapshot(env, note, isAuto = false, options = {}) {
       snapshots: nextSnapshots,
     };
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
       if (written) {
@@ -3149,8 +3355,9 @@ async function createSnapshot(env, note, isAuto = false, options = {}) {
         try { await env.R2.delete(key); } catch {}
         throw new ApiError(503, "R2_WRITE_FAILED", "保存快照索引失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
 
   try { await env.R2.delete(key); } catch {}
@@ -3169,6 +3376,7 @@ async function deleteSnapshot(env, snapshotId) {
       snapshots: loaded.data.snapshots.filter((s) => s.id !== safeId),
     };
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
       if (written) {
@@ -3181,8 +3389,9 @@ async function deleteSnapshot(env, snapshotId) {
       if (!isRetryableR2Error(error) || attempt === 3) {
         throw new ApiError(503, "R2_WRITE_FAILED", "删除快照索引失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
   throw new ApiError(409, "SNAPSHOT_CONFLICT", "快照索引正在并发更新，请稍后重试。");
 }
@@ -3202,6 +3411,7 @@ async function updateSnapshotNote(env, snapshotId, newNote) {
       snapshots: loaded.data.snapshots.map((s) => (s.id === safeId ? nextEntry : s)),
     };
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveSnapshotsIndex(env.R2, nextIndex, expectedEtag);
       if (written) {
@@ -3212,8 +3422,9 @@ async function updateSnapshotNote(env, snapshotId, newNote) {
       if (!isRetryableR2Error(error) || attempt === 3) {
         throw new ApiError(503, "R2_WRITE_FAILED", "更新快照备注失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
   if (!updatedEntry) {
     throw new ApiError(409, "SNAPSHOT_CONFLICT", "快照索引正在并发更新，请稍后重试。");
@@ -3291,12 +3502,12 @@ function applyRestoredClassRevisions(migrated, existingClassData) {
   const existingStructRev = Number(existingClassData?.structureRevision || 0);
   const migratedStructRev = Number(migrated?.structureRevision || 0);
   migrated.revision = Math.max(
-    Number.isFinite(existingRev) ? existingRev : 0,
-    Number.isFinite(migratedRev) ? migratedRev : 0,
+    Number.isSafeInteger(existingRev) && existingRev >= 0 ? existingRev : 0,
+    Number.isSafeInteger(migratedRev) && migratedRev >= 0 ? migratedRev : 0,
   ) + 1;
   migrated.structureRevision = Math.max(
-    Number.isFinite(existingStructRev) ? existingStructRev : 0,
-    Number.isFinite(migratedStructRev) ? migratedStructRev : 0,
+    Number.isSafeInteger(existingStructRev) && existingStructRev >= 0 ? existingStructRev : 0,
+    Number.isSafeInteger(migratedStructRev) && migratedStructRev >= 0 ? migratedStructRev : 0,
   ) + 1;
   return migrated;
 }
@@ -3313,6 +3524,15 @@ async function deleteDraftsForClasses(env, targetClassIds, knownClassIds = []) {
   for (const obj of listed) {
     const key = obj?.key;
     if (typeof key !== "string" || !key.startsWith("drafts/") || !key.endsWith(".json")) continue;
+    let matchedNewFormat = false;
+    for (const cid of cleanSet) {
+      if (key.startsWith(`drafts/${cid}/`)) {
+        keysToDelete.push(key);
+        matchedNewFormat = true;
+        break;
+      }
+    }
+    if (matchedNewFormat || key.indexOf("/", 7) !== -1) continue;
     const matchedCleanIds = [];
     for (const cid of cleanSet) {
       if (key.startsWith(`drafts/${cid}_`)) matchedCleanIds.push(cid);
@@ -3340,6 +3560,16 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
   // Validate catalog & ALL classes via migrateClass BEFORE mutating anything or creating a safety snapshot
   const { targetCatalog, targetClassIds, migratedClasses } = prepareFullBackupPayload(payload);
 
+  // 0. Check subrequest safety budget before mutating anything
+  const currentCatalogRecord = await loadCatalog(env.R2, true);
+  const currentCatalog = currentCatalogRecord.data;
+  const currentClassIds = Object.keys(currentCatalog.classes || {});
+  const currentClassSet = new Set(currentClassIds);
+  const orphanedClassIds = currentClassIds.filter((id) => !targetClassIds.includes(id));
+  if (currentClassIds.length + targetClassIds.length + orphanedClassIds.length * 3 > 32) {
+    throw new ApiError(400, "RESTORE_TOO_LARGE_USE_STAGED", "当前数据规模超过单次恢复安全上限，请使用分阶段恢复接口。");
+  }
+
   // 1. Take automatic safety snapshot of CURRENT LIVE DATA before modifying anything (reuse live classes!)
   let safetySnapshot = null;
   let liveClassesMap = {};
@@ -3351,13 +3581,7 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
     console.error("Auto safety snapshot failed:", err);
   }
 
-  // 2. Identify current classes vs target classes for revision bump & orphaned classes cleanup
-  const currentCatalogRecord = await loadCatalog(env.R2, true);
-  const currentCatalog = currentCatalogRecord.data;
-  const currentClassIds = Object.keys(currentCatalog.classes || {});
-  const currentClassSet = new Set(currentClassIds);
-
-  // 3. Overwrite target classes with monotonic revision & structureRevision
+  // 2. Overwrite target classes with monotonic revision & structureRevision
   await Promise.all(
     targetClassIds.map(async (classId) => {
       let existingData = liveClassesMap[classId] || null;
@@ -3368,14 +3592,28 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
         } catch {}
       }
       const migrated = applyRestoredClassRevisions(migratedClasses[classId], existingData);
+      await throttleHotObject(existingData?.lastWriteAtMs);
       migrated.updatedAt = nowIso();
       migrated.lastWriteAtMs = Date.now();
-      await putJsonObject(env.R2, classKey(classId), migrated);
+      await putObjectWithRetry(env.R2, classKey(classId), migrated, undefined, { errorMessage: "写入班级恢复数据失败，请稍后重试。" });
     }),
   );
 
-  // 4. Clean cloud drafts for BOTH target and orphaned classes, then delete orphaned class objects & snapshots
-  const orphanedClassIds = currentClassIds.filter((id) => !targetClassIds.includes(id));
+  // 3. Commit CATALOG_KEY via CAS FIRST (preserving backupMasterKey and bumping sessionEpoch & revision)
+  targetCatalog.security = mergeRestoredCatalogSecurity(currentCatalog, targetCatalog);
+  targetCatalog.revision = Math.max(Number(currentCatalog.revision || 0), Number(targetCatalog.revision || 0)) + 1;
+  await throttleHotObject(currentCatalog.lastWriteAtMs);
+  targetCatalog.updatedAt = nowIso();
+  targetCatalog.lastWriteAtMs = Date.now();
+  const catalogCondition = currentCatalogRecord.etag
+    ? { etagMatches: currentCatalogRecord.etag }
+    : new Headers({ "If-None-Match": "*" });
+  const catalogWritten = await putObjectWithRetry(env.R2, CATALOG_KEY, targetCatalog, catalogCondition, { errorMessage: "提交恢复目录失败，请稍后重试。" });
+  if (!catalogWritten) {
+    throw new ApiError(409, "RESTORE_CONFLICT", "恢复期间系统目录已被并发修改，请刷新后重试。");
+  }
+
+  // 4. AFTER catalog CAS commit: clean cloud drafts for BOTH target and orphaned classes, then delete orphaned class objects & snapshots
   const allKnownClassIds = [...new Set([...currentClassIds, ...targetClassIds])];
   try {
     await deleteDraftsForClasses(env, allKnownClassIds, allKnownClassIds);
@@ -3388,20 +3626,7 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
     }),
   );
 
-  // 5. Overwrite catalog via CAS, preserving backupMasterKey and bumping sessionEpoch & revision
-  targetCatalog.security = mergeRestoredCatalogSecurity(currentCatalog, targetCatalog);
-  targetCatalog.revision = Math.max(Number(currentCatalog.revision || 0), Number(targetCatalog.revision || 0)) + 1;
-  targetCatalog.updatedAt = nowIso();
-  targetCatalog.lastWriteAtMs = Date.now();
-  const catalogCondition = currentCatalogRecord.etag
-    ? { etagMatches: currentCatalogRecord.etag }
-    : new Headers({ "If-None-Match": "*" });
-  const catalogWritten = await putJsonObject(env.R2, CATALOG_KEY, targetCatalog, catalogCondition);
-  if (!catalogWritten) {
-    throw new ApiError(409, "RESTORE_CONFLICT", "恢复期间系统目录已被并发修改，请刷新后重试。");
-  }
-
-  // 6. Optionally restore announcement
+  // 5. Optionally restore announcement
   if (options.restoreAnnouncement && payload.announcement && typeof payload.announcement === "object") {
     try {
       const sanitized = sanitizeAnnouncement(payload.announcement);
@@ -3510,19 +3735,29 @@ async function handleAdminBackupExport(context) {
   const snapshotId = url.searchParams.has("snapshotId")
     ? normalizeSnapshotId(url.searchParams.get("snapshotId"))
     : null;
-  let payload;
-  let filename;
   if (snapshotId) {
-    const record = await readJsonObject(context.env.R2, `snapshots/${snapshotId}.json`);
-    if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
-    payload = record.data;
-    filename = `cloud-score-snapshot-${snapshotId}.json`;
-  } else {
-    payload = await createFullBackupPayload(context.env, { type: "full_backup" });
-    const dateStr = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    filename = `cloud-score-backup-${dateStr}.json`;
+    const r2Obj = await context.env.R2.get(`snapshots/${snapshotId}.json`);
+    if (!r2Obj) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+    const filename = `cloud-score-snapshot-${snapshotId}.json`;
+    const safeFilename = String(filename).replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "_") || "cloud-score-backup.json";
+    const body = r2Obj.body !== undefined && r2Obj.body !== null
+      ? r2Obj.body
+      : (typeof r2Obj.arrayBuffer === "function" ? await r2Obj.arrayBuffer() : await r2Obj.text());
+    return new Response(body, {
+      status: 200,
+      headers: apiHeaders({
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${safeFilename}"`,
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "X-Download-Options": "noopen",
+      }),
+    });
   }
 
+  const payload = await createFullBackupPayload(context.env, { type: "full_backup" });
+  const dateStr = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const filename = `cloud-score-backup-${dateStr}.json`;
   const safeFilename = String(filename).replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "_") || "cloud-score-backup.json";
   const jsonStr = JSON.stringify(payload, null, 2);
   return new Response(jsonStr, {
@@ -3691,14 +3926,13 @@ async function handleAdminRestoreBatch(context) {
     }),
   );
 
-  const stamp = nowIso();
-  const nowMs = Date.now();
   await Promise.all(
     itemsToProcess.map(async (item, index) => {
       applyRestoredClassRevisions(item.migrated, existingEntries[index]);
-      item.migrated.updatedAt = stamp;
-      item.migrated.lastWriteAtMs = nowMs;
-      await putJsonObject(context.env.R2, classKey(item.classId), item.migrated);
+      await throttleHotObject(existingEntries[index]?.lastWriteAtMs);
+      item.migrated.updatedAt = nowIso();
+      item.migrated.lastWriteAtMs = Date.now();
+      await putObjectWithRetry(context.env.R2, classKey(item.classId), item.migrated, undefined, { errorMessage: "写入班级恢复数据失败，请稍后重试。" });
     }),
   );
 
@@ -3745,7 +3979,13 @@ async function handleAdminRestoreCleanup(context) {
       }
     }
     const currentCatalogRecord = await loadCatalog(context.env.R2, false);
-    const allKnownClassIds = [...new Set([...Object.keys(currentCatalogRecord.data.classes || {}), ...classIds, ...targetClassIds])];
+    const currentCatalogClasses = currentCatalogRecord.data.classes || {};
+    for (const cid of classIds) {
+      if (Object.prototype.hasOwnProperty.call(currentCatalogClasses, cid)) {
+        throw new ApiError(409, "INVALID_CLEANUP_TARGET", `班级 ${cid} 仍存在于当前系统目录中，请先提交恢复目录后再清理孤立班级。`);
+      }
+    }
+    const allKnownClassIds = [...new Set([...Object.keys(currentCatalogClasses), ...classIds, ...targetClassIds])];
     await Promise.all(
       classIds.map(async (cid) => {
         try {
@@ -3801,12 +4041,13 @@ async function handleAdminRestoreCommit(context) {
 
   targetCatalog.security = mergeRestoredCatalogSecurity(currentCatalog, targetCatalog);
   targetCatalog.revision = Math.max(Number(currentCatalog.revision || 0), Number(targetCatalog.revision || 0)) + 1;
+  await throttleHotObject(currentCatalog.lastWriteAtMs);
   targetCatalog.updatedAt = nowIso();
   targetCatalog.lastWriteAtMs = Date.now();
   const catalogCondition = currentCatalogRecord.etag
     ? { etagMatches: currentCatalogRecord.etag }
     : new Headers({ "If-None-Match": "*" });
-  const written = await putJsonObject(context.env.R2, CATALOG_KEY, targetCatalog, catalogCondition);
+  const written = await putObjectWithRetry(context.env.R2, CATALOG_KEY, targetCatalog, catalogCondition, { errorMessage: "提交恢复目录失败，请稍后重试。" });
   if (!written) {
     throw new ApiError(409, "RESTORE_CONFLICT", "恢复提交时目录发生并发修改，请刷新后重试。");
   }
@@ -3837,7 +4078,7 @@ const MIGRATION_EXPORT_BATCH_MAX = 15;
 const MIGRATION_IMPORT_BATCH_MAX = 15;
 const MIGRATION_PURGE_BATCH_LIMIT = 50;
 const MIGRATION_INLINE_PARSE_MAX_BYTES = 512 * 1024;
-const MIGRATION_DELETE_CHUNK_SIZE = 100;
+const MIGRATION_DELETE_CHUNK_SIZE = 1000;
 const PORTABLE_MIGRATION_PREFIXES = ["system/", "snapshots/", "classes/", "drafts/"];
 
 function classifyPortableMigrationKey(key) {
@@ -3861,9 +4102,20 @@ function classifyPortableMigrationKey(key) {
   if (match && !RESERVED_OBJECT_KEYS.has(match[1]) && !key.endsWith("_snapshots.json")) {
     return { kind: "class", classId: match[1] };
   }
-  match = /^drafts\/([a-z0-9][a-z0-9_-]{0,31})_([a-z0-9][a-z0-9_-]{0,31})\.json$/.exec(key);
+  match = /^drafts\/([a-z0-9][a-z0-9_-]{0,31})\/([a-z0-9][a-z0-9_-]{0,31})\.json$/.exec(key);
   if (match && !RESERVED_OBJECT_KEYS.has(match[1]) && !RESERVED_OBJECT_KEYS.has(match[2])) {
-    return { kind: "draft", classId: match[1], username: match[2] };
+    return { kind: "draft", classId: match[1], username: match[2], legacy: false };
+  }
+  const legacyDraftMatch = /^drafts\/([a-z0-9][a-z0-9_-]{2,64})\.json$/.exec(key);
+  if (legacyDraftMatch) {
+    const stem = legacyDraftMatch[1];
+    for (let idx = stem.indexOf("_"); idx !== -1; idx = stem.indexOf("_", idx + 1)) {
+      const left = stem.slice(0, idx);
+      const right = stem.slice(idx + 1);
+      if (ID_PATTERN.test(left) && ID_PATTERN.test(right) && !RESERVED_OBJECT_KEYS.has(left) && !RESERVED_OBJECT_KEYS.has(right)) {
+        return { kind: "draft", classId: left, username: right, legacy: true };
+      }
+    }
   }
   return null;
 }
@@ -3884,16 +4136,35 @@ function isPurgeableMigrationKey(key, selfTokenHash) {
   return true;
 }
 
-async function listAllR2Objects(bucket, prefix = "") {
+async function listAllR2Objects(bucket, prefix = "", options = {}) {
+  const maxObjects = Number.isInteger(options?.maxObjects) && options.maxObjects > 0 ? options.maxObjects : Infinity;
+  const maxPages = Number.isInteger(options?.maxPages) && options.maxPages > 0 ? options.maxPages : Infinity;
   const collected = [];
   let cursor;
+  let pages = 0;
+  let stoppedEarly = false;
   do {
-    const listing = await bucket.list({ prefix, limit: 1000, ...(cursor ? { cursor } : {}) });
+    const remainingCapacity = Number.isFinite(maxObjects) ? Math.max(1, maxObjects - collected.length) : 1000;
+    const limit = Math.min(1000, remainingCapacity);
+    const listing = await bucket.list({ prefix, limit, ...(cursor ? { cursor } : {}) });
+    pages += 1;
     for (const item of (listing?.objects || [])) {
+      if (collected.length >= maxObjects) {
+        stoppedEarly = true;
+        break;
+      }
       collected.push(item);
     }
     cursor = listing?.truncated ? listing.cursor : undefined;
+    if (collected.length >= maxObjects || pages >= maxPages) {
+      if (cursor) stoppedEarly = true;
+      break;
+    }
   } while (cursor);
+  if (options?.meta && typeof options.meta === "object") {
+    options.meta.truncated = stoppedEarly;
+    options.meta.pages = pages;
+  }
   return collected;
 }
 
@@ -3910,21 +4181,29 @@ async function listPortableR2Objects(bucket) {
 
 async function deleteR2KeysBatch(bucket, keys) {
   const unique = [...new Set((keys || []).filter((k) => typeof k === "string" && k))];
+  const deleted = [];
   for (let i = 0; i < unique.length; i += MIGRATION_DELETE_CHUNK_SIZE) {
     const chunk = unique.slice(i, i + MIGRATION_DELETE_CHUNK_SIZE);
     if (chunk.length === 1) {
-      try { await bucket.delete(chunk[0]); } catch {}
+      try {
+        await bucket.delete(chunk[0]);
+        deleted.push(chunk[0]);
+      } catch {}
       continue;
     }
     try {
       await bucket.delete(chunk);
+      deleted.push(...chunk);
     } catch {
       for (const key of chunk) {
-        try { await bucket.delete(key); } catch {}
+        try {
+          await bucket.delete(key);
+          deleted.push(key);
+        } catch {}
       }
     }
   }
-  return unique;
+  return deleted;
 }
 
 function encodeMigrationFrames(entries) {
@@ -4143,6 +4422,20 @@ function validateDraftItems(items, errorCode = "INVALID_DRAFT_ITEMS") {
   return normalized;
 }
 
+function sanitizeSnapshotIndexEntries(rawSnapshots, expectedClassId = null) {
+  const result = [];
+  const seenIds = new Set();
+  for (const item of rawSnapshots) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const rawId = typeof item.id === "string" ? item.id.trim() : "";
+    if (!/^snap_[A-Za-z0-9_-]{3,80}$/.test(rawId) || seenIds.has(rawId)) continue;
+    if (expectedClassId && item.classId !== undefined && item.classId !== expectedClassId) continue;
+    seenIds.add(rawId);
+    result.push({ ...item, id: rawId, ...(expectedClassId ? { classId: expectedClassId } : {}) });
+  }
+  return result;
+}
+
 function validatePortableObjectForImport(key, classified, rawData) {
   if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
     throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `对象 ${key} 内容格式无效。`);
@@ -4157,7 +4450,7 @@ function validatePortableObjectForImport(key, classified, rawData) {
     return {
       schemaVersion: 1,
       updatedAt: typeof rawData.updatedAt === "string" ? rawData.updatedAt : nowIso(),
-      snapshots: rawData.snapshots,
+      snapshots: sanitizeSnapshotIndexEntries(rawData.snapshots, null),
     };
   }
   if (classified.kind === "admin_snapshot") {
@@ -4182,7 +4475,7 @@ function validatePortableObjectForImport(key, classified, rawData) {
       schemaVersion: 1,
       classId,
       updatedAt: typeof rawData.updatedAt === "string" ? rawData.updatedAt : nowIso(),
-      snapshots: rawData.snapshots,
+      snapshots: sanitizeSnapshotIndexEntries(rawData.snapshots, classId),
     };
   }
   if (classified.kind === "class_snapshot") {
@@ -4197,7 +4490,7 @@ function validatePortableObjectForImport(key, classified, rawData) {
     }
     const normClassId = normalizeIdentifier(rawData.classId, "班级号");
     const normUsername = normalizeIdentifier(rawData.username, "账号");
-    if (draftKey(normClassId, normUsername) !== key) {
+    if (key !== draftKey(normClassId, normUsername) && key !== legacyDraftKey(normClassId, normUsername)) {
       throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `草稿对象 ${key} 与内部归属标识不匹配。`);
     }
     const items = validateDraftItems(rawData.items, "INVALID_MIGRATION_OBJECT");
@@ -4226,6 +4519,14 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
   if (Number(rawCatalog.schemaVersion || 1) > APP_SCHEMA_VERSION) {
     throw new ApiError(503, "SCHEMA_TOO_NEW", "目录数据版本高于当前程序支持版本。");
   }
+  let normalizedRevision = rawCatalog.revision;
+  if (rawCatalog.revision !== undefined) {
+    const parsedRevision = Number(rawCatalog.revision);
+    if (typeof rawCatalog.revision === "boolean" || rawCatalog.revision === null || rawCatalog.revision === "" || !Number.isSafeInteger(parsedRevision) || parsedRevision < 0) {
+      throw new ApiError(400, errorCode, "目录版本号 (revision) 格式无效。");
+    }
+    normalizedRevision = parsedRevision;
+  }
   if (rawCatalog.security !== undefined && (!rawCatalog.security || typeof rawCatalog.security !== "object" || Array.isArray(rawCatalog.security))) {
     throw new ApiError(400, errorCode, "目录安全配置段格式无效。");
   }
@@ -4238,7 +4539,7 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
   }
   if (security.sessionEpoch !== undefined) {
     const parsedEpoch = Number(security.sessionEpoch);
-    if (!Number.isInteger(parsedEpoch) || parsedEpoch < 0) {
+    if (typeof security.sessionEpoch === "boolean" || security.sessionEpoch === null || security.sessionEpoch === "" || !Number.isSafeInteger(parsedEpoch) || parsedEpoch < 0) {
       throw new ApiError(400, errorCode, "目录中的会话纪元 (sessionEpoch) 格式无效。");
     }
     security.sessionEpoch = parsedEpoch;
@@ -4250,6 +4551,9 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
       const username = normalizeIdentifier(key, "教师账号");
       if (username === "admin") {
         throw new ApiError(400, errorCode, "教师目录中不得包含保留账号 admin。");
+      }
+      if (Object.prototype.hasOwnProperty.call(normalizedTeachers, username)) {
+        throw new ApiError(400, errorCode, `教师目录包含重复账号：${username}`);
       }
       if (!teacher || typeof teacher !== "object" || Array.isArray(teacher)) {
         throw new ApiError(400, errorCode, `教师 ${username} 记录格式无效。`);
@@ -4263,7 +4567,7 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
       }
       if (pwd.iterations !== undefined) {
         const iters = Number(pwd.iterations);
-        if (!Number.isInteger(iters) || iters < 50_000 || iters > 600_000) {
+        if (typeof pwd.iterations === "boolean" || pwd.iterations === null || pwd.iterations === "" || !Number.isSafeInteger(iters) || iters < 50_000 || iters > PBKDF2_ITERATIONS) {
           throw new ApiError(400, errorCode, `教师 ${username} 的密码迭代次数无效。`);
         }
       }
@@ -4288,13 +4592,27 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
   if (rawCatalog.classes && typeof rawCatalog.classes === "object" && !Array.isArray(rawCatalog.classes)) {
     for (const [key, item] of Object.entries(rawCatalog.classes)) {
       const classId = normalizeIdentifier(key, "班级号");
+      if (classId.endsWith("_snapshots")) {
+        throw new ApiError(400, "INVALID_CLASS_ID", "班级号不能以 _snapshots 结尾。");
+      }
+      if (Object.prototype.hasOwnProperty.call(normalizedClasses, classId)) {
+        throw new ApiError(400, errorCode, `目录包含重复的班级号：${classId}`);
+      }
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         throw new ApiError(400, errorCode, `班级 ${classId} 元数据无效。`);
       }
+      if (typeof item.name !== "string") {
+        throw new ApiError(400, errorCode, `班级 ${classId} 名称格式无效。`);
+      }
+      const className = cleanLabel(item.name, "班级名称", 60);
       normalizedClasses[classId] = {
         ...item,
         id: classId,
+        name: className,
       };
+    }
+    if (Object.keys(normalizedClasses).length > MAX_TOTAL_CLASSES) {
+      throw new ApiError(400, errorCode, `目录班级总数（含已归档）不能超过 ${MAX_TOTAL_CLASSES} 个。`);
     }
   } else if (rawCatalog.classes !== undefined) {
     throw new ApiError(400, errorCode, "目录班级列表格式无效。");
@@ -4302,6 +4620,7 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
 
   return migrateCatalog({
     ...rawCatalog,
+    ...(normalizedRevision !== undefined ? { revision: normalizedRevision } : {}),
     security,
     teachers: normalizedTeachers,
     classes: normalizedClasses,
@@ -4664,11 +4983,16 @@ async function handleAdminMigrationImportCommit(context) {
       ) + 1,
     };
   }
+  await throttleHotObject(curCat?.lastWriteAtMs);
+  committedCatalog.lastWriteAtMs = Date.now();
   const committedCatalogBytes = encoder.encode(JSON.stringify(committedCatalog));
   const catalogCondition = currentCatalogRec
     ? { etagMatches: currentCatalogRec.etag }
     : new Headers({ "If-None-Match": "*" });
-  const writtenCatalog = await putRawJsonBytes(context.env.R2, CATALOG_KEY, committedCatalogBytes, catalogCondition);
+  const writtenCatalog = await putObjectWithRetry(context.env.R2, CATALOG_KEY, committedCatalogBytes, catalogCondition, {
+    isRawBytes: true,
+    errorMessage: "提交迁移目录失败，请稍后重试。",
+  });
   if (!writtenCatalog) {
     throw new ApiError(409, "MIGRATION_CONFLICT", "提交目录时目标站点发生并发变更，请重新验证后提交。");
   }
@@ -4927,17 +5251,31 @@ function defaultClassSnapshotsIndex(classId) {
   };
 }
 
+function isClassSnapshotsIndexObject(data, classId) {
+  return Boolean(
+    data &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    Array.isArray(data.snapshots) &&
+    !Array.isArray(data.students) &&
+    (!data.classId || data.classId === classId),
+  );
+}
+
 async function loadClassSnapshotsIndexWithMeta(bucket, classId) {
   const record = await readJsonObject(bucket, classSnapshotsKey(classId));
-  if (!record || !record.data || typeof record.data !== "object") {
+  if (!record) {
     return { data: defaultClassSnapshotsIndex(classId), etag: null, exists: false };
+  }
+  if (!isClassSnapshotsIndexObject(record.data, classId)) {
+    throw new ApiError(409, "SNAPSHOT_STORAGE_CONFLICT", "班级快照索引存储路径与已有数据冲突，已阻止覆盖。");
   }
   return {
     data: {
       schemaVersion: 1,
       classId,
       updatedAt: record.data.updatedAt || nowIso(),
-      snapshots: Array.isArray(record.data.snapshots) ? record.data.snapshots : [],
+      snapshots: record.data.snapshots.filter((s) => s && typeof s === "object" && !Array.isArray(s)),
     },
     etag: record.etag || null,
     exists: true,
@@ -5024,11 +5362,21 @@ async function createClassSnapshot(env, classId, className, note, createdBy, isA
     const nextIndex = { ...loaded.data };
     let toDelete = [];
     if (isAuto) {
-      const existingAuto = loaded.data.snapshots.filter((s) => s.isAuto);
-      const existingManual = loaded.data.snapshots.filter((s) => !s.isAuto);
-      toDelete = existingAuto.slice(1);
-      const keptAuto = existingAuto.slice(0, 1);
-      nextIndex.snapshots = [metaEntry, ...keptAuto, ...existingManual];
+      let keptAutoCount = 1;
+      const keptExisting = [];
+      for (const snap of loaded.data.snapshots) {
+        if (snap && snap.isAuto) {
+          if (keptAutoCount < 2) {
+            keptExisting.push(snap);
+            keptAutoCount += 1;
+          } else {
+            toDelete.push(snap);
+          }
+        } else {
+          keptExisting.push(snap);
+        }
+      }
+      nextIndex.snapshots = [metaEntry, ...keptExisting];
     } else {
       const manualCount = loaded.data.snapshots.filter((s) => !s.isAuto).length;
       if (manualCount >= 10) {
@@ -5039,6 +5387,7 @@ async function createClassSnapshot(env, classId, className, note, createdBy, isA
     }
 
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
       if (written) {
@@ -5052,8 +5401,9 @@ async function createClassSnapshot(env, classId, className, note, createdBy, isA
         try { await env.R2.delete(dataKey); } catch {}
         throw new ApiError(503, "R2_WRITE_FAILED", "保存班级快照索引失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
 
   try { await env.R2.delete(dataKey); } catch {}
@@ -5072,6 +5422,7 @@ async function deleteClassSnapshot(env, classId, snapshotId) {
       snapshots: loaded.data.snapshots.filter((s) => s.id !== safeId),
     };
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
       if (written) {
@@ -5084,8 +5435,9 @@ async function deleteClassSnapshot(env, classId, snapshotId) {
       if (!isRetryableR2Error(error) || attempt === 3) {
         throw new ApiError(503, "R2_WRITE_FAILED", "删除班级快照索引失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
   throw new ApiError(409, "SNAPSHOT_CONFLICT", "班级快照索引正在并发更新，请稍后重试。");
 }
@@ -5105,6 +5457,7 @@ async function updateClassSnapshotNote(env, classId, snapshotId, newNote) {
       snapshots: loaded.data.snapshots.map((s) => (s.id === safeId ? nextEntry : s)),
     };
     const expectedEtag = loaded.exists ? loaded.etag : null;
+    let retryableR2Error = false;
     try {
       const written = await saveClassSnapshotsIndex(env.R2, classId, nextIndex, expectedEtag);
       if (written) {
@@ -5115,8 +5468,9 @@ async function updateClassSnapshotNote(env, classId, snapshotId, newNote) {
       if (!isRetryableR2Error(error) || attempt === 3) {
         throw new ApiError(503, "R2_WRITE_FAILED", "更新班级快照备注失败，请稍后重试。");
       }
+      retryableR2Error = true;
     }
-    if (attempt < 3) await wait(50 + secureRandomInt(80));
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 50 + secureRandomInt(80));
   }
   if (!updatedEntry) {
     throw new ApiError(409, "SNAPSHOT_CONFLICT", "班级快照索引正在并发更新，请稍后重试。");
@@ -5133,7 +5487,7 @@ async function updateClassSnapshotNote(env, classId, snapshotId, newNote) {
   return updatedEntry;
 }
 
-async function restoreClassPayload(env, targetClassId, payload, operatorUsername) {
+async function restoreClassPayload(env, targetClassId, payload, operatorUsername, authSession = null) {
   if (!payload || typeof payload !== "object") {
     throw new ApiError(400, "INVALID_BACKUP", "班级备份数据无效。");
   }
@@ -5169,9 +5523,22 @@ async function restoreClassPayload(env, targetClassId, payload, operatorUsername
   targetClassData.revision = currentRevision + 1;
   targetClassData.structureRevision = (Number(currentClassRecord.data.structureRevision || 0)) + 1;
   targetClassData.updatedAt = nowIso();
-  targetClassData.lastWriteAtMs = Date.now();
 
-  await putJsonObject(env.R2, classKey(targetClassId), targetClassData);
+  await throttleHotObject(currentClassRecord.data.lastWriteAtMs);
+  if (authSession?.role === "teacher") {
+    await verifyFreshTeacherAccess(env, authSession, targetClassId);
+  }
+  targetClassData.lastWriteAtMs = Date.now();
+  const written = await putObjectWithRetry(
+    env.R2,
+    classKey(targetClassId),
+    targetClassData,
+    { etagMatches: currentClassRecord.etag },
+    { errorMessage: "恢复班级数据失败，请稍后重试。" },
+  );
+  if (!written) {
+    throw new ApiError(409, "CLASS_CONFLICT", "恢复期间班级数据已被其他操作修改，请刷新后重试。");
+  }
 
   // 4. Clean up all cloud drafts belonging to this class (F-08) to prevent stale draft rebound
   let knownClassIds = [targetClassId];
@@ -5273,9 +5640,15 @@ async function handleClassSnapshotsRestore(context, classId) {
   await assertClassAccess(context.env, auth, classId, "any");
   const body = await readRequestJson(context.request);
   const snapshotId = normalizeSnapshotId(body?.snapshotId);
+  const index = await loadClassSnapshotsIndex(context.env.R2, classId);
+  if (!index.snapshots.some((s) => s?.id === snapshotId)) {
+    throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
+  }
   const record = await readJsonObject(context.env.R2, classSnapshotDataKey(classId, snapshotId));
-  if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
-  const result = await restoreClassPayload(context.env, classId, record.data, auth.session.username);
+  if (!record || !record.data || record.data?.meta?.classId !== classId) {
+    throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照数据。");
+  }
+  const result = await restoreClassPayload(context.env, classId, record.data, auth.session.username, auth.session);
   return okResponse(result);
 }
 
@@ -5288,8 +5661,14 @@ async function handleClassBackupExport(context, classId) {
     : null;
   let payload;
   if (snapshotId) {
+    const index = await loadClassSnapshotsIndex(context.env.R2, classId);
+    if (!index.snapshots.some((s) => s?.id === snapshotId)) {
+      throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+    }
     const record = await readJsonObject(context.env.R2, classSnapshotDataKey(classId, snapshotId));
-    if (!record || !record.data) throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+    if (!record || !record.data || record.data?.meta?.classId !== classId) {
+      throw new ApiError(404, "SNAPSHOT_NOT_FOUND", "未找到指定快照。");
+    }
     payload = record.data;
   } else {
     const classRecord = await loadClass(context.env.R2, classId, access.classMeta.name);
@@ -5326,7 +5705,7 @@ async function handleClassBackupImport(context, classId) {
   const body = await readRequestJson(context.request, MAX_BACKUP_BODY_BYTES);
   const envelope = body?.envelope || body;
   const decryptedPayload = await decryptClassBackupEnvelope(context.env, envelope, classId);
-  const result = await restoreClassPayload(context.env, classId, decryptedPayload, auth.session.username);
+  const result = await restoreClassPayload(context.env, classId, decryptedPayload, auth.session.username, auth.session);
   return okResponse(result);
 }
 
@@ -5567,6 +5946,7 @@ async function handleClassScoresPatch(context, classId) {
     if (receipt) {
       if (!body.keepCloudDraft) {
         try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+        await deleteOwnedLegacyDraft(context.env.R2, classId, auth.session.username);
       }
       return okResponse({ class: publicClassData({ ...current.data, name: access.classMeta.name }), replayed: true, merged }, { revision: current.data.revision, etag: current.httpEtag }, 200, { ETag: current.httpEtag });
     }
@@ -5603,6 +5983,7 @@ async function handleClassScoresPatch(context, classId) {
       if (written) {
         if (!body.keepCloudDraft) {
           try { await context.env.R2.delete(draftKey(classId, auth.session.username)); } catch {}
+          await deleteOwnedLegacyDraft(context.env.R2, classId, auth.session.username);
         }
         return okResponse({ class: publicClassData(next), replayed: false, merged }, { revision: next.revision, etag: written.httpEtag }, 200, { ETag: written.httpEtag || `"${written.etag}"` });
       }
@@ -5617,17 +5998,29 @@ async function handleClassScoresPatch(context, classId) {
 async function handleClassDraftGet(context, classId) {
   const auth = await authenticate(context.env, context.request, "teacher");
   await assertClassAccess(context.env, auth, classId, "teacher");
-  const key = draftKey(classId, auth.session.username);
+  const username = auth.session.username;
+  const key = draftKey(classId, username);
   const record = await readJsonObject(context.env.R2, key);
-  if (!record || !record.data) {
+  if (record && isOwnedDraftRecord(record.data, classId, username)) {
+    const updatedAtMs = record.data.updatedAt ? new Date(record.data.updatedAt).getTime() : 0;
+    if (!updatedAtMs || (Date.now() - updatedAtMs > DRAFT_EXPIRY_MS)) {
+      try { await context.env.R2.delete(key); } catch {}
+      await deleteOwnedLegacyDraft(context.env.R2, classId, username);
+      return okResponse({ draft: null, exists: false });
+    }
+    return okResponse({ draft: record.data, exists: true });
+  }
+  const legacyKey = legacyDraftKey(classId, username);
+  const legacyRecord = await readJsonObject(context.env.R2, legacyKey);
+  if (!legacyRecord || !isOwnedDraftRecord(legacyRecord.data, classId, username)) {
     return okResponse({ draft: null, exists: false });
   }
-  const updatedAtMs = record.data.updatedAt ? new Date(record.data.updatedAt).getTime() : 0;
-  if (!updatedAtMs || (Date.now() - updatedAtMs > DRAFT_EXPIRY_MS)) {
-    try { await context.env.R2.delete(key); } catch {}
+  const legacyUpdatedAtMs = legacyRecord.data.updatedAt ? new Date(legacyRecord.data.updatedAt).getTime() : 0;
+  if (!legacyUpdatedAtMs || (Date.now() - legacyUpdatedAtMs > DRAFT_EXPIRY_MS)) {
+    try { await context.env.R2.delete(legacyKey); } catch {}
     return okResponse({ draft: null, exists: false });
   }
-  return okResponse({ draft: record.data, exists: true });
+  return okResponse({ draft: legacyRecord.data, exists: true });
 }
 
 async function handleClassDraftPut(context, classId) {
@@ -5646,6 +6039,7 @@ async function handleClassDraftPut(context, classId) {
   const key = draftKey(classId, auth.session.username);
   if (items.length === 0) {
     try { await context.env.R2.delete(key); } catch {}
+    await deleteOwnedLegacyDraft(context.env.R2, classId, auth.session.username);
     return okResponse({ message: "草稿已清空", exists: false });
   }
   const now = new Date().toISOString();
@@ -5661,6 +6055,7 @@ async function handleClassDraftPut(context, classId) {
     updatedAt: now,
   };
   await putJsonObject(context.env.R2, key, draftData);
+  await deleteOwnedLegacyDraft(context.env.R2, classId, auth.session.username);
   return okResponse({ message: "草稿已保存", updatedAt: now, exists: true });
 }
 
@@ -5672,6 +6067,7 @@ async function handleClassDraftDelete(context, classId) {
   try {
     await context.env.R2.delete(key);
   } catch {}
+  await deleteOwnedLegacyDraft(context.env.R2, classId, auth.session.username);
   return okResponse({ message: "草稿已清空", exists: false });
 }
 
@@ -5751,6 +6147,7 @@ async function handleClassSeatingPost(context, classId) {
       ...rawInput,
       id: newId,
       locked: false,
+      rosterSnapshot: {},
       createdAt: stamp,
       createdBy: username,
       updatedAt: stamp,
@@ -5787,6 +6184,13 @@ async function handleClassSeatingPut(context, classId) {
     if (existing.locked === true && targetLocked !== false && hasContentPatch) {
       throw new ApiError(409, "SEATING_LOCKED", "该座位表已锁定为只读，请先解锁后再修改内容。");
     }
+    const hasMetaPatch = (
+      body.name !== undefined ||
+      body.note !== undefined ||
+      sourcePatch.name !== undefined ||
+      sourcePatch.note !== undefined ||
+      targetLocked !== existing.locked
+    );
     const stamp = nowIso();
     const merged = hasContentPatch
       ? {
@@ -5796,6 +6200,7 @@ async function handleClassSeatingPut(context, classId) {
           name: body.name !== undefined ? body.name : (sourcePatch.name !== undefined ? sourcePatch.name : existing.name),
           note: body.note !== undefined ? body.note : (sourcePatch.note !== undefined ? sourcePatch.note : existing.note),
           locked: targetLocked,
+          rosterSnapshot: existing.rosterSnapshot || {},
           createdAt: existing.createdAt,
           createdBy: existing.createdBy,
           updatedAt: stamp,
@@ -5806,10 +6211,11 @@ async function handleClassSeatingPut(context, classId) {
           name: body.name !== undefined ? body.name : (sourcePatch.name !== undefined ? sourcePatch.name : existing.name),
           note: body.note !== undefined ? body.note : (sourcePatch.note !== undefined ? sourcePatch.note : existing.note),
           locked: targetLocked,
+          rosterSnapshot: existing.rosterSnapshot || {},
           createdAt: existing.createdAt,
           createdBy: existing.createdBy,
-          updatedAt: (body.name !== undefined || body.note !== undefined || targetLocked !== existing.locked) ? stamp : existing.updatedAt,
-          updatedBy: (body.name !== undefined || body.note !== undefined || targetLocked !== existing.locked) ? username : existing.updatedBy,
+          updatedAt: hasMetaPatch ? stamp : existing.updatedAt,
+          updatedBy: hasMetaPatch ? username : existing.updatedBy,
         };
     const sanitized = sanitizeSeatingChart(merged, next, {
       preserveHistoricalRoster: !hasContentPatch,
@@ -6052,7 +6458,13 @@ export const __test = Object.freeze({
   createClassBackupPayload,
   formatClassBackupFilename,
   deleteClassAuxiliaryObjects,
+  isEmptyInitialClassObject,
+  ensureClassObject,
   draftKey,
+  legacyDraftKey,
+  isOwnedDraftRecord,
+  isClassSnapshotsIndexObject,
+  MAX_TOTAL_CLASSES,
   DRAFT_EXPIRY_MS,
   classifyPortableMigrationKey,
   isPortableMigrationKey,
@@ -6088,16 +6500,23 @@ export const __test = Object.freeze({
   sanitizeSeatingChart,
   pruneSeatingStudents,
   defaultSeatingLayout,
+  bytesToBase64Url,
+  base64UrlToBytes,
+  throttleHotObject,
+  assertMutationId,
+  checkReceipt,
+  validatePortableObjectForImport,
+  sanitizeSnapshotIndexEntries,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.
 const PAGE_CSP = {
-  "/login": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/login.html": "default-src 'self'; script-src 'sha256-LSkG8iqXlYP+9kLbXEJyRryWzG2KOG28U4499xI3GZw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin": "default-src 'self'; script-src 'sha256-t/k7j0bkVF73uZpph7S0cKhIHPXqakixoVhlc4CUuiE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin.html": "default-src 'self'; script-src 'sha256-t/k7j0bkVF73uZpph7S0cKhIHPXqakixoVhlc4CUuiE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher": "default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher.html": "default-src 'self'; script-src 'sha256-yAYVztBjDoEJf/FaP1YaN+CBtPsOYx+QhEvm7aBN5rI='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+  "/login": "default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/login.html": "default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin": "default-src 'self'; script-src 'sha256-ynPEy5ZaVz/mjIHTmlQ1hZcx8cQ9WOtebwEyP0ySSd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin.html": "default-src 'self'; script-src 'sha256-ynPEy5ZaVz/mjIHTmlQ1hZcx8cQ9WOtebwEyP0ySSd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher": "default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher.html": "default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 };
 
 const advancedModeWorker = {
@@ -6107,21 +6526,36 @@ const advancedModeWorker = {
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
 
+    const applyEdgeSecurityHeaders = (headers) => {
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("X-Frame-Options", "DENY");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("Cross-Origin-Opener-Policy", "same-origin");
+      headers.set("Cross-Origin-Resource-Policy", "same-origin");
+      headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+      return headers;
+    };
+
+    const edgeTextResponse = (text, status, extraHeaders = {}) => {
+      const headers = new Headers({
+        "Content-Type": "text/plain; charset=utf-8",
+        ...extraHeaders,
+      });
+      applyEdgeSecurityHeaders(headers);
+      return new Response(text, { status, headers });
+    };
+
     const edgeRedirect = (targetPath, cookies = []) => {
       const headers = new Headers({
         Location: new URL(targetPath, url).toString(),
-        "Cache-Control": "no-store, no-cache, must-revalidate",
       });
+      applyEdgeSecurityHeaders(headers);
       for (const cookie of cookies) headers.append("Set-Cookie", cookie);
       return new Response(null, { status: 302, headers });
     };
 
-    // 1. Root redirect
-    if (isRead && (pathname === "/" || pathname === "/index.html" || pathname === "/index")) {
-      return edgeRedirect("/login.html");
-    }
-
-    // 2. API routing
+    // 1. API routing (handles its own pages.dev 421, method checks, and JSON responses)
     if (pathname === "/api" || pathname.startsWith("/api/")) {
       return onRequest({
         request,
@@ -6139,7 +6573,20 @@ const advancedModeWorker = {
       });
     }
 
-    // 3. Permitted pages whitelist (both pretty URLs and .html paths)
+    // 2. Non-API production pages.dev block (421, zero R2 access) & read-only method gate (405)
+    if (!isLocalRequest(request) && isProductionPagesDev(url.hostname)) {
+      return edgeTextResponse("生产站点仅允许通过已绑定的自定义域名访问。", 421);
+    }
+    if (!isRead) {
+      return edgeTextResponse("Method Not Allowed.", 405, { Allow: "GET, HEAD" });
+    }
+
+    // 3. Root redirect
+    if (pathname === "/" || pathname === "/index.html" || pathname === "/index") {
+      return edgeRedirect("/login.html");
+    }
+
+    // 4. Permitted pages whitelist (both pretty URLs and .html paths)
     const allowedPages = new Set([
       "/login", "/login.html",
       "/admin", "/admin.html",
@@ -6151,22 +6598,26 @@ const advancedModeWorker = {
       return edgeRedirect("/login.html");
     }
 
-    // 4. Server-side session & role gate for protected pages (/admin* and /teacher*)
+    // 5. Server-side session & role gate for protected pages (/admin* and /teacher*)
     const isAdminPage = pathname === "/admin" || pathname === "/admin.html";
     const isTeacherPage = pathname === "/teacher" || pathname === "/teacher.html";
     if (isAdminPage || isTeacherPage) {
       const allowLocalDemo = isTeacherPage && isLocalRequest(request) && url.searchParams.get("demo") === "1";
       if (!allowLocalDemo) {
         if (!env?.R2 || typeof env.ADMIN !== "string" || !env.ADMIN) {
-          const hasAnyCookie = Boolean(request.headers.get("cookie"));
-          return edgeRedirect("/login.html", hasAnyCookie ? clearSessionCookies(request) : []);
+          return edgeTextResponse("Service configuration is unavailable.", 503);
         }
         let auth;
         try {
           auth = await authenticate(env, request, null, { allowUnchangedPassword: true });
         } catch (error) {
-          const shouldClearCookie = !(error instanceof ApiError && error.code === "AUTH_REQUIRED");
-          return edgeRedirect("/login.html", shouldClearCookie ? clearSessionCookies(request) : []);
+          if (error instanceof ApiError && error.code === "AUTH_REQUIRED") {
+            return edgeRedirect("/login.html");
+          }
+          if (error instanceof ApiError && ["SESSION_INVALID", "SESSION_EXPIRED", "SESSION_REVOKED"].includes(error.code)) {
+            return edgeRedirect("/login.html", clearSessionCookies(request));
+          }
+          return edgeTextResponse("Service temporarily unavailable.", 503);
         }
         if (isAdminPage && auth.session.role !== "admin") {
           return edgeRedirect("/teacher.html");
@@ -6178,22 +6629,22 @@ const advancedModeWorker = {
     }
 
     if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") {
-      return new Response("Static asset binding is unavailable.", { status: 503 });
+      return edgeTextResponse("Static asset binding is unavailable.", 503);
     }
-    const asset = await env.ASSETS.fetch(request);
+    let asset;
+    try {
+      asset = await env.ASSETS.fetch(request);
+    } catch {
+      return edgeTextResponse("Static asset fetch failed.", 503);
+    }
     if (asset.status === 404) {
       return edgeRedirect("/login.html");
     }
     const headers = new Headers(asset.headers);
-    headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    applyEdgeSecurityHeaders(headers);
     if (PAGE_CSP[pathname]) {
       headers.set("Content-Security-Policy", PAGE_CSP[pathname]);
     }
-    headers.set("Cross-Origin-Opener-Policy", "same-origin");
-    headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("X-Frame-Options", "DENY");
-    headers.set("Referrer-Policy", "no-referrer");
-    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
   },
 };

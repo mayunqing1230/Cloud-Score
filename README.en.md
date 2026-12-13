@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="https://github.com/mayunqing1230/Cloud-Score"><img src="https://img.shields.io/badge/GitHub-mayunqing1230%2FCloud--Score-blue?logo=github" alt="GitHub Repo"></a>
-  <img src="https://img.shields.io/badge/Version-v1.19.3-brightgreen.svg" alt="Version: v1.19.3">
+  <img src="https://img.shields.io/badge/Version-v1.20.0-brightgreen.svg" alt="Version: v1.20.0">
   <img src="https://img.shields.io/badge/Architecture-Serverless%20%7C%204--Files-orange.svg" alt="Serverless">
-  <img src="https://img.shields.io/badge/Tests-98%2F98%20Pass-success.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-114%2F114%20Pass-success.svg" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
 </p>
 
@@ -70,7 +70,7 @@
 - **Built for Cloudflare Account Migration, Fresh Pages Deployments & New R2 Buckets**:
   - Adds a dedicated **[Full-Site Migration]** navigation tab in `/admin.html` (strictly separate from daily **[Data Backup & Snapshots]**), allowing administrators to package and rebuild an entire school deployment onto a brand-new Cloudflare account, Pages project, and R2 bucket.
 - **Complete Portable Site Asset Coverage (Including Master Key Entropy)**:
-  - Exports and restores `system/catalog.json` (including the `security.backupMasterKey` root entropy, all teacher accounts with original PBKDF2 password hashes, active & archived class catalogs, and global password policies), `system/announcement.json`, admin snapshots (`system/snapshots.json` & `snapshots/{snapshotId}.json`), all `classes/{classId}.json` (including archived classes), class snapshot indexes/payloads (`classes/{classId}_snapshots.json` & `classes/snapshots/{classId}_{snapshotId}.json`), and non-expired teacher cloud drafts (`drafts/{classId}_{username}.json` within 7 days);
+  - Exports and restores `system/catalog.json` (including the `security.backupMasterKey` root entropy, all teacher accounts with original PBKDF2 password hashes, active & archived class catalogs, and global password policies), `system/announcement.json`, admin snapshots (`system/snapshots.json` & `snapshots/{snapshotId}.json`), all `classes/{classId}.json` (including archived classes), class snapshot indexes/payloads (`classes/{classId}_snapshots.json` & `classes/snapshots/{classId}_{snapshotId}.json`), and non-expired teacher cloud drafts (`drafts/{classId}/{username}.json` within 7 days, with backwards-compatible verified migration of legacy `drafts/{classId}_{username}.json`);
   - Locks or initializes `backupMasterKey` before scanning the manifest so existing `.csbak` class backups remain decryptable on the new R2 bucket and teachers can keep logging in with their original passwords seamlessly.
 - **Passphrase-Encrypted `.csmigrate v2` Package & Strict Secret Isolation**:
   - Exports by default as a compact, passphrase-encrypted single file **`.csmigrate`** (`CompressionStream("gzip")` + 200,000-iteration `PBKDF2-SHA-256` + `AES-256-GCM` authenticated encryption; upgraded in `v1.16.0` to `cloud-score-site-migration-enc-v2` with full metadata GCM AAD binding while maintaining backwards compatibility with legacy `v1` files), with an optional advanced toggle for plaintext `.json` (`cloud-score-site-migration-v1`, strictly requiring valid 64-hex `sha256` digests on every object during import; **verified end-to-end across live cross-site migrations**);
@@ -109,7 +109,7 @@
   - Page unload rescue: listens to `visibilitychange` and `pagehide`, enabling `keepalive: true` when payload size is `<= 60 KB` so unsaved edits (including undo-to-zero clear updates) reach the cloud reliably;
   - 7-day automatic expiry policy: expired drafts are silently treated as non-existent and cleaned up.
 - **Per-Teacher & Multi-Device Isolation**:
-  - Dedicated R2 isolation path: `drafts/${classId}_${username}.json` ensures strict physical isolation per teacher per class;
+  - Dedicated slash-isolated R2 path: `drafts/{classId}/{username}.json` (introduced in `v1.20.0` to eliminate underscore key-collision ambiguity between `classId` and `username`, while automatically reading/cleaning legacy `drafts/{classId}_{username}.json`) ensures strict physical isolation per teacher per class;
   - Simultaneous grading by multiple teachers never collides; a teacher seamlessly continues editing across office and classroom devices.
 - **Centered Modal Restore & Anti-Misclick Confirmation**:
   - Entering a class with a valid cloud draft opens a centered modal `<dialog id="cloudDraftDialog">` via the serialized startup dialog queue, displaying timestamp and count; if newer local edits exist in `sessionStorage`, a dual-timestamp warning is shown, and restoring switches automatically to the draft's target period while checking structural revisions;
@@ -148,7 +148,7 @@
 - **Cloud Snapshots & Staged Linear Single-Timeline Rollback (Fits 20 Classes Within Workers Free 50-Subrequest Limit)**:
   - Administrators can capture named snapshots on-demand in the dedicated **[💾 Data Backup & Snapshots]** view; supports snapshot inspection, note editing, and deletion;
   - Atomically captures complete system state (teacher credentials, class rosters, evaluation projects, multi-period scores, password policies, announcements, and audit logs) with class/student/teacher/period counts;
-  - Rollbacks run through a 5-stage batched restore engine (`POST /api/admin/snapshots` auto emergency snapshot → `/api/admin/restore/{prepare,batch,cleanup,commit}`, keeping every request ≤ 30 R2 subrequests with live progress bar feedback): mandates an automatic pre-restore emergency snapshot (`[System Auto] Pre-Restore Emergency Snapshot`, FIFO-rotated up to **5** recent auto snapshots without touching manual snapshots), preserves live `security.backupMasterKey`, monotonically increments class revisions, cleans up both target and orphaned class cloud drafts plus orphaned classes, and revokes all active teacher sessions in O(1) via `security.sessionEpoch` (while preserving the current admin session).
+  - Rollbacks run through a 5-stage batched restore engine (`POST /api/admin/snapshots` auto emergency snapshot → `/api/admin/restore/{prepare,batch,commit,cleanup}`, keeping every request ≤ 30 R2 subrequests with live progress bar feedback; upgraded in `v1.20.0` to **commit-before-cleanup** so network faults never leave the live bucket half-purged): mandates an automatic pre-restore emergency snapshot (`[System Auto] Pre-Restore Emergency Snapshot`, FIFO-rotated up to **5** recent auto snapshots without touching manual snapshots), preserves live `security.backupMasterKey`, monotonically increments class revisions, cleans up target/orphaned cloud drafts and orphaned classes after commit, and revokes all active teacher sessions in O(1) via `security.sessionEpoch` (while preserving the current admin session).
 - **Local Full-System JSON Backup Export & Overwrite Import**:
   - Zero external runtime dependencies; download complete `.json` backups with 1 click directly in the browser (current state or specific snapshot);
   - Upload local `.json` backup files directly to restore live data with payload limits raised to 25MB (`MAX_BACKUP_BODY_BYTES`) to comfortably accommodate large school datasets;
@@ -258,10 +258,10 @@
   - **Progressive Response Delay**: 4–5 consecutive failures enforce a 2-second server delay, and 6–7 failures enforce 4 seconds, drastically raising the time cost for automated brute-force attacks;
   - **Single-IP Wide Rate Limit**: 60 cumulative failures within 15 minutes trigger a 10-minute global network protection to guard against password spraying across accounts;
   - **Admin Security Monitor & 1-Click Unlock**: Admin console (`admin.html`) features a **[🛡️ Login Security]** modal with masked IP listings (displaying truncation banners and remaining batch-clear counts), supporting single unblocking and single-subrequest batch unlock-all.
-- **Edge Server-Side Gating, Strict CSP & Defense-in-Depth (v1.15.2–v1.16.0)**:
-  - `_worker.js` enforces server-side session and role gating on `/admin*` and `/teacher*` before serving static assets (unauthenticated requests redirect `302` to `/login.html`; cross-role requests redirect to the matching console; local `?demo=1` preview preserved); CLI deployments (`npm run deploy` and `wrangler.toml.example`) build and deploy `./release` so `_worker.js` edge defenses are never bypassed;
-  - All HTML pages receive HTTP `Content-Security-Policy` (matching inline script SHA-256 hashes plus `frame-ancestors 'none'; object-src 'none'`), `Cache-Control: no-store, no-cache, must-revalidate`, `Cross-Origin-Opener-Policy: same-origin`, and `X-Frame-Options: DENY`;
-  - Cookies enforce `HttpOnly; SameSite=Strict; Secure; Path=/` (with `__Host-` prefix in production); all mutating APIs verify exact same-origin plus constant-time `async assertCsrf`; teacher accounts carry unpredictable unique `uid`s alongside `security.sessionEpoch` to prevent deleted-account session resurrection or draft inheritance; password changes verify the current password first (revoking sessions after 5 wrong attempts), reject identical passwords, and rotate CSRF cleanly; `.csbak` enforces `v2` AES-GCM AAD metadata integrity.
+- **Edge Server-Side Gating, Strict CSP & Defense-in-Depth (v1.15.2–v1.20.0)**:
+  - `_worker.js` blocks production non-API `*.pages.dev` page routes directly with `421` (zero R2 reads), rejects non-`GET/HEAD` non-API methods with `405` (`Allow: GET, HEAD`), and enforces server-side session and role gating on `/admin*` and `/teacher*` before serving static assets (unauthenticated requests redirect `302` to `/login.html`; cross-role requests redirect to the matching console; transient R2 5xx errors return `503` **without emitting `Set-Cookie` to wipe valid sessions**; local `?demo=1` preview preserved); CLI deployments (`npm run deploy` and `wrangler.toml.example`) build and deploy `./release` so `_worker.js` edge defenses are never bypassed;
+  - All HTML pages receive HTTP `Content-Security-Policy` (matching inline script SHA-256 hashes plus `frame-ancestors 'none'; object-src 'none'`), `Cache-Control: no-store, no-cache, must-revalidate`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, and `X-Frame-Options: DENY`;
+  - Cookies enforce `HttpOnly; SameSite=Strict; Secure; Path=/` (with `__Host-` prefix in production); all mutating APIs verify exact same-origin plus constant-time `async assertCsrf`; teacher accounts carry unpredictable unique `uid`s alongside `security.sessionEpoch` to prevent deleted-account session resurrection or draft inheritance; password changes verify the current password first (revoking sessions after 5 wrong attempts), reject identical passwords, and rotate CSRF cleanly; `.csbak` enforces `v2` AES-GCM AAD metadata integrity; production deployments should also enable a Cloudflare WAF rate-limiting rule on `/api/auth/login`.
 
 ---
 
@@ -289,7 +289,7 @@ snapshots/{snapshotId}.json    # Admin cloud snapshot full payload objects
 classes/{classId}.json         # Class stable structure (incl. group.color), periods, personal scores & Group Common Honor (p_sys_group_honor), cloud seating charts (seatingCharts, up to 30), revisions & receipts
 classes/{classId}_snapshots.json # Class snapshot index (quota: 10 manual snapshots, FIFO: 2 auto emergency snapshots)
 classes/snapshots/{classId}_{snapshotId}.json # Class snapshot data payload (structure, periods & score matrix)
-drafts/{classId}_{username}.json # Teacher private cloud draft storage (per-teacher isolation, 7-day auto-expiry)
+drafts/{classId}/{username}.json # Teacher private cloud draft storage (slash-isolated per teacher, 7-day auto-expiry; backwards-compatible with legacy drafts/{classId}_{username}.json)
 sessions/{tokenHash}.json      # Opaque sessions, roles, teacher uid, CSRF tokens, sessionEpoch & fixed expiration timestamps
 captchas/used_{jti}.json       # Single-use replay-guard markers written after stateless HMAC captcha verification (0 writes on GET)
 guards/acc_{hash}.json         # Composite IP + account failure count, windowAnchor & 2-min cooldown lock records
@@ -309,7 +309,7 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 
 | Dimension | Recommended Limit | Description |
 | :--- | :--- | :--- |
-| **Active Classes** | Up to 20 classes | Suitable for multi-class grade levels |
+| **Classes** | Up to 20 active classes; 35 total classes hard ceiling (active + archived) | Suitable for multi-class grade levels; `MAX_TOTAL_CLASSES = 35` preserves Workers Free 50-subrequest headroom |
 | **Teacher Accounts** | Up to 100 teachers | Supports many-to-many permission bindings |
 | **Students per Class** | Up to 100 students | Accommodates oversized classroom cohorts |
 | **Projects per Class** | Up to 30 projects | Multi-dimensional evaluations (built-in **Group Common Honor** does not consume quota) |
@@ -353,10 +353,12 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 
 4. **Bind a Custom Domain & Initial Login (Required)**:
    - Open your Pages project's **Custom domains** tab, bind your own domain (e.g. `https://score.yourdomain.com`), and wait for DNS/SSL activation;
-   - **Always access the production system via your bound custom domain** (direct API calls on default `*.pages.dev` domains are intentionally blocked with `421 CUSTOM_DOMAIN_REQUIRED` for security isolation, and the login page will prompt you to switch to your custom domain);
+   - **Always access the production system via your bound custom domain** (production API and page requests on default `*.pages.dev` domains are intentionally blocked with `421` with zero R2 reads for security isolation);
    - Visit `https://score.yourdomain.com`; you will automatically be redirected to `/login.html`;
    - Enter username `admin` and the password configured in the `ADMIN` Secret, solve the arithmetic challenge, and enter the admin console to configure classes, teachers, and security policies.
-   - **Recommended (R2 Auto-Cleanup)**: Under **R2 Bucket $\rightarrow$ Settings $\rightarrow$ Object lifecycle rules**, add 1-day auto-expiration rules for prefixes `captchas/`, `guards/`, and `sessions/`.
+   - **Recommended (R2 Auto-Cleanup & Cloudflare WAF Login Rate Limiting)**:
+     - Under **R2 Bucket $\rightarrow$ Settings $\rightarrow$ Object lifecycle rules**, add 1-day auto-expiration rules for prefixes `captchas/`, `guards/`, and `sessions/`;
+     - Under your custom domain's **Security $\rightarrow$ WAF $\rightarrow$ Rate limiting rules**, add an edge rate-limiting rule targeting `URI Path equals /api/auth/login` (e.g., 15–20 requests/minute per IP) to pair edge throttling with the app-level account cooldown locks.
 
 ---
 
@@ -409,9 +411,9 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
   2. In the **new Cloudflare account**, create a fresh R2 bucket (bound as `R2`) and a new Pages project, set the new `ADMIN` Secret, bind a custom domain, and upload the 4 core files;
   3. Log in to the **new site's** custom domain `/admin.html` using the new `ADMIN` password $\rightarrow$ **[🌐 Full-Site Migration]**, upload `.csmigrate`, decrypt with your passphrase, review the comparison summary, and complete the import (supports both brand-new empty R2 initialization and non-empty R2 strict mirror overwrites, with free-tier friendly batching, `429/5xx` backoff retries, and automatic binary-split fallback). Teachers can continue logging in with their existing passwords and decrypting previously exported `.csbak` class backups.
 
-### Q7: Accessing `*.pages.dev` shows a custom-domain prompt or returns `421 CUSTOM_DOMAIN_REQUIRED`?
-- **Cause**: To prevent bypassing custom-domain WAF or access policies via default `*.pages.dev` or preview hostnames, production `/api/*` requests to `*.pages.dev` are intentionally rejected with `421 CUSTOM_DOMAIN_REQUIRED`.
-- **Solution**: Bind a custom domain in Cloudflare Pages (**Custom domains**) and access the application exclusively via your custom domain. Also consider adding 1-day R2 Object Lifecycle Rules for `captchas/`, `guards/`, and `sessions/`.
+### Q7: Accessing `*.pages.dev` shows a custom-domain prompt or returns `421`?
+- **Cause**: To prevent bypassing custom-domain WAF or access policies via default `*.pages.dev` or preview hostnames, production `/api/*` and page requests to `*.pages.dev` are intentionally rejected with `421` with zero R2 access.
+- **Solution**: Bind a custom domain in Cloudflare Pages (**Custom domains**) and access the application exclusively via your custom domain. Also add 1-day R2 Object Lifecycle Rules for `captchas/`, `guards/`, and `sessions/`, and configure a **Cloudflare WAF Rate Limiting** rule on `/api/auth/login` under your custom domain.
 
 ### Q8: How is 【Group Common Honor】 calculated in Group Total vs. Personal Total, and how do custom group colors interact with Visual Accessibility?
 - **Scoring Rules**: `Group Total` = sum of all active members' personal project scores + `Group Common Honor` (**counted once — never multiplied by member count**; archived members are excluded). `Personal Total` = the student's own personal project scores + their current group's `Group Common Honor` (`0` if ungrouped). Even if you uncheck and hide the Group Common Honor column on the Personal ledger, it is still always included in `Personal Total`.
@@ -423,7 +425,24 @@ guards/ip_{hash}.json          # Global per-IP rate limit records (60 failures i
 
 ---
 
-## What's New in v1.19.3 (2026-12-08)
+## What's New in v1.20.0 (2026-12-13)
+
+This release completes a full-stack security and reliability audit across the entire codebase, **remediating all 38 audit findings** (15 security hardenings and 23 functional, boundary, and test-coverage improvements) while strictly preserving the 4-core-file, zero-dependency architecture and expanding automated verification from 98 to **114/114 passing tests**.
+
+- **Edge & Backend Security Hardening**:
+  - **Slash-Isolated Cloud Draft Keys**: Migrated cloud draft keys from `drafts/{classId}_{username}.json` to `drafts/{classId}/{username}.json`, eliminating underscore collision ambiguity between `classId` and `username` while maintaining ownership-verified compatibility and cleanup for legacy paths;
+  - **Complete `_worker.js` Edge Defenses**: Production non-API `*.pages.dev` page routes now return `421` immediately with zero R2 reads; non-API methods other than `GET`/`HEAD` return `405` (`Allow: GET, HEAD`); all static responses emit `Cross-Origin-Resource-Policy: same-origin`; transient R2 5xx errors during edge session checks return `503` **without emitting `Set-Cookie` to wipe valid sessions**;
+  - **Hardened Auth, Seating & Guard Semantics**: Added `MAX_TOTAL_CLASSES = 35` (active + archived ceiling) to preserve Cloudflare Workers Free 50-subrequest headroom; hardened login guard isolation and dummy password hashing to close invalid-username timing side channels; forced seating chart endpoints to ignore client-forged `rosterSnapshot` payloads; made Login Security listings auto-heal corrupted guard JSON files without returning 500.
+- **Backup, Migration & Restore Reliability**:
+  - **Commit-Before-Cleanup Staged Restore**: Reordered 5-stage admin restores so `commit` atomically publishes the new catalog before `cleanup` removes orphaned objects, eliminating half-purged live states on mid-flight network faults;
+  - **Client Gzip Bomb Guard & Streaming Export**: Capped `.csmigrate` client decompression at `128 MiB` via streaming chunk checks, streamed snapshot backup downloads directly from R2 without extra JSON parse/stringify passes, and wiped decrypted envelope/passphrase state cleanly when closing or canceling the migration decrypt modal (preventing stale async completion races);
+  - **R2 Retry Backoff, Clock Safety & CAS Concurrency**: Added jittered retry backoff on retryable R2 snapshot-index CAS conflicts, guarded `throttleHotObject` against backward clock skew, fixed class auto-snapshot FIFO retention order to preserve reverse-chronological listing, and added ETag CAS concurrency checks to system announcement publishing.
+- **Watermark Verifier & Dual-Console Polish**:
+  - **Zero-`blob:` Decoding & Pixel DoS Guard**: Replaced `URL.createObjectURL(file)` with `FileReader.readAsDataURL` in both Teacher and Admin watermark verifiers alongside `25 MB` file size, `6000px` dimension, and `16MP` total-pixel limits, keeping `img-src 'self' data:;` strictly intact;
+  - **Cross-Layer Signature Checks, Pure-JS SHA-256 Fallback & Fast-Path Sync**: Added pure-JS SHA-256 fallback for non-secure contexts, enforced cross-layer domain/class/teacher signature consistency across Layers 1–4, prioritized lightweight fast paths before heavy blind sweeps, used code-point-safe UTF-8 truncation to prevent multi-byte truncation corruption, and hardened Layer 4's `MutationObserver` to monitor `class`, `hidden`, `width`, `height`, and computed styles;
+  - **Teacher & Admin Edge-Case Fixes**: Cleared draft state and cloud runtime cleanly on teacher logout; fixed historical period `serverCell` fallback, period archive/delete draft cleanup, non-destructive structure draft preservation, Demo mode archive/restore/delete/rename persistence, and missing `--panel-header-bg` / `.group-total-cell.negative` CSS styles; reset admin restore/migration progress bars & buttons cleanly on failure, added error display in random group color modal, removed remaining non-warning decorative icons, and updated Teacher Tutorial docs for Batch Student Import and Fullscreen Projection.
+
+### Previous Milestone: v1.19.3 (2026-12-08)
 
 - **1-Click Browser Printing in Seating Chart Export Modal (Zero Backend Changes)**:
   - Added a **vivid solid-blue Print (`打印`)** button (`#2563eb` / hover `#1d4ed8` light; `#3b82f6` border / hover `#3b82f6` dark — clearly distinguished from neutral Cancel and deep-teal Download to prevent misclicks) inside the HD seating chart export dialog that reuses the exact selected color mode (Color / B&W Print), perspective, and toggles while keeping all mandatory visible anti-screenshot watermarks and 3-layer offline invisible watermarks intact.
