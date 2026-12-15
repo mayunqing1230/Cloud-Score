@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-55JEu6uSRazJZ1MGCfopS4luNpJiviM4MNTWimfIb2U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>登录 · Cloud Score</title>
   <style>
@@ -19,6 +19,9 @@
     .statement-opensource{margin-top:14px}.statement-opensource a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--brand);text-decoration:none;font-size:13px;font-weight:750;line-height:1.45;word-break:break-all;transition:.15s}.statement-opensource a:hover{color:var(--brand-dark);text-decoration:underline}.statement-opensource svg{width:15px;height:15px;fill:currentColor;flex:0 0 auto}.license-tag{display:inline-block;padding:1px 5px;background:var(--brand-soft);color:var(--brand-dark);border-radius:4px;font-size:10px;font-weight:800}
     .entry{padding:clamp(18px,3.5vw,48px);display:flex;align-items:center;justify-content:center;position:relative}.card{width:min(100%,480px);background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:clamp(24px,3.6vw,38px);backdrop-filter:blur(16px)}.card-head{margin-bottom:22px}.card-head h2{font-size:27px;letter-spacing:-.04em;margin:0 0 6px}.card-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.field{margin-bottom:15px}.field label{display:flex;justify-content:space-between;margin:0 0 6px;font-size:13px;font-weight:850}.field label span{font-weight:600;color:var(--muted);font-size:11px}.control{width:100%;height:48px;border:1px solid var(--line);background:var(--control-bg);border-radius:12px;padding:0 14px;color:var(--ink);transition:.15s}.control::placeholder{color:var(--muted);opacity:.7}.control:focus{outline:3px solid rgba(23,107,97,.18);border-color:var(--brand)}.captcha-row{display:grid;grid-template-columns:1fr 144px;gap:9px}.captcha-box{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--captcha-bg);color:var(--ink);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer}.captcha-box strong{font-size:16px;letter-spacing:.02em}.captcha-box span{margin-top:3px;color:var(--muted);font-size:9px;font-weight:700}.captcha-box:hover{border-color:var(--brand);background:var(--brand-soft)}.captcha-box:focus-visible{outline:3px solid rgba(23,107,97,.18);border-color:var(--brand)}.captcha-box.loading:after{content:"正在出题…";position:absolute;inset:0;display:grid;place-items:center;border-radius:11px;background:var(--captcha-bg);color:var(--muted);font-size:12px;font-weight:750}.captcha-note{margin:6px 0 0;color:var(--muted);font-size:11px}.error{display:flex;align-items:flex-start;gap:9px;background:var(--danger-soft);color:var(--danger);border-radius:11px;padding:9px 12px;margin:2px 0 12px;font-size:12px;line-height:1.5}.error:before{content:"!";width:18px;height:18px;flex:0 0 auto;display:grid;place-items:center;background:var(--danger);color:#fff;border-radius:50%;font-size:11px;font-weight:900}.submit{width:100%;height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:900;letter-spacing:.02em;box-shadow:0 10px 24px rgba(23,107,97,.22);transition:.16s;cursor:pointer}.submit:hover{background:var(--brand-dark);transform:translateY(-1px)}.submit:disabled{cursor:wait;opacity:.68;transform:none}.submit .busy-label{display:none}.submit.busy .default-label{display:none}.submit.busy .busy-label{display:inline}.security-note{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 0;color:var(--muted);font-size:11px}.security-note svg{width:14px;height:14px;fill:var(--brand)}
     .noscript{max-width:480px;margin:auto;padding:16px;background:var(--danger-soft);border-radius:12px;color:var(--danger)}
+    .mode-switch-row{display:flex;justify-content:center;margin-top:12px}.mode-switch-btn{border:0;background:transparent;color:var(--brand);font-size:12px;font-weight:750;cursor:pointer;padding:4px 8px;border-radius:8px;transition:.15s}.mode-switch-btn:hover{background:var(--brand-soft);color:var(--brand-dark)}.mode-switch-btn:disabled{opacity:.5;cursor:not-allowed}
+    .control[readonly]{background:var(--captcha-bg);color:var(--muted);cursor:not-allowed}
+    .https-blocker{border:1px solid var(--danger);background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13px;line-height:1.6;font-weight:700}
     @media(max-width:920px){.shell{display:block}.story{min-height:auto;padding:20px 18px 8px}.statement{margin:36px 0 12px}.statement h1{font-size:32px}.statement p{font-size:14px}.principles{display:none}.entry{padding:14px 16px 36px}.top-toolbar{top:14px;right:16px}}
     @media(max-width:520px){.story{padding-bottom:0}.statement{margin:20px 0 8px}.statement h1{font-size:26px;margin:10px 0 4px}.statement p{display:none}.statement-opensource{margin-top:6px;margin-bottom:8px}.statement-opensource a{font-size:11px;gap:4px;line-height:1.4}.card{border-radius:18px;padding:20px 16px}.captcha-row{grid-template-columns:1fr 124px}.top-toolbar{top:12px;right:14px}.theme-btn{height:30px;padding:0 9px;font-size:11px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -30,7 +33,7 @@
   </div>
   <main class="shell">
     <section class="story" aria-label="系统介绍">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">分</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.20.0</span><small>Classroom points</small></span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">分</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.21.2</span><small>Classroom points</small></span></div>
       <div class="statement">
         <span class="eyebrow">班级积分工作台</span>
         <h1>把每一次进步，记得清清楚楚。</h1>
@@ -46,16 +49,19 @@
     </section>
     <section class="entry" aria-label="登录区域">
       <div class="card">
-        <div class="card-head"><h2>欢迎回来</h2><p>管理员与教师使用同一入口；账号不区分大小写，密码区分大小写。</p></div>
+        <div class="card-head"><h2 id="cardTitle">欢迎回来</h2><p id="cardSubtitle">管理员与教师使用同一入口；账号不区分大小写，密码区分大小写。</p></div>
         <noscript><div class="noscript">此系统需要启用 JavaScript 才能登录。</div></noscript>
+        <div class="https-blocker hidden" id="httpsRequiredBanner" role="alert"></div>
         <form id="loginForm" autocomplete="on" novalidate>
-          <div class="field"><label for="username">账号 <span>管理员固定为 admin</span></label><input class="control" id="username" name="username" autocomplete="username" maxlength="32" pattern="[A-Za-z0-9_-]+" placeholder="例如 teacher01" required autofocus></div>
+          <div class="field"><label for="username">账号 <span id="usernameHint">管理员固定为 admin</span></label><input class="control" id="username" name="username" autocomplete="username" maxlength="32" pattern="[A-Za-z0-9_-]+" placeholder="例如 teacher01" required autofocus></div>
           <div class="field"><label for="password">密码 <span>区分大小写</span></label><input class="control" id="password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" required></div>
-          <div class="field"><label for="captchaCode">安全计算题 <span>2 分钟内有效</span></label><div class="captcha-row"><input class="control" id="captchaCode" name="captchaCode" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]{1,3}" placeholder="填写答案" required><button class="captcha-box loading" type="button" id="refreshCaptcha" aria-label="换一道安全计算题"><strong id="captchaQuestion" aria-live="polite">—</strong><span>点击换一题</span></button></div><p class="captcha-note">请填写右侧算式的答案；每道题只能使用一次。</p></div>
+          <div class="field" id="captchaField"><label for="captchaCode">安全计算题 <span>2 分钟内有效</span></label><div class="captcha-row"><input class="control" id="captchaCode" name="captchaCode" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]{1,3}" placeholder="填写答案" required><button class="captcha-box loading" type="button" id="refreshCaptcha" aria-label="换一道安全计算题"><strong id="captchaQuestion" aria-live="polite">—</strong><span>点击换一题</span></button></div><p class="captcha-note">请填写右侧算式的答案；每道题只能使用一次，算错不计入密码失败次数。</p></div>
+          <div class="field hidden" id="emergencyField"><label for="emergencyCode">应急验证码 <span>6 位动态码或 10 组备用恢复码</span></label><input class="control" id="emergencyCode" name="emergencyCode" autocomplete="one-time-code" maxlength="32" placeholder="输入 6 位数字动态码或 01-XXXXX-XXXXX"><p class="captcha-note">仅限管理员使用：须同时验证管理员主密码与动态令牌或一次性备用恢复码，绕过单账号冷却与安全计算题。</p></div>
           <div class="error hidden" id="errorBox" role="alert"></div>
-          <button class="submit" id="submitButton" type="submit"><span class="default-label">安全登录</span><span class="busy-label">正在验证…</span></button>
+          <button class="submit" id="submitButton" type="submit"><span class="default-label" id="submitDefaultLabel">安全登录</span><span class="busy-label">正在验证…</span></button>
         </form>
-        <p class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4.5 5v5.7c0 5 3.2 9.6 7.5 11.3 4.3-1.7 7.5-6.3 7.5-11.3V5L12 2Zm0 3.1 4.5 1.8v3.8c0 3.5-1.9 6.8-4.5 8.2-2.6-1.4-4.5-4.7-4.5-8.2V6.9L12 5.1Z"/></svg>登录请求受验证码、随机延迟与临时封禁保护</p>
+        <div class="mode-switch-row"><button class="mode-switch-btn" id="toggleEmergencyBtn" type="button">管理员应急登录</button></div>
+        <p class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4.5 5v5.7c0 5 3.2 9.6 7.5 11.3 4.3-1.7 7.5-6.3 7.5-11.3V5L12 2Zm0 3.1 4.5 1.8v3.8c0 3.5-1.9 6.8-4.5 8.2-2.6-1.4-4.5-4.7-4.5-8.2V6.9L12 5.1Z"/></svg>登录请求受无状态计算题、随机延迟与单账号冷却保护</p>
       </div>
     </section>
   </main>
@@ -114,19 +120,111 @@
     } catch {}
 
     const form = document.getElementById("loginForm");
+    const cardTitle = document.getElementById("cardTitle");
+    const cardSubtitle = document.getElementById("cardSubtitle");
+    const httpsRequiredBanner = document.getElementById("httpsRequiredBanner");
     const username = document.getElementById("username");
+    const usernameHint = document.getElementById("usernameHint");
     const password = document.getElementById("password");
+    const captchaField = document.getElementById("captchaField");
     const captchaCode = document.getElementById("captchaCode");
     const refreshCaptcha = document.getElementById("refreshCaptcha");
     const captchaQuestion = document.getElementById("captchaQuestion");
+    const emergencyField = document.getElementById("emergencyField");
+    const emergencyCode = document.getElementById("emergencyCode");
+    const toggleEmergencyBtn = document.getElementById("toggleEmergencyBtn");
     const errorBox = document.getElementById("errorBox");
     const submitButton = document.getElementById("submitButton");
+    const submitDefaultLabel = document.getElementById("submitDefaultLabel");
     let captchaId = "";
     let blockedUntil = 0;
-    let blockedScope = "";
     let blockedAccount = "";
     let countdownTimer = 0;
-    let blockedReasonTemplate = "登录暂时受限，请在 {s} 秒后重试。";
+    let blockedReasonTemplate = "该账号在当前网络下连续密码错误次数过多，已进入保护冷却，请在 {s} 秒后重试，或联系管理员解除。";
+    let emergencyMode = false;
+    let httpsBlocked = false;
+    let cachedClientTrace = null;
+
+    function isLocalHostName(hostname) {
+      const host = String(hostname || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+      return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    }
+
+    function getLocationProtocol() {
+      if (typeof location !== "undefined" && typeof location.protocol === "string" && location.protocol) {
+        return location.protocol.toLowerCase();
+      }
+      if (typeof location !== "undefined" && typeof location.origin === "string" && location.origin) {
+        try { return new URL(location.origin).protocol.toLowerCase(); } catch {}
+      }
+      if (typeof location !== "undefined" && typeof location.href === "string" && location.href) {
+        try { return new URL(location.href).protocol.toLowerCase(); } catch {}
+      }
+      return "https:";
+    }
+
+    function enforceHttpsClientGuard() {
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isLocalHostName(host)) return true;
+      const proto = getLocationProtocol();
+      if (proto === "http:") {
+        try {
+          const targetHost = location.host || host;
+          const targetUrl = `https://${targetHost}${location.pathname || "/"}${location.search || ""}${location.hash || ""}`;
+          if (typeof location.replace === "function") location.replace(targetUrl);
+        } catch {}
+      }
+      const afterProto = getLocationProtocol();
+      const insecureContext = typeof window !== "undefined" && window.isSecureContext === false;
+      if (afterProto !== "https:" || insecureContext) {
+        httpsBlocked = true;
+        if (httpsRequiredBanner) {
+          httpsRequiredBanner.textContent = "检测到当前处于非 HTTPS 明文连接或非安全浏览器上下文，为保护账号与密码传输安全，已阻止登录操作。请改用 https:// 加密地址重新访问。";
+          httpsRequiredBanner.classList.remove("hidden");
+        }
+        for (const el of [username, password, captchaCode, emergencyCode, submitButton, refreshCaptcha, toggleEmergencyBtn]) {
+          if (el) el.disabled = true;
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function parseCloudflareTrace(text) {
+      if (typeof text !== "string" || !text.trim()) return null;
+      const map = Object.create(null);
+      for (const line of text.split(/\r?\n/)) {
+        const idx = line.indexOf("=");
+        if (idx <= 0) continue;
+        const k = line.slice(0, idx).trim().toLowerCase();
+        const v = line.slice(idx + 1).trim();
+        if (k && v) map[k] = v;
+      }
+      const rawSni = String(map.sni || "").toLowerCase();
+      const ech = rawSni === "encrypted" || rawSni === "plaintext" ? rawSni : null;
+      const rawKex = String(map.kex || "").trim();
+      const kex = /^[A-Za-z0-9_-]{2,40}$/.test(rawKex) ? rawKex : null;
+      const rawHttp = String(map.http || "").toLowerCase();
+      const http = rawHttp === "http/3" || rawHttp === "http/2" || rawHttp === "http/1.1" ? rawHttp : null;
+      if (!ech && !kex && !http) return null;
+      return { ech, kex, http };
+    }
+
+    async function prefetchClientTrace() {
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isLocalHostName(host) || getLocationProtocol() !== "https:") return null;
+      if (typeof fetch !== "function") return null;
+      try {
+        const res = await fetch("/cdn-cgi/trace", { credentials: "omit", cache: "no-store" });
+        if (!res.ok) return null;
+        const text = await res.text();
+        const parsed = parseCloudflareTrace(text);
+        if (parsed) cachedClientTrace = parsed;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
 
     function showError(message) {
       errorBox.textContent = message;
@@ -142,10 +240,51 @@
       window.clearTimeout(countdownTimer);
       countdownTimer = 0;
       blockedUntil = 0;
-      blockedScope = "";
       blockedAccount = "";
-      submitButton.disabled = false;
+      if (!httpsBlocked) submitButton.disabled = false;
       clearError();
+    }
+
+    function setEmergencyMode(enabled) {
+      if (httpsBlocked) return;
+      emergencyMode = Boolean(enabled);
+      clearError();
+      if (emergencyMode) {
+        window.clearTimeout(countdownTimer);
+        countdownTimer = 0;
+        username.value = "admin";
+        username.readOnly = true;
+        if (usernameHint) usernameHint.textContent = "应急登录仅限管理员账号";
+        if (cardTitle) cardTitle.textContent = "管理员应急登录";
+        if (cardSubtitle) cardSubtitle.textContent = "须同时输入管理员主密码与 6 位动态验证码或一次性备用恢复码。";
+        if (captchaField) captchaField.classList.add("hidden");
+        if (emergencyField) emergencyField.classList.remove("hidden");
+        if (emergencyCode) emergencyCode.value = "";
+        if (toggleEmergencyBtn) toggleEmergencyBtn.textContent = "返回常规登录";
+        if (submitDefaultLabel) submitDefaultLabel.textContent = "应急验证登录";
+        submitButton.disabled = false;
+        if (password.value) emergencyCode?.focus();
+        else password.focus();
+      } else {
+        username.readOnly = false;
+        username.value = "";
+        if (usernameHint) usernameHint.textContent = "管理员固定为 admin";
+        if (cardTitle) cardTitle.textContent = "欢迎回来";
+        if (cardSubtitle) cardSubtitle.textContent = "管理员与教师使用同一入口；账号不区分大小写，密码区分大小写。";
+        if (captchaField) captchaField.classList.remove("hidden");
+        if (emergencyField) emergencyField.classList.add("hidden");
+        if (emergencyCode) emergencyCode.value = "";
+        if (toggleEmergencyBtn) toggleEmergencyBtn.textContent = "管理员应急登录";
+        if (submitDefaultLabel) submitDefaultLabel.textContent = "安全登录";
+        if (!captchaId) loadCaptcha(false);
+        const curAccount = username.value.trim().toLowerCase();
+        if (Date.now() < blockedUntil && (!blockedAccount || curAccount === blockedAccount)) {
+          updateBlockedState();
+        } else {
+          submitButton.disabled = false;
+        }
+        username.focus();
+      }
     }
 
     async function requestJson(url, options = {}) {
@@ -165,18 +304,17 @@
 
     function updateBlockedState() {
       window.clearTimeout(countdownTimer);
+      if (emergencyMode || httpsBlocked) {
+        if (!httpsBlocked) submitButton.disabled = false;
+        return;
+      }
       const seconds = Math.max(0, Math.ceil((blockedUntil - Date.now()) / 1000));
       if (!seconds) {
-        const prevScope = blockedScope;
         const wasBlocked = Boolean(blockedUntil);
         blockedUntil = 0;
-        blockedScope = "";
         blockedAccount = "";
         submitButton.disabled = false;
         if (wasBlocked) clearError();
-        if (prevScope === "ip" && !captchaId) {
-          loadCaptcha(false);
-        }
         return;
       }
       submitButton.disabled = true;
@@ -185,6 +323,7 @@
     }
 
     async function loadCaptcha(focus = false) {
+      if (httpsBlocked) return;
       refreshCaptcha.classList.add("loading");
       refreshCaptcha.disabled = true;
       captchaId = "";
@@ -195,24 +334,17 @@
         if (!result.data?.captchaId || !result.data?.question) throw new Error("计算题响应不完整");
         captchaId = result.data.captchaId;
         captchaQuestion.textContent = result.data.question;
-        if (focus) captchaCode.focus();
+        if (focus && !emergencyMode) captchaCode.focus();
       } catch (error) {
-        if (error.code === "IP_BLOCKED" || error.status === 429) {
-          blockedUntil = Date.now() + Math.max(1, error.retryAfter || 10) * 1000;
-          blockedScope = "ip";
-          blockedAccount = "";
-          blockedReasonTemplate = "当前网络登录尝试过于频繁，已触发安全保护，请在 {s} 秒后重试。";
-          updateBlockedState();
-        } else {
-          showError(error.code === "CUSTOM_DOMAIN_REQUIRED" ? "请通过已绑定的自定义域名访问系统。" : `验证码加载失败：${error.message}`);
-        }
+        showError(error.code === "CUSTOM_DOMAIN_REQUIRED" ? "请通过已绑定的自定义域名访问系统。" : `验证码加载失败：${error.message}`);
       } finally {
         refreshCaptcha.classList.remove("loading");
-        refreshCaptcha.disabled = false;
+        refreshCaptcha.disabled = Boolean(httpsBlocked);
       }
     }
 
     async function checkExistingSession() {
+      if (httpsBlocked) return;
       try {
         const result = await requestJson("/api/auth/session");
         const target = result.data.role === "admin" ? "/admin.html" : "/teacher.html";
@@ -221,21 +353,68 @@
     }
 
     refreshCaptcha.addEventListener("click", () => loadCaptcha(true));
+    if (toggleEmergencyBtn) {
+      toggleEmergencyBtn.addEventListener("click", () => setEmergencyMode(!emergencyMode));
+    }
     username.addEventListener("input", () => {
+      if (emergencyMode) {
+        username.value = "admin";
+        return;
+      }
       username.value = username.value.normalize("NFKC").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
       const currentAccount = username.value.trim().toLowerCase();
-      if (blockedScope === "account" && blockedAccount && currentAccount !== blockedAccount) {
+      if (blockedAccount && currentAccount !== blockedAccount) {
         clearBlockedState();
         if (!captchaId) loadCaptcha(false);
       }
     });
     captchaCode.addEventListener("input", () => { captchaCode.value = captchaCode.value.normalize("NFKC").replace(/\D/g, "").slice(0, 3); });
+    if (emergencyCode) {
+      emergencyCode.addEventListener("input", () => {
+        emergencyCode.value = emergencyCode.value.normalize("NFKC").replace(/[^A-Za-z0-9\s-]/g, "").slice(0, 32);
+      });
+    }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (httpsBlocked) return;
       clearError();
+      if (emergencyMode) {
+        if (!password.value || password.value.length > 128) return showError("请输入管理员主密码。");
+        const rawCode = String(emergencyCode?.value || "").normalize("NFKC").trim();
+        const compactCode = rawCode.replace(/[\s-]+/g, "");
+        if (!compactCode) return showError("请输入 6 位动态验证码或备用恢复码。");
+        const isTotp = /^\d{6}$/.test(compactCode);
+        const authMode = isTotp ? "totp" : "recovery";
+        const bodyPayload = {
+          authMode,
+          username: "admin",
+          password: password.value,
+          emergencyCode: isTotp ? compactCode : rawCode,
+        };
+        if (cachedClientTrace) bodyPayload.clientTrace = cachedClientTrace;
+        submitButton.disabled = true;
+        submitButton.classList.add("busy");
+        try {
+          const result = await requestJson("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyPayload),
+          });
+          password.value = "";
+          if (emergencyCode) emergencyCode.value = "";
+          location.replace(result.data?.redirect || "/admin.html");
+        } catch (error) {
+          showError(error.message);
+        } finally {
+          submitButton.classList.remove("busy");
+          submitButton.disabled = Boolean(httpsBlocked);
+        }
+        return;
+      }
+
       const account = username.value.normalize("NFKC").trim().toLowerCase();
-      if (blockedScope === "account" && blockedAccount && account !== blockedAccount) {
+      if (blockedAccount && account !== blockedAccount) {
         clearBlockedState();
       }
       if (Date.now() < blockedUntil) return updateBlockedState();
@@ -245,46 +424,44 @@
       submitButton.disabled = true;
       submitButton.classList.add("busy");
       try {
+        const bodyPayload = {
+          username: account,
+          password: password.value,
+          captchaId,
+          captchaCode: captchaCode.value,
+        };
+        if (cachedClientTrace) bodyPayload.clientTrace = cachedClientTrace;
         const result = await requestJson("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: account, password: password.value, captchaId, captchaCode: captchaCode.value }),
+          body: JSON.stringify(bodyPayload),
         });
         password.value = "";
         location.replace(result.data.role === "admin" ? "/admin.html" : "/teacher.html");
       } catch (error) {
         const until = Number(error.details?.blockedUntil || 0);
-        const scope = error.details?.blockedScope || (error.code === "IP_BLOCKED" ? "ip" : error.code === "ACCOUNT_LOCKED" ? "account" : "");
-        const isIpBlocked = error.code === "IP_BLOCKED" || scope === "ip";
         if (error.status === 429 || until > Date.now()) {
-          blockedUntil = until > Date.now() ? until : Date.now() + Math.max(1, error.retryAfter) * 1000;
-          blockedScope = isIpBlocked ? "ip" : "account";
-          blockedAccount = blockedScope === "account" ? account : "";
-          if (isIpBlocked) {
-            blockedReasonTemplate = "当前网络登录尝试过于频繁，已触发安全保护，请在 {s} 秒后重试。";
-            captchaId = "";
-            captchaCode.value = "";
-            captchaQuestion.textContent = "—";
-          } else if (error.code === "ACCOUNT_LOCKED" || blockedScope === "account") {
-            blockedReasonTemplate = "该账号在当前网络下连续错误次数过多，已进入保护冷却，请在 {s} 秒后重试，或联系管理员解除。";
-          } else {
-            blockedReasonTemplate = "登录暂时受限，请在 {s} 秒后重试。";
-          }
+          blockedUntil = until > Date.now() ? until : Date.now() + Math.max(1, error.retryAfter || 10) * 1000;
+          blockedAccount = account;
+          blockedReasonTemplate = account === "admin"
+            ? "该账号在当前网络下连续密码错误次数过多，已进入保护冷却，请在 {s} 秒后重试，或点击下方“管理员应急登录”。"
+            : "该账号在当前网络下连续密码错误次数过多，已进入保护冷却，请在 {s} 秒后重试，或联系管理员解除。";
           updateBlockedState();
         } else {
           showError(error.message);
           submitButton.disabled = false;
         }
-        if (!isIpBlocked) {
-          await loadCaptcha(error.code === "INVALID_CAPTCHA");
-        }
+        await loadCaptcha(error.code === "INVALID_CAPTCHA");
       } finally {
         submitButton.classList.remove("busy");
-        if (Date.now() >= blockedUntil) submitButton.disabled = false;
+        if (!httpsBlocked && (emergencyMode || Date.now() >= blockedUntil)) submitButton.disabled = false;
       }
     });
 
-    checkExistingSession();
+    if (enforceHttpsClientGuard()) {
+      prefetchClientTrace();
+      checkExistingSession();
+    }
   </script>
 </body>
 </html>

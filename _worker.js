@@ -3,6 +3,43 @@ const CATALOG_KEY = "system/catalog.json";
 const ANNOUNCEMENT_KEY = "system/announcement.json";
 const SNAPSHOTS_KEY = "system/snapshots.json";
 const MAX_ADMIN_AUTO_SNAPSHOTS = 5;
+const MAX_ADMIN_MANUAL_SNAPSHOTS = 30;
+const UA_POLICY_CACHE_TTL_MS = 30_000;
+const MAX_UA_POLICY_RULES = 50;
+const DEFAULT_UA_BLACKLIST = Object.freeze([
+  "curl/",
+  "wget/",
+  "python-requests",
+  "python-urllib",
+  "aiohttp",
+  "httpx",
+  "go-http-client",
+  "scrapy",
+  "sqlmap",
+  "nikto",
+  "masscan",
+  "zgrab",
+  "postmanruntime",
+  "headlesschrome",
+  "phantomjs",
+]);
+const BROAD_UA_TOKENS = Object.freeze([
+  "mozilla",
+  "applewebkit",
+  "webkit",
+  "chrome",
+  "safari",
+  "gecko",
+  "khtml",
+  "mobile",
+  "android",
+  "windows",
+  "macintosh",
+  "linux",
+  "iphone",
+  "ipad",
+]);
+const BROAD_UA_TOKEN_SET = new Set(BROAD_UA_TOKENS);
 const MAX_BACKUP_BODY_BYTES = 25 * 1024 * 1024;
 const MAX_ANNOUNCEMENT_NOTICE_LENGTH = 2000;
 const MAX_CHANGELOG_ENTRIES = 50;
@@ -23,6 +60,23 @@ const PASSWORD_CHANGE_FAILURE_LIMIT = 5;
 const GUARD_LIST_MAX_READS = 35;
 const GUARD_CLEAR_MAX_KEYS = 4000;
 const PBKDF2_ITERATIONS = 100_000;
+const RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const RECOVERY_CODE_COUNT = 10;
+const RECOVERY_CODE_SECRET_LENGTH = 10;
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const TOTP_PERIOD_SECONDS = 30;
+const TOTP_DIGITS = 6;
+const TOTP_SETUP_TTL_MS = 10 * 60 * 1000;
+const RUNTIME_CLEANUP_INTERVAL_MS = 4 * 60 * 60 * 1000;
+const RUNTIME_TTL_CAPTCHA_MS = 15 * 60 * 1000;
+const RUNTIME_TTL_GUARD_MS = 60 * 60 * 1000;
+const RUNTIME_TTL_SESSION_MS = 9 * 60 * 60 * 1000;
+const RUNTIME_TTL_DRAFT_MS = 7 * 24 * 60 * 60 * 1000 + 60 * 60 * 1000;
+const LOGIN_LOG_ADMIN_KEY = "logs/login_admin.json";
+const LOGIN_LOG_RECENT_KEY = "logs/login_recent.json";
+const MAX_ADMIN_LOGIN_LOGS = 50;
+const MAX_TEACHER_LOGIN_LOGS = 30;
+const MAX_RECENT_LOGIN_LOGS = 100;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_CELL_LENGTH = 500;
 const MAX_CLASSES = 20;
@@ -107,6 +161,23 @@ function errorResponse(error) {
 function isLocalRequest(request) {
   const hostname = new URL(request.url).hostname;
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+}
+
+function isHttpsRequest(request) {
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function applyTransportSecurityHeaders(response, request) {
+  if (response && request && !isLocalRequest(request) && isHttpsRequest(request)) {
+    try {
+      response.headers.set("Strict-Transport-Security", "max-age=31536000");
+    } catch {}
+  }
+  return response;
 }
 
 function cookieName(request) {
@@ -215,7 +286,11 @@ function normalizeIdentifier(value, label = "标识") {
 }
 
 function cleanLabel(value, label, maxLength = 60) {
-  const cleaned = String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ");
+  const cleaned = String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
   if (!cleaned || cleaned.length > maxLength) {
     throw new ApiError(400, "INVALID_LABEL", `${label}长度须为 1–${maxLength} 个字符。`);
   }
@@ -954,6 +1029,22 @@ function migrateCatalog(value) {
     : {};
   const rawEpoch = Number(security.sessionEpoch);
   security.sessionEpoch = Number.isInteger(rawEpoch) && rawEpoch >= 0 ? rawEpoch : 0;
+  if (security.uaPolicy !== undefined) {
+    security.uaPolicy = normalizeUaPolicy(security.uaPolicy);
+  }
+  if (security.transportNotice !== undefined && security.transportNotice !== null) {
+    security.transportNotice = normalizeTransportNotice(security.transportNotice, { strict: false });
+  }
+  if (security.adminRecoveryCodes !== undefined && security.adminRecoveryCodes !== null) {
+    const normalizedCodes = normalizeAdminRecoveryCodes(security.adminRecoveryCodes, { strict: false });
+    if (normalizedCodes) security.adminRecoveryCodes = normalizedCodes;
+    else delete security.adminRecoveryCodes;
+  }
+  if (security.adminTotp !== undefined && security.adminTotp !== null) {
+    const normalizedTotp = normalizeAdminTotp(security.adminTotp, { strict: false });
+    if (normalizedTotp) security.adminTotp = normalizedTotp;
+    else delete security.adminTotp;
+  }
   return {
     ...defaultCatalog(),
     ...value,
@@ -967,11 +1058,101 @@ function migrateCatalog(value) {
   };
 }
 
-function migrateClass(value, classId, fallbackName = classId) {
+function sanitizeImportedScoreCell(cell, { strict = false, errorCode = "INVALID_BACKUP" } = {}) {
+  if (!cell || typeof cell !== "object" || Array.isArray(cell)) {
+    if (strict) throw new ApiError(400, errorCode, "积分单元格数据格式无效。");
+    return null;
+  }
+  if (cell.raw !== undefined && cell.raw !== null && typeof cell.raw !== "string") {
+    if (strict) throw new ApiError(400, errorCode, "积分单元格原文格式无效。");
+  }
+  let raw = "";
+  let score = 0;
+  let hasUnsignedNumber = false;
+  if (typeof cell.raw === "string") {
+    const parsed = parseScoreText(cell.raw);
+    if (parsed.error) {
+      if (strict) throw new ApiError(400, errorCode, `导入积分单元格内容无效：${parsed.error}`);
+      raw = cell.raw.slice(0, MAX_CELL_LENGTH);
+      score = 0;
+      hasUnsignedNumber = false;
+    } else {
+      raw = cell.raw;
+      score = parsed.score;
+      hasUnsignedNumber = parsed.hasUnsignedNumber;
+    }
+  } else if (cell.raw !== undefined && cell.raw !== null) {
+    const coerced = String(cell.raw);
+    const parsed = parseScoreText(coerced);
+    raw = parsed.error ? coerced.slice(0, MAX_CELL_LENGTH) : coerced;
+    score = parsed.error ? 0 : parsed.score;
+    hasUnsignedNumber = parsed.error ? false : parsed.hasUnsignedNumber;
+  } else if (!strict) {
+    const numScore = Number(cell.score);
+    score = (typeof cell.score === "number" && Number.isFinite(numScore) && Math.abs(numScore) <= MAX_ABS_CELL_SCORE)
+      ? Number(numScore.toFixed(2))
+      : 0;
+    hasUnsignedNumber = Boolean(cell.hasUnsignedNumber);
+  }
+  const rawRev = cell.revision !== undefined ? cell.revision : cell.cellRevision;
+  const parsedRev = Number(rawRev);
+  const revision = (
+    typeof rawRev !== "boolean" &&
+    rawRev !== null &&
+    rawRev !== "" &&
+    Number.isSafeInteger(parsedRev) &&
+    parsedRev >= 0
+  ) ? parsedRev : 0;
+  const out = {
+    raw,
+    score,
+    hasUnsignedNumber,
+    parserVersion: 1,
+    revision,
+  };
+  if (typeof cell.updatedBy === "string" && cell.updatedBy) {
+    out.updatedBy = cell.updatedBy.slice(0, 64);
+  }
+  if (typeof cell.updatedAt === "string" && cell.updatedAt) {
+    out.updatedAt = cell.updatedAt.slice(0, 64);
+  }
+  return out;
+}
+
+function sanitizeImportedScoreTable(table, { strict = false, allowGroupHonorOnly = false, errorCode = "INVALID_BACKUP" } = {}) {
+  if (table === undefined || table === null) return {};
+  if (typeof table !== "object" || Array.isArray(table)) {
+    if (strict) throw new ApiError(400, errorCode, "积分表格式无效。");
+    return {};
+  }
+  const cleaned = {};
+  for (const [entityId, row] of Object.entries(table)) {
+    if (!entityId || RESERVED_OBJECT_KEYS.has(entityId.toLowerCase())) continue;
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      if (strict) throw new ApiError(400, errorCode, "积分表对象记录格式无效。");
+      continue;
+    }
+    const cleanedRow = {};
+    for (const [projectId, cell] of Object.entries(row)) {
+      if (!projectId || RESERVED_OBJECT_KEYS.has(projectId.toLowerCase())) continue;
+      if (allowGroupHonorOnly && projectId !== GROUP_HONOR_PROJECT_ID) continue;
+      const sanitizedCell = sanitizeImportedScoreCell(cell, { strict, errorCode });
+      if (sanitizedCell) cleanedRow[projectId] = sanitizedCell;
+    }
+    cleaned[entityId] = cleanedRow;
+  }
+  return cleaned;
+}
+
+function migrateClass(value, classId, fallbackName = classId, options = {}) {
   if (!value || typeof value !== "object") return defaultClass(classId, fallbackName);
   if ((value.schemaVersion || 1) > APP_SCHEMA_VERSION) {
     throw new ApiError(503, "SCHEMA_TOO_NEW", "班级数据版本高于当前程序支持版本。" );
   }
+  const strictScores = Boolean(options?.strictScores);
+  const scoreErrorCode = typeof options?.scoreErrorCode === "string" && options.scoreErrorCode
+    ? options.scoreErrorCode
+    : "INVALID_BACKUP";
   const base = defaultClass(classId, fallbackName);
   const students = Array.isArray(value.students) ? value.students : [];
   const projects = Array.isArray(value.projects) ? value.projects : [];
@@ -982,8 +1163,16 @@ function migrateClass(value, classId, fallbackName = classId) {
           : item
       ))
     : [];
-  const personalScores = value.personalScores && typeof value.personalScores === "object" ? value.personalScores : {};
-  const groupScores = value.groupScores && typeof value.groupScores === "object" ? value.groupScores : {};
+  const personalScores = sanitizeImportedScoreTable(value.personalScores, {
+    strict: strictScores,
+    allowGroupHonorOnly: false,
+    errorCode: scoreErrorCode,
+  });
+  const groupScores = sanitizeImportedScoreTable(value.groupScores, {
+    strict: strictScores,
+    allowGroupHonorOnly: strictScores,
+    errorCode: scoreErrorCode,
+  });
 
   const rawPeriods = Array.isArray(value.periods)
     ? value.periods.filter((p) => {
@@ -1049,12 +1238,16 @@ function migrateClass(value, classId, fallbackName = classId) {
         if (!pid || RESERVED_OBJECT_KEYS.has(pid.toLowerCase())) continue;
         if (entry && typeof entry === "object" && !Array.isArray(entry)) {
           periodScores[pid] = {
-            personalScores: entry.personalScores && typeof entry.personalScores === "object" && !Array.isArray(entry.personalScores)
-              ? entry.personalScores
-              : {},
-            groupScores: entry.groupScores && typeof entry.groupScores === "object" && !Array.isArray(entry.groupScores)
-              ? entry.groupScores
-              : {},
+            personalScores: sanitizeImportedScoreTable(entry.personalScores, {
+              strict: strictScores,
+              allowGroupHonorOnly: false,
+              errorCode: scoreErrorCode,
+            }),
+            groupScores: sanitizeImportedScoreTable(entry.groupScores, {
+              strict: strictScores,
+              allowGroupHonorOnly: strictScores,
+              errorCode: scoreErrorCode,
+            }),
           };
         }
       }
@@ -1121,8 +1314,9 @@ async function readJsonObject(bucket, key) {
       etag: object.etag,
       httpEtag: object.httpEtag || `"${object.etag}"`,
     };
-  } catch {
-    throw new ApiError(500, "CORRUPT_DATA", `R2 对象 ${key} 不是有效 JSON。`);
+  } catch (error) {
+    console.error("Failed to parse R2 JSON object:", key, error);
+    throw new ApiError(500, "CORRUPT_DATA", "云端存储数据格式损坏，请联系管理员检查。");
   }
 }
 
@@ -1491,52 +1685,961 @@ async function getIpGuardKey(env, clientIp) {
   return `guards/ip_${hash}.json`;
 }
 
+let adminFingerprintCache = null;
+let uaPolicyCache = null;
+let lastRuntimeCleanupAtMs = 0;
+
+function resetRuntimeCaches() {
+  adminFingerprintCache = null;
+  uaPolicyCache = null;
+  lastRuntimeCleanupAtMs = 0;
+}
+
+function parseRecoveryCodeInput(raw) {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    .normalize("NFKC")
+    .toUpperCase()
+    .replace(/[\s\-–—]+/g, "");
+  const match = /^(0[1-9]|10)([ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10})$/.exec(cleaned);
+  if (!match) return null;
+  const slot = match[1];
+  const secret = match[2];
+  return {
+    slot,
+    secret,
+    formatted: `${slot}-${secret.slice(0, 5)}-${secret.slice(5)}`,
+  };
+}
+
+function normalizeAdminRecoveryCodes(raw, { strict = false, errorCode = "INVALID_MIGRATION_CATALOG" } = {}) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw) || !Array.isArray(raw.codes)) {
+    if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码格式无效。");
+    return undefined;
+  }
+  if (raw.codes.length > RECOVERY_CODE_COUNT) {
+    if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码数量超出上限。");
+    return undefined;
+  }
+  const seenSlots = new Set();
+  const codes = [];
+  for (const item of raw.codes) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码条目无效。");
+      continue;
+    }
+    const slot = typeof item.slot === "string" ? item.slot.trim() : "";
+    if (!/^(0[1-9]|10)$/.test(slot) || seenSlots.has(slot)) {
+      if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码槽位无效或重复。");
+      continue;
+    }
+    if (typeof item.salt !== "string" || !item.salt || typeof item.hash !== "string" || !item.hash) {
+      if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码哈希字段无效。");
+      continue;
+    }
+    const rawIter = item.iterations === undefined ? PBKDF2_ITERATIONS : Number(item.iterations);
+    if (
+      typeof item.iterations === "boolean" ||
+      item.iterations === null ||
+      item.iterations === "" ||
+      !Number.isSafeInteger(rawIter) ||
+      rawIter < 50_000 ||
+      rawIter > PBKDF2_ITERATIONS
+    ) {
+      if (strict) throw new ApiError(400, errorCode, "目录中的管理员应急恢复码迭代次数无效。");
+      continue;
+    }
+    const usedAt = item.usedAt === null || item.usedAt === undefined
+      ? null
+      : (typeof item.usedAt === "string" && item.usedAt ? item.usedAt : null);
+    seenSlots.add(slot);
+    codes.push({
+      slot,
+      salt: item.salt,
+      hash: item.hash,
+      iterations: rawIter,
+      usedAt,
+    });
+  }
+  return {
+    generatedAt: typeof raw.generatedAt === "string" && raw.generatedAt ? raw.generatedAt : null,
+    codes,
+  };
+}
+
+async function generateAdminRecoveryCodes() {
+  const generatedAt = nowIso();
+  const generated = await Promise.all(
+    Array.from({ length: RECOVERY_CODE_COUNT }, async (_, index) => {
+      const slot = String(index + 1).padStart(2, "0");
+      let secret = "";
+      for (let i = 0; i < RECOVERY_CODE_SECRET_LENGTH; i += 1) {
+        secret += RECOVERY_ALPHABET[secureRandomInt(RECOVERY_ALPHABET.length)];
+      }
+      const formatted = `${slot}-${secret.slice(0, 5)}-${secret.slice(5)}`;
+      const salt = bytesToBase64Url(randomBytes(16));
+      const hash = await derivePasswordHash(`${slot}:${secret}`, salt, PBKDF2_ITERATIONS);
+      return {
+        formatted,
+        entry: {
+          slot,
+          salt,
+          hash,
+          iterations: PBKDF2_ITERATIONS,
+          usedAt: null,
+        },
+      };
+    }),
+  );
+  return {
+    generatedAt,
+    plaintextCodes: generated.map((item) => item.formatted),
+    storageRecord: {
+      generatedAt,
+      codes: generated.map((item) => item.entry),
+    },
+  };
+}
+
+function base32Encode(bytes) {
+  const input = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (let i = 0; i < input.length; i += 1) {
+    value = (value << 8) | input[i];
+    bits += 8;
+    while (bits >= 5) {
+      out += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+      value &= bits === 0 ? 0 : (1 << bits) - 1;
+    }
+  }
+  if (bits > 0) {
+    out += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  }
+  return out;
+}
+
+function base32Decode(raw) {
+  if (typeof raw !== "string") {
+    throw new ApiError(400, "INVALID_TOTP_SECRET", "动态令牌密钥格式无效。");
+  }
+  const cleaned = raw
+    .normalize("NFKC")
+    .toUpperCase()
+    .replace(/[\s-]+/g, "")
+    .replace(/=+$/g, "");
+  if (!cleaned) {
+    throw new ApiError(400, "INVALID_TOTP_SECRET", "动态令牌密钥不能为空。");
+  }
+  let bits = 0;
+  let value = 0;
+  const out = [];
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const idx = BASE32_ALPHABET.indexOf(cleaned[i]);
+    if (idx === -1) {
+      throw new ApiError(400, "INVALID_TOTP_SECRET", "动态令牌密钥包含无效 Base32 字符。");
+    }
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+      value &= bits === 0 ? 0 : (1 << bits) - 1;
+    }
+  }
+  if (bits > 0 && (value & ((1 << bits) - 1)) !== 0) {
+    throw new ApiError(400, "INVALID_TOTP_SECRET", "动态令牌密钥填充位无效。");
+  }
+  return new Uint8Array(out);
+}
+
+async function computeTotpCode(secretBytes, step, { digits = TOTP_DIGITS, algorithm = "SHA-1" } = {}) {
+  if (!(secretBytes instanceof Uint8Array) || secretBytes.length === 0) {
+    throw new ApiError(400, "INVALID_TOTP_SECRET", "动态令牌密钥字节无效。");
+  }
+  if (!Number.isSafeInteger(step) || step < 0) {
+    throw new ApiError(400, "INVALID_TOTP_STEP", "动态令牌时间步长无效。");
+  }
+  const counter = new Uint8Array(8);
+  new DataView(counter.buffer).setBigUint64(0, BigInt(step), false);
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    secretBytes,
+    { name: "HMAC", hash: algorithm },
+    false,
+    ["sign"],
+  );
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, counter));
+  const offset = digest[digest.length - 1] & 0x0f;
+  const binary =
+    ((digest[offset] & 0x7f) << 24) |
+    ((digest[offset + 1] & 0xff) << 16) |
+    ((digest[offset + 2] & 0xff) << 8) |
+    (digest[offset + 3] & 0xff);
+  const mod = 10 ** digits;
+  return String(binary % mod).padStart(digits, "0");
+}
+
+function normalizeAdminTotp(raw, { strict = false, errorCode = "INVALID_MIGRATION_CATALOG" } = {}) {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    if (strict) throw new ApiError(400, errorCode, "目录中的管理员动态令牌配置格式无效。");
+    return undefined;
+  }
+  if (!raw.enabled) {
+    return undefined;
+  }
+  const ivOk = strict
+    ? (typeof raw.iv === "string" && /^[A-Za-z0-9_-]{16,32}$/.test(raw.iv))
+    : (typeof raw.iv === "string" && raw.iv.length > 0);
+  const ctOk = strict
+    ? (typeof raw.ciphertext === "string" && /^[A-Za-z0-9_-]{24,256}$/.test(raw.ciphertext))
+    : (typeof raw.ciphertext === "string" && raw.ciphertext.length > 0);
+  if (!ivOk || !ctOk) {
+    if (strict) throw new ApiError(400, errorCode, "目录中的管理员动态令牌密文格式无效。");
+    return undefined;
+  }
+  const rawStep = raw.lastUsedStep === undefined ? 0 : Number(raw.lastUsedStep);
+  if (
+    typeof raw.lastUsedStep === "boolean" ||
+    raw.lastUsedStep === null ||
+    raw.lastUsedStep === "" ||
+    !Number.isSafeInteger(rawStep) ||
+    rawStep < 0
+  ) {
+    if (strict) throw new ApiError(400, errorCode, "目录中的管理员动态令牌防重放步长无效。");
+    return undefined;
+  }
+  return {
+    enabled: true,
+    iv: raw.iv,
+    ciphertext: raw.ciphertext,
+    createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : null,
+    lastUsedStep: rawStep,
+  };
+}
+
+async function deriveAdminTotpKey(masterKeyHex) {
+  const masterKeyBytes = hexToBytes(masterKeyHex);
+  const baseKey = await crypto.subtle.importKey("raw", masterKeyBytes, "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt: encoder.encode("admin-totp"),
+      info: encoder.encode("cloud-score-admin-totp-v1"),
+    },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+async function encryptAdminTotpSecret(masterKeyHex, secretBytes) {
+  const key = await deriveAdminTotpKey(masterKeyHex);
+  const iv = randomBytes(12);
+  const encrypted = new Uint8Array(
+    await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv,
+        additionalData: encoder.encode("cloud-score-admin-totp-v1"),
+      },
+      key,
+      secretBytes,
+    ),
+  );
+  return {
+    iv: bytesToBase64Url(iv),
+    ciphertext: bytesToBase64Url(encrypted),
+  };
+}
+
+async function decryptAdminTotpSecret(masterKeyHex, adminTotp) {
+  const key = await deriveAdminTotpKey(masterKeyHex);
+  const iv = parseBase64UrlStrict(adminTotp.iv, 12);
+  const ciphertext = parseBase64UrlStrict(adminTotp.ciphertext, null, 17);
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData: encoder.encode("cloud-score-admin-totp-v1"),
+    },
+    key,
+    ciphertext,
+  );
+  return new Uint8Array(decrypted);
+}
+
+async function createTotpSetupToken(env, secretBase32, expiresAt) {
+  const payloadJson = JSON.stringify({
+    s: secretBase32,
+    e: expiresAt,
+    n: bytesToBase64Url(randomBytes(8)),
+  });
+  const payloadB64 = bytesToBase64Url(encoder.encode(payloadJson));
+  const sig = await hmacBase64Url(env.ADMIN, `cloud-score/totp-setup/v1/${payloadB64}`);
+  return `totp1_${payloadB64}.${sig}`;
+}
+
+async function verifyTotpSetupToken(env, setupToken, now = Date.now()) {
+  if (typeof setupToken !== "string") {
+    throw new ApiError(400, "INVALID_TOTP_SETUP_TOKEN", "动态令牌绑定会话无效或已过期，请重新生成二维码。");
+  }
+  const match = /^totp1_([A-Za-z0-9_-]{20,256})\.([A-Za-z0-9_-]{40,50})$/.exec(setupToken.trim());
+  if (!match) {
+    throw new ApiError(400, "INVALID_TOTP_SETUP_TOKEN", "动态令牌绑定会话无效或已过期，请重新生成二维码。");
+  }
+  const [, payloadB64, sig] = match;
+  const expectedSig = await hmacBase64Url(env.ADMIN, `cloud-score/totp-setup/v1/${payloadB64}`);
+  if (!(await constantTimeDigestEqual(sig, expectedSig))) {
+    throw new ApiError(400, "INVALID_TOTP_SETUP_TOKEN", "动态令牌绑定会话签名无效，请重新生成二维码。");
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(utf8Decoder.decode(parseBase64UrlStrict(payloadB64, null, 10)));
+  } catch {
+    throw new ApiError(400, "INVALID_TOTP_SETUP_TOKEN", "动态令牌绑定会话数据损坏，请重新生成二维码。");
+  }
+  const expiresAt = Number(parsed?.e);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now || expiresAt > now + TOTP_SETUP_TTL_MS + 5000) {
+    throw new ApiError(400, "TOTP_SETUP_EXPIRED", "动态令牌绑定会话已过期（10 分钟），请重新生成二维码。");
+  }
+  const secretBytes = base32Decode(parsed?.s);
+  if (secretBytes.length !== 20) {
+    throw new ApiError(400, "INVALID_TOTP_SETUP_TOKEN", "动态令牌密钥长度无效，请重新生成二维码。");
+  }
+  return { secretBase32: parsed.s, secretBytes, expiresAt };
+}
+
+async function matchTotpCodeWindow(secretBytes, rawCode, now = Date.now()) {
+  const cleaned = String(rawCode ?? "").normalize("NFKC").replace(/[\s-]+/g, "");
+  if (!/^\d{6}$/.test(cleaned)) return null;
+  const currentStep = Math.floor(now / 1000 / TOTP_PERIOD_SECONDS);
+  const candidates = [currentStep - 1, currentStep, currentStep + 1].filter((step) => step >= 0);
+  let matchedStep = null;
+  for (const step of candidates) {
+    const expected = await computeTotpCode(secretBytes, step);
+    if (await constantTimeDigestEqual(cleaned, expected)) {
+      if (matchedStep === null) matchedStep = step;
+    }
+  }
+  return matchedStep;
+}
+
+async function verifyAndConsumeAdminRecoveryCode(env, rawInput) {
+  const parsed = parseRecoveryCodeInput(rawInput);
+  if (!parsed) {
+    await derivePasswordHash("invalid-recovery", "AAAAAAAAAAAAAAAAAAAAAA", PBKDF2_ITERATIONS);
+    return false;
+  }
+  const initialRecord = await loadCatalog(env.R2, false);
+  const initialCodes = initialRecord?.data?.security?.adminRecoveryCodes?.codes;
+  const initialEntry = Array.isArray(initialCodes)
+    ? initialCodes.find((item) => item && item.slot === parsed.slot)
+    : null;
+  if (!initialEntry || initialEntry.usedAt || typeof initialEntry.salt !== "string" || typeof initialEntry.hash !== "string") {
+    await derivePasswordHash("invalid-recovery", "AAAAAAAAAAAAAAAAAAAAAA", PBKDF2_ITERATIONS);
+    return false;
+  }
+  const storedIterations = Number(initialEntry.iterations);
+  const iterations = Number.isInteger(storedIterations) && storedIterations >= 50_000 && storedIterations <= PBKDF2_ITERATIONS
+    ? storedIterations
+    : PBKDF2_ITERATIONS;
+  let actual;
+  try {
+    actual = await derivePasswordHash(`${parsed.slot}:${parsed.secret}`, initialEntry.salt, iterations);
+  } catch {
+    return false;
+  }
+  if (!(await constantTimeDigestEqual(actual, initialEntry.hash))) {
+    return false;
+  }
+  const expectedHash = initialEntry.hash;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const record = attempt === 0 ? initialRecord : await loadCatalog(env.R2, false);
+    const catalog = record?.data;
+    const recBox = catalog?.security?.adminRecoveryCodes;
+    const codes = Array.isArray(recBox?.codes) ? recBox.codes : null;
+    if (!record || record.missing || !record.etag || !codes) return false;
+    const idx = codes.findIndex((item) => item && item.slot === parsed.slot);
+    if (idx === -1) return false;
+    const currentEntry = codes[idx];
+    if (currentEntry.usedAt || currentEntry.hash !== expectedHash) return false;
+    const nextCodes = codes.map((item, i) => (i === idx ? { ...item, usedAt: nowIso() } : item));
+    const nextCatalog = {
+      ...catalog,
+      security: {
+        ...(catalog.security || {}),
+        adminRecoveryCodes: {
+          ...recBox,
+          codes: nextCodes,
+        },
+      },
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(catalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    let retryable = false;
+    try {
+      const written = await putJsonObject(env.R2, CATALOG_KEY, nextCatalog, { etagMatches: record.etag });
+      if (written) return true;
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) return false;
+      retryable = true;
+    }
+    if (attempt < 3) await wait(retryable ? 1100 + secureRandomInt(300) : 80 + secureRandomInt(120));
+  }
+  return false;
+}
+
+async function verifyAndConsumeAdminTotp(env, rawCode, now = Date.now()) {
+  const cleaned = String(rawCode ?? "").normalize("NFKC").replace(/[\s-]+/g, "");
+  if (!/^\d{6}$/.test(cleaned)) return false;
+  const initialRecord = await loadCatalog(env.R2, false);
+  const initialSecurity = initialRecord?.data?.security;
+  const initialTotp = initialSecurity?.adminTotp;
+  const masterKeyHex = initialSecurity?.backupMasterKey;
+  if (
+    !initialTotp ||
+    !initialTotp.enabled ||
+    typeof masterKeyHex !== "string" ||
+    !/^[0-9a-fA-F]{64}$/.test(masterKeyHex)
+  ) {
+    return false;
+  }
+  let secretBytes;
+  try {
+    secretBytes = await decryptAdminTotpSecret(masterKeyHex, initialTotp);
+  } catch {
+    return false;
+  }
+  const matchedStep = await matchTotpCodeWindow(secretBytes, cleaned, now);
+  if (matchedStep === null || matchedStep <= Number(initialTotp.lastUsedStep || 0)) {
+    return false;
+  }
+  const expectedCiphertext = initialTotp.ciphertext;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const record = attempt === 0 ? initialRecord : await loadCatalog(env.R2, false);
+    const catalog = record?.data;
+    const curTotp = catalog?.security?.adminTotp;
+    if (
+      !record ||
+      record.missing ||
+      !record.etag ||
+      !curTotp ||
+      !curTotp.enabled ||
+      curTotp.ciphertext !== expectedCiphertext ||
+      matchedStep <= Number(curTotp.lastUsedStep || 0)
+    ) {
+      return false;
+    }
+    const nextCatalog = {
+      ...catalog,
+      security: {
+        ...(catalog.security || {}),
+        adminTotp: {
+          ...curTotp,
+          lastUsedStep: matchedStep,
+        },
+      },
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(catalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    let retryable = false;
+    try {
+      const written = await putJsonObject(env.R2, CATALOG_KEY, nextCatalog, { etagMatches: record.etag });
+      if (written) return true;
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) return false;
+      retryable = true;
+    }
+    if (attempt < 3) await wait(retryable ? 1100 + secureRandomInt(300) : 80 + secureRandomInt(120));
+  }
+  return false;
+}
+
+async function assertAdminCurrentPassword(env, rawPassword) {
+  const candidate = String(rawPassword ?? "").slice(0, 128);
+  if (!candidate) {
+    throw new ApiError(400, "INVALID_CURRENT_PASSWORD", "请输入当前管理员主密码。");
+  }
+  if (!(await constantTimeDigestEqual(candidate, env.ADMIN))) {
+    throw new ApiError(400, "INVALID_CURRENT_PASSWORD", "当前管理员主密码不正确。");
+  }
+}
+
+async function updateCatalogSecurityAtomically(env, mutator, errorMessage = "更新安全配置失败，请稍后重试。") {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const catalogRecord = await loadCatalog(env.R2, true);
+    const catalog = catalogRecord.data;
+    const currentSecurity = catalog.security && typeof catalog.security === "object" && !Array.isArray(catalog.security)
+      ? { ...catalog.security }
+      : {};
+    const outcome = await mutator(currentSecurity, catalog, attempt);
+    if (outcome?.skip) return outcome.result;
+    const nextCatalog = {
+      ...catalog,
+      security: outcome.nextSecurity,
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(catalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    const condition = catalogRecord.etag
+      ? { etagMatches: catalogRecord.etag }
+      : new Headers({ "If-None-Match": "*" });
+    let retryableR2Error = false;
+    try {
+      const written = await putJsonObject(env.R2, CATALOG_KEY, nextCatalog, condition);
+      if (written) {
+        return outcome.result;
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 3) {
+        throw new ApiError(503, "R2_WRITE_FAILED", errorMessage);
+      }
+      retryableR2Error = true;
+    }
+    if (attempt < 3) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 80 + secureRandomInt(120));
+  }
+  throw new ApiError(409, "CATALOG_CONFLICT", "系统目录并发更新中，请稍后重试。");
+}
+
+function summarizeEmergencyCredentials(catalog) {
+  const security = catalog?.security && typeof catalog.security === "object" ? catalog.security : {};
+  const recBox = security.adminRecoveryCodes;
+  const codes = Array.isArray(recBox?.codes) ? recBox.codes : [];
+  const slots = codes.map((item) => ({
+    slot: item.slot,
+    used: Boolean(item.usedAt),
+    usedAt: item.usedAt || null,
+  }));
+  const used = slots.filter((s) => s.used).length;
+  const total = slots.length;
+  const totp = security.adminTotp;
+  return {
+    recoveryCodes: {
+      configured: total > 0,
+      generatedAt: recBox?.generatedAt || null,
+      total,
+      used,
+      remaining: Math.max(0, total - used),
+      slots,
+    },
+    totp: {
+      enabled: Boolean(totp?.enabled),
+      createdAt: totp?.enabled ? (totp.createdAt || null) : null,
+      lastUsedStep: totp?.enabled ? Number(totp.lastUsedStep || 0) : 0,
+    },
+  };
+}
+
+function defaultTransportNotice() {
+  return {
+    warnNonTls13: true,
+    warnNonHttp3: false,
+    warnNoEch: false,
+    warnNoPq: false,
+    updatedAt: null,
+  };
+}
+
+function normalizeTransportNotice(raw, { strict = false, errorCode = "INVALID_TRANSPORT_NOTICE" } = {}) {
+  const defaults = defaultTransportNotice();
+  if (raw === undefined || raw === null) return defaults;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    if (strict) throw new ApiError(400, errorCode, "传输协议提示配置格式无效。");
+    return defaults;
+  }
+  const fields = ["warnNonTls13", "warnNonHttp3", "warnNoEch", "warnNoPq"];
+  const out = { ...defaults };
+  for (const field of fields) {
+    if (raw[field] === undefined) continue;
+    if (strict && typeof raw[field] !== "boolean") {
+      throw new ApiError(400, errorCode, `传输协议提示开关 ${field} 必须为布尔值。`);
+    }
+    out[field] = Boolean(raw[field]);
+  }
+  out.updatedAt = typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : null;
+  return out;
+}
+
+function extractTransportInfo(request) {
+  const isLocal = isLocalRequest(request);
+  const cf = request?.cf && typeof request.cf === "object" ? request.cf : null;
+  const cleanField = (value, maxLen = 64) => {
+    if (typeof value !== "string") return null;
+    const cleaned = value
+      .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+      .trim()
+      .slice(0, maxLen);
+    return cleaned || null;
+  };
+  return {
+    tlsVersion: isLocal ? "local" : cleanField(cf?.tlsVersion, 32),
+    tlsCipher: isLocal ? null : cleanField(cf?.tlsCipher, 80),
+    httpProtocol: isLocal ? "local" : cleanField(cf?.httpProtocol, 32),
+    colo: cleanField(cf?.colo, 16),
+    isLocal,
+    isHttps: isHttpsRequest(request),
+  };
+}
+
+function parseUserAgentSummary(rawUa) {
+  const ua = typeof rawUa === "string"
+    ? rawUa
+      .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 240)
+    : "";
+  let browser = "未知";
+  if (ua) {
+    if (/MicroMessenger\//i.test(ua)) browser = "微信内置浏览器";
+    else if (/DingTalk\//i.test(ua)) browser = "钉钉内置浏览器";
+    else if (/\bQQ\//i.test(ua)) browser = "QQ 内置浏览器";
+    else if (/MQQBrowser\//i.test(ua)) browser = "QQ 浏览器";
+    else if (/Quark\//i.test(ua)) browser = "夸克浏览器";
+    else if (/UCBrowser\/|UCWEB/i.test(ua)) browser = "UC 浏览器";
+    else if (/360SE|360EE|QIHU 360/i.test(ua)) browser = "360 浏览器";
+    else if (/EdgA?\/|EdgiOS\/|Edge\//i.test(ua)) browser = "Microsoft Edge";
+    else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+    else if (/Firefox\/|FxiOS\//i.test(ua)) browser = "Firefox";
+    else if (/Chrome\/|CriOS\//i.test(ua)) browser = "Chrome";
+    else if (/Safari\//i.test(ua)) browser = "Safari";
+    else browser = "其他浏览器";
+  }
+  let os = "未知";
+  if (ua) {
+    if (/iPad/i.test(ua)) os = "iPadOS";
+    else if (/iPhone|iPod/i.test(ua)) os = "iOS";
+    else if (/HarmonyOS/i.test(ua)) os = "HarmonyOS";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/Windows NT|Windows/i.test(ua)) os = "Windows";
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+    else if (/CrOS/i.test(ua)) os = "ChromeOS";
+    else if (/Linux/i.test(ua)) os = "Linux";
+  }
+  return { browser, os, ua };
+}
+
+function sanitizeClientTrace(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ech: null, kex: null, http: null };
+  }
+  const rawEch = typeof raw.ech === "string" ? raw.ech.trim().toLowerCase() : "";
+  const ech = rawEch === "encrypted" || rawEch === "plaintext" ? rawEch : null;
+  const rawKex = typeof raw.kex === "string" ? raw.kex.trim() : "";
+  const kex = /^[A-Za-z0-9_-]{2,40}$/.test(rawKex) ? rawKex : null;
+  const rawHttp = typeof raw.http === "string" ? raw.http.trim().toLowerCase() : "";
+  const http = rawHttp === "http/3" || rawHttp === "http/2" || rawHttp === "http/1.1" ? rawHttp : null;
+  return { ech, kex, http };
+}
+
+function teacherLoginLogKey(username) {
+  return `logs/login_teacher_${username}.json`;
+}
+
+function buildLoginLogEntry({ request, clientIp, username, role, authMethod, clientTrace }) {
+  const transport = extractTransportInfo(request);
+  const uaSummary = parseUserAgentSummary(request?.headers?.get("user-agent") || "");
+  const trace = sanitizeClientTrace(clientTrace);
+  return {
+    id: randomId("ll"),
+    time: nowIso(),
+    username,
+    role,
+    authMethod,
+    ip: clientIp,
+    colo: transport.colo,
+    tlsVersion: transport.tlsVersion,
+    tlsCipher: transport.tlsCipher,
+    httpProtocol: transport.httpProtocol,
+    ech: trace.ech,
+    kex: trace.kex,
+    browser: uaSummary.browser,
+    os: uaSummary.os,
+    ua: uaSummary.ua,
+  };
+}
+
+async function appendLoginLogFile(bucket, key, entry, maxEntries, { maxAttempts = 2 } = {}) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    let existing = null;
+    try {
+      existing = await readJsonObject(bucket, key);
+    } catch {
+      existing = null;
+    }
+    const prevLogs = Array.isArray(existing?.data?.logs) ? existing.data.logs : [];
+    const nextLogs = [entry, ...prevLogs].slice(0, maxEntries);
+    const payload = {
+      schemaVersion: 1,
+      updatedAt: entry.time,
+      logs: nextLogs,
+    };
+    const condition = existing?.etag
+      ? { etagMatches: existing.etag }
+      : new Headers({ "If-None-Match": "*" });
+    try {
+      const written = await putJsonObject(bucket, key, payload, condition);
+      if (written) return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+async function recordLoginLog(env, entry) {
+  try {
+    const bucket = env?.R2;
+    if (!bucket || !entry || typeof entry !== "object") return false;
+    const personalKey = entry.role === "admin"
+      ? LOGIN_LOG_ADMIN_KEY
+      : teacherLoginLogKey(entry.username);
+    const personalCap = entry.role === "admin" ? MAX_ADMIN_LOGIN_LOGS : MAX_TEACHER_LOGIN_LOGS;
+    await appendLoginLogFile(bucket, personalKey, entry, personalCap, { maxAttempts: 2 });
+    await appendLoginLogFile(bucket, LOGIN_LOG_RECENT_KEY, entry, MAX_RECENT_LOGIN_LOGS, { maxAttempts: 2 });
+    return true;
+  } catch (error) {
+    console.error("Failed to record login log:", error);
+    return false;
+  }
+}
+
+async function deleteLoginLogsForTeachers(env, deletedUsernames) {
+  const bucket = env?.R2;
+  const targets = [...new Set((deletedUsernames || []).filter((u) => typeof u === "string" && u))];
+  if (!bucket || targets.length === 0) return [];
+  const keys = targets.map((username) => teacherLoginLogKey(username));
+  return deleteR2KeysBatch(bucket, keys);
+}
+
+async function readLoginLogList(bucket, key, maxEntries) {
+  try {
+    const record = await readJsonObject(bucket, key);
+    if (!record || !Array.isArray(record.data?.logs)) return [];
+    return record.data.logs.slice(0, maxEntries);
+  } catch {
+    return [];
+  }
+}
+
+function defaultUaPolicy() {
+  return {
+    enabled: false,
+    blockEmptyUa: false,
+    whitelist: [],
+    blacklist: [...DEFAULT_UA_BLACKLIST],
+    updatedAt: null,
+  };
+}
+
+function normalizeUaRuleList(rawList, fieldLabel, fallback, strict) {
+  if (rawList === undefined) return [...fallback];
+  if (!Array.isArray(rawList)) {
+    if (strict) throw new ApiError(400, "INVALID_UA_POLICY", `${fieldLabel}必须为数组。`);
+    return [...fallback];
+  }
+  if (strict && rawList.length > MAX_UA_POLICY_RULES) {
+    throw new ApiError(400, "INVALID_UA_POLICY", `${fieldLabel}最多支持 ${MAX_UA_POLICY_RULES} 条规则。`);
+  }
+  const seen = new Set();
+  const out = [];
+  for (const item of rawList) {
+    if (typeof item !== "string") {
+      if (strict) throw new ApiError(400, "INVALID_UA_POLICY", `${fieldLabel}包含非字符串规则。`);
+      continue;
+    }
+    const cleaned = item
+      .normalize("NFKC")
+      .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+      .trim()
+      .toLowerCase();
+    if (!cleaned) continue;
+    if (cleaned.length < 2 || cleaned.length > 80) {
+      if (strict) throw new ApiError(400, "INVALID_UA_POLICY", `${fieldLabel}单条规则长度须为 2–80 个字符。`);
+      continue;
+    }
+    if (/^\/.*\/[a-z]*$/i.test(cleaned) || /[\^$\\*{}\[\]|]/.test(cleaned)) {
+      if (strict) throw new ApiError(400, "INVALID_UA_POLICY", `${fieldLabel}仅支持普通子串匹配，禁止使用正则表达式语法。`);
+      continue;
+    }
+    if (seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    out.push(cleaned);
+    if (out.length >= MAX_UA_POLICY_RULES) break;
+  }
+  return out;
+}
+
+function normalizeUaPolicy(raw, { strict = false } = {}) {
+  if (raw === undefined || raw === null) return defaultUaPolicy();
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    if (strict) throw new ApiError(400, "INVALID_UA_POLICY", "User-Agent 访问策略格式无效。");
+    return defaultUaPolicy();
+  }
+  return {
+    enabled: Boolean(raw.enabled),
+    blockEmptyUa: Boolean(raw.blockEmptyUa),
+    whitelist: normalizeUaRuleList(raw.whitelist, "白名单", [], strict),
+    blacklist: normalizeUaRuleList(raw.blacklist, "黑名单", DEFAULT_UA_BLACKLIST, strict),
+    updatedAt: typeof raw.updatedAt === "string" && raw.updatedAt ? raw.updatedAt : null,
+  };
+}
+
+function evaluateUaPolicy(userAgent, policy) {
+  if (!policy || !policy.enabled) {
+    return { allowed: true, reason: "disabled", matchedRule: null };
+  }
+  const uaLower = typeof userAgent === "string" ? userAgent.trim().toLowerCase() : "";
+  if (uaLower && Array.isArray(policy.whitelist)) {
+    for (const token of policy.whitelist) {
+      if (typeof token === "string" && token.length >= 2 && uaLower.includes(token)) {
+        return { allowed: true, reason: "whitelist", matchedRule: token };
+      }
+    }
+  }
+  if (!uaLower && policy.blockEmptyUa) {
+    return { allowed: false, reason: "empty_ua", matchedRule: null };
+  }
+  if (uaLower && Array.isArray(policy.blacklist)) {
+    for (const token of policy.blacklist) {
+      if (typeof token === "string" && token.length >= 2 && uaLower.includes(token)) {
+        return { allowed: false, reason: "blacklist", matchedRule: token };
+      }
+    }
+  }
+  return { allowed: true, reason: "default", matchedRule: null };
+}
+
+async function getCachedUaPolicy(env) {
+  const now = Date.now();
+  if (uaPolicyCache && uaPolicyCache.expiresAt > now) {
+    return uaPolicyCache.policy;
+  }
+  try {
+    if (!env?.R2) return defaultUaPolicy();
+    const record = await readJsonObject(env.R2, CATALOG_KEY);
+    const policy = normalizeUaPolicy(record?.data?.security?.uaPolicy);
+    uaPolicyCache = { policy, expiresAt: now + UA_POLICY_CACHE_TTL_MS };
+    return policy;
+  } catch (error) {
+    console.error("Failed to load UA policy (fail-open):", error);
+    return defaultUaPolicy();
+  }
+}
+
+async function getOrInitAdminSessionSalt(env) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const catalogRecord = await loadCatalog(env.R2, false);
+    const catalog = catalogRecord.data;
+    const existingSalt = catalog?.security?.adminSessionSalt;
+    if (isValidAdminSessionSalt(existingSalt)) {
+      return { salt: existingSalt, catalogRecord };
+    }
+    const salt = bytesToBase64Url(randomBytes(16));
+    const baseCatalog = catalogRecord.missing ? defaultCatalog() : catalog;
+    const nextCatalog = {
+      ...baseCatalog,
+      security: {
+        ...(baseCatalog.security || {}),
+        adminSessionSalt: salt,
+      },
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(baseCatalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    const condition = catalogRecord.etag
+      ? { etagMatches: catalogRecord.etag }
+      : new Headers({ "If-None-Match": "*" });
+    let written = null;
+    try {
+      written = await putJsonObject(env.R2, CATALOG_KEY, nextCatalog, condition);
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "初始化管理员会话安全盐值失败，请稍后重试。");
+      }
+      await wait(1100 + secureRandomInt(300));
+      continue;
+    }
+    if (written) {
+      return {
+        salt,
+        catalogRecord: {
+          data: nextCatalog,
+          etag: written.etag,
+          httpEtag: written.httpEtag || `"${written.etag}"`,
+        },
+      };
+    }
+    await wait(100 + secureRandomInt(150));
+  }
+  const finalRecord = await loadCatalog(env.R2, false);
+  const finalSalt = finalRecord?.data?.security?.adminSessionSalt;
+  if (isValidAdminSessionSalt(finalSalt)) {
+    return { salt: finalSalt, catalogRecord: finalRecord };
+  }
+  throw new ApiError(409, "CATALOG_CONFLICT", "系统目录并发更新中，请稍后重试。");
+}
+
+async function deriveAdminSessionFingerprint(env, salt) {
+  const secretDigest = await sha256Base64Url(env.ADMIN);
+  if (
+    adminFingerprintCache &&
+    adminFingerprintCache.secretDigest === secretDigest &&
+    adminFingerprintCache.salt === salt
+  ) {
+    return adminFingerprintCache.fingerprint;
+  }
+  const fingerprint = await derivePasswordHash(env.ADMIN, salt, PBKDF2_ITERATIONS);
+  adminFingerprintCache = { secretDigest, salt, fingerprint };
+  return fingerprint;
+}
+
 async function checkLoginGuards(env, clientIp, username) {
   const now = Date.now();
-  // 1. Check Global IP guard
-  const ipKey = await getIpGuardKey(env, clientIp);
-  const ipRecord = await readJsonObject(env.R2, ipKey);
-  const ipBlockedUntil = Number(ipRecord?.data?.blockedUntil || 0);
-  if (ipBlockedUntil > now) {
-    const retryAfter = Math.max(1, Math.ceil((ipBlockedUntil - now) / 1000));
-    return {
-      blocked: true,
-      code: "IP_BLOCKED",
-      message: "当前网络登录尝试过于频繁，已触发安全保护，请稍后再试。",
-      retryAfter,
-      blockedUntil: ipBlockedUntil,
-    };
+  // Plan 2-A: Only check (IP + Account) isolation lock; never hard-block campus NAT IPs; fail-open on R2 read error.
+  try {
+    const accKey = await getAccountGuardKey(env, clientIp, username);
+    const accRecord = await readJsonObject(env.R2, accKey);
+    const accBlockedUntil = Number(accRecord?.data?.blockedUntil || 0);
+    if (accBlockedUntil > now) {
+      const retryAfter = Math.max(1, Math.ceil((accBlockedUntil - now) / 1000));
+      return {
+        blocked: true,
+        code: "ACCOUNT_LOCKED",
+        message: `该账号在当前网络下连续错误次数过多，已进入保护冷却，请在 ${retryAfter} 秒后重试，或联系管理员解除。`,
+        retryAfter,
+        blockedUntil: accBlockedUntil,
+      };
+    }
+  } catch (error) {
+    console.error("Login guard read failed (fail-open):", error);
   }
-
-  // 2. Check Account-level guard (IP + Account)
-  const accKey = await getAccountGuardKey(env, clientIp, username);
-  const accRecord = await readJsonObject(env.R2, accKey);
-  const accBlockedUntil = Number(accRecord?.data?.blockedUntil || 0);
-  if (accBlockedUntil > now) {
-    const retryAfter = Math.max(1, Math.ceil((accBlockedUntil - now) / 1000));
-    return {
-      blocked: true,
-      code: "ACCOUNT_LOCKED",
-      message: `该账号在当前网络下连续错误次数过多，已进入保护冷却，请在 ${retryAfter} 秒后重试，或联系管理员解除。`,
-      retryAfter,
-      blockedUntil: accBlockedUntil,
-    };
-  }
-
   return { blocked: false };
 }
 
 async function incrementLoginGuardCounter(env, key, { limit, lockMs, now, baseRecord }) {
+  const softOnly = !Number.isFinite(limit) || !(lockMs > 0);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const current = await readJsonObject(env.R2, key);
     const prevBlockedUntil = Number(current?.data?.blockedUntil || 0);
     const prevWindowAnchor = Number(current?.data?.windowAnchor || 0);
-    let windowAnchor = Number.isFinite(prevWindowAnchor) && prevWindowAnchor > 0 ? prevWindowAnchor : 0;
+    let windowAnchor = softOnly ? 0 : (Number.isFinite(prevWindowAnchor) && prevWindowAnchor > 0 ? prevWindowAnchor : 0);
     let activeBlockedUntil = 0;
-    if (prevBlockedUntil > now) {
-      activeBlockedUntil = prevBlockedUntil;
-    } else if (prevBlockedUntil > 0 && now >= prevBlockedUntil) {
-      windowAnchor = Math.max(windowAnchor, prevBlockedUntil);
+    if (!softOnly) {
+      if (prevBlockedUntil > now) {
+        activeBlockedUntil = prevBlockedUntil;
+      } else if (prevBlockedUntil > 0 && now >= prevBlockedUntil) {
+        windowAnchor = Math.max(windowAnchor, prevBlockedUntil);
+      }
     }
     const cutoff = Math.max(now - LOGIN_WINDOW_MS, windowAnchor);
     const failures = Array.isArray(current?.data?.failures)
@@ -1544,9 +2647,11 @@ async function incrementLoginGuardCounter(env, key, { limit, lockMs, now, baseRe
       : [];
     failures.push(now);
     const count = failures.length;
-    const blockedUntil = count >= limit
-      ? (activeBlockedUntil > now ? activeBlockedUntil : now + lockMs)
-      : activeBlockedUntil;
+    const blockedUntil = softOnly
+      ? 0
+      : (count >= limit
+        ? (activeBlockedUntil > now ? activeBlockedUntil : now + lockMs)
+        : activeBlockedUntil);
     const next = {
       schemaVersion: 2,
       ...baseRecord,
@@ -1585,34 +2690,53 @@ async function recordLoginFailure(env, clientIp, username) {
   const ipKey = await getIpGuardKey(env, clientIp);
   const ipMasked = maskIp(clientIp);
 
-  // 1. Update Account Guard
-  const accResult = await incrementLoginGuardCounter(env, accKey, {
-    limit: ACCOUNT_FAILURE_LIMIT,
-    lockMs: ACCOUNT_LOCK_MS,
-    now,
-    baseRecord: { type: "account", username: normUser, ipMasked },
-  });
-
-  // Progressive delay: 4~5 failures -> 2000ms; 6~7 failures -> 4000ms
-  let progressiveDelay = 0;
-  if (accResult.count >= 6) {
-    progressiveDelay = 4000;
-  } else if (accResult.count >= 4) {
-    progressiveDelay = 2000;
+  // 1. Update Account Guard (IP + Account 8 failures / 2 min cooldown)
+  let accResult = { count: 0, blockedUntil: 0 };
+  try {
+    accResult = await incrementLoginGuardCounter(env, accKey, {
+      limit: ACCOUNT_FAILURE_LIMIT,
+      lockMs: ACCOUNT_LOCK_MS,
+      now,
+      baseRecord: { type: "account", username: normUser, ipMasked },
+    });
+  } catch (error) {
+    console.error("Failed to record account login failure:", error);
   }
 
-  // 2. Update Global IP Guard
-  const ipResult = await incrementLoginGuardCounter(env, ipKey, {
-    limit: IP_FAILURE_LIMIT,
-    lockMs: IP_BLOCK_MS,
-    now,
-    baseRecord: { type: "ip", ipMasked },
-  });
+  // Account progressive delay: 4~5 failures -> 2000ms; 6+ failures -> 4000ms
+  let accDelay = 0;
+  if (accResult.count >= 6) {
+    accDelay = 4000;
+  } else if (accResult.count >= 4) {
+    accDelay = 2000;
+  }
 
+  // 2. Update IP soft-throttle counter (Plan 2-A: NEVER hard-blocks campus NAT IP)
+  let ipResult = { count: 0, blockedUntil: 0 };
+  try {
+    ipResult = await incrementLoginGuardCounter(env, ipKey, {
+      limit: Infinity,
+      lockMs: 0,
+      now,
+      baseRecord: { type: "ip", ipMasked },
+    });
+  } catch (error) {
+    console.error("Failed to record IP login failure:", error);
+  }
+
+  let ipDelay = 0;
+  if (ipResult.count >= 120) {
+    ipDelay = 5000;
+  } else if (ipResult.count >= 60) {
+    ipDelay = 3000;
+  } else if (ipResult.count >= 30) {
+    ipDelay = 1500;
+  }
+
+  const progressiveDelay = Math.min(5000, Math.max(accDelay, ipDelay));
   const accBlocked = Number(accResult.blockedUntil || 0) > now ? Number(accResult.blockedUntil) : 0;
-  const ipBlocked = Number(ipResult.blockedUntil || 0) > now ? Number(ipResult.blockedUntil) : 0;
-  const blockedUntil = Math.max(accBlocked, ipBlocked);
-  const blockedScope = ipBlocked > 0 ? "ip" : (accBlocked > 0 ? "account" : null);
+  const blockedUntil = accBlocked;
+  const blockedScope = accBlocked > 0 ? "account" : null;
 
   return {
     accountFailures: accResult.count,
@@ -1620,6 +2744,7 @@ async function recordLoginFailure(env, clientIp, username) {
     blockedUntil,
     blockedScope,
     progressiveDelay,
+    ipSoftThrottled: ipResult.count >= 30,
   };
 }
 
@@ -1638,6 +2763,13 @@ async function createSession(env, request, role, username, authVersion, sessionE
   const csrf = bytesToBase64Url(randomBytes(24));
   const maxAge = role === "admin" ? SESSION_ADMIN_SECONDS : SESSION_TEACHER_SECONDS;
   const issuedAt = Date.now();
+  let adminFingerprint = null;
+  let adminFingerprintVersion = null;
+  if (role === "admin") {
+    const { salt } = await getOrInitAdminSessionSalt(env);
+    adminFingerprint = await deriveAdminSessionFingerprint(env, salt);
+    adminFingerprintVersion = 2;
+  }
   const session = {
     schemaVersion: 1,
     role,
@@ -1645,7 +2777,8 @@ async function createSession(env, request, role, username, authVersion, sessionE
     authVersion,
     sessionEpoch: role === "teacher" ? Number(sessionEpoch || 0) : 0,
     teacherUid: role === "teacher" ? (teacherUid || null) : null,
-    adminFingerprint: role === "admin" ? await sha256Base64Url(env.ADMIN) : null,
+    adminFingerprint,
+    adminFingerprintVersion,
     csrf,
     issuedAt,
     expiresAt: issuedAt + maxAge * 1000,
@@ -1675,8 +2808,19 @@ async function authenticate(env, request, requiredRole, options = {}) {
   let catalogRecord = null;
   let teacherRecord = null;
   if (session.role === "admin") {
-    const fingerprint = await sha256Base64Url(env.ADMIN);
-    if (!(await constantTimeDigestEqual(fingerprint, session.adminFingerprint || ""))) {
+    catalogRecord = await loadCatalog(env.R2, false);
+    const adminSalt = catalogRecord?.data?.security?.adminSessionSalt;
+    let validFingerprint = false;
+    if (
+      Number(session.adminFingerprintVersion) === 2 &&
+      isValidAdminSessionSalt(adminSalt) &&
+      typeof session.adminFingerprint === "string" &&
+      session.adminFingerprint.length > 0
+    ) {
+      const fingerprint = await deriveAdminSessionFingerprint(env, adminSalt);
+      validFingerprint = await constantTimeDigestEqual(fingerprint, session.adminFingerprint);
+    }
+    if (!validFingerprint) {
       try { await env.R2.delete(`sessions/${tokenHash}.json`); } catch {}
       throw new ApiError(401, "SESSION_REVOKED", "管理员凭据已变更，请重新登录。" );
     }
@@ -2237,6 +3381,11 @@ async function applyCatalogOperations(env, source, operations) {
     } catch {
       // ignore cleanup failures
     }
+    try {
+      await deleteLoginLogsForTeachers(env, planned.deletedTeachers);
+    } catch {
+      // ignore cleanup failures
+    }
   }
   return planned.catalog;
 }
@@ -2721,15 +3870,6 @@ async function assertClassAccess(env, auth, classId, role = "any") {
 
 async function handleCaptcha(context) {
   const { request, env } = context;
-  const clientIp = getClientIp(request);
-  const now = Date.now();
-  const ipGuardKey = await getIpGuardKey(env, clientIp);
-  const ipGuardRecord = await readJsonObject(env.R2, ipGuardKey);
-  const ipBlockedUntil = Number(ipGuardRecord?.data?.blockedUntil || 0);
-  if (ipBlockedUntil > now) {
-    const retryAfter = Math.max(1, Math.ceil((ipBlockedUntil - now) / 1000));
-    throw new ApiError(429, "IP_BLOCKED", "当前网络登录尝试过于频繁，已触发安全保护，请稍后再试。", { retryAfter });
-  }
   const ipHash = await getIpHash(env, request);
   return okResponse(await createCaptcha(env, request, ipHash));
 }
@@ -2739,10 +3879,17 @@ async function handleLogin(context) {
   const startedAt = Date.now();
   let response;
   let extraDelay = 0;
+  let customTargetDelay = null;
   try {
     assertSameOrigin(request);
     const body = await readRequestJson(request);
     const clientIp = getClientIp(request);
+    const rawAuthMode = body.authMode === undefined || body.authMode === null || body.authMode === ""
+      ? "password"
+      : String(body.authMode).trim().toLowerCase();
+    if (rawAuthMode !== "password" && rawAuthMode !== "recovery" && rawAuthMode !== "totp") {
+      throw new ApiError(400, "INVALID_AUTH_MODE", "不支持的登录验证方式。");
+    }
     let username = "__invalid__";
     let validUsername = false;
     try {
@@ -2753,85 +3900,150 @@ async function handleLogin(context) {
       validUsername = false;
     }
 
-    const guardCheck = await checkLoginGuards(env, clientIp, username);
-    if (guardCheck.blocked) {
-      response = jsonResponse(
-        {
-          ok: false,
-          error: {
-            code: guardCheck.code,
-            message: guardCheck.message,
-            details: {
-              retryAfter: guardCheck.retryAfter,
-              blockedScope: guardCheck.code === "IP_BLOCKED" ? "ip" : "account",
-            },
-          },
-        },
-        429,
-        { "Retry-After": String(guardCheck.retryAfter) }
-      );
-    } else {
-      const captchaValid = await consumeCaptcha(env, request, body.captchaId, body.captchaCode);
-      if (!captchaValid) {
-        const failure = await recordLoginFailure(env, clientIp, username);
-        extraDelay = failure.progressiveDelay;
+    if (rawAuthMode === "recovery" || rawAuthMode === "totp") {
+      // Scheme C: Emergency admin login bypasses (IP+admin) lock and math captcha; never locks out escape hatch.
+      const password = String(body.password ?? "").slice(0, 128);
+      const emergencyInput = rawAuthMode === "recovery"
+        ? (body.recoveryCode ?? body.emergencyCode ?? "")
+        : (body.totpCode ?? body.emergencyCode ?? "");
+      const passwordOk = validUsername && username === "admin" && (await constantTimeDigestEqual(password, env.ADMIN));
+      let secondFactorOk = false;
+      if (passwordOk) {
+        if (rawAuthMode === "recovery") {
+          secondFactorOk = await verifyAndConsumeAdminRecoveryCode(env, emergencyInput);
+        } else {
+          secondFactorOk = await verifyAndConsumeAdminTotp(env, emergencyInput);
+        }
+      } else if (rawAuthMode === "recovery") {
+        await derivePasswordHash("invalid-recovery", "AAAAAAAAAAAAAAAAAAAAAA", PBKDF2_ITERATIONS);
+      }
+      if (!passwordOk || !secondFactorOk) {
+        customTargetDelay = 1500 + secureRandomInt(501);
         response = jsonResponse(
           {
             ok: false,
             error: {
-              code: "INVALID_CAPTCHA",
-              message: "验证码错误或已过期，请重新获取。",
-              details: { blockedUntil: failure.blockedUntil || 0, blockedScope: failure.blockedScope || null },
+              code: "INVALID_CREDENTIALS",
+              message: "应急登录凭据不正确，请核对管理员主密码与应急验证码。",
+              details: { blockedUntil: 0, blockedScope: null },
             },
           },
-          400
+          401,
         );
       } else {
-        const password = String(body.password ?? "").slice(0, 128);
-        let valid = false;
-        let role = "teacher";
-        let authVersion = 0;
-        let sessionEpoch = 0;
-        let teacherUid = null;
-        if (!validUsername) {
-          await verifyPasswordRecord(password, null);
-          valid = false;
-        } else if (username === "admin") {
-          role = "admin";
-          valid = await constantTimeDigestEqual(password, env.ADMIN);
-        } else {
-          const catalogRecord = await loadCatalog(env.R2, false);
-          const teacher = catalogRecord.data.teachers[username];
-          valid = await verifyPasswordRecord(password, teacher?.password);
-          valid = Boolean(valid && teacher?.active);
-          authVersion = Number(teacher?.authVersion || 0);
-          sessionEpoch = Number(catalogRecord.data.security?.sessionEpoch || 0);
-          teacherUid = teacher?.uid || null;
+        const authMethod = rawAuthMode === "recovery" ? "recovery_code" : "totp";
+        await clearAccountLoginFailures(env, clientIp, "admin");
+        const session = await createSession(env, request, "admin", "admin", 0, 0, null);
+        if (typeof context?.waitUntil === "function") {
+          const logEntry = buildLoginLogEntry({
+            request,
+            clientIp,
+            username: "admin",
+            role: "admin",
+            authMethod,
+            clientTrace: body.clientTrace,
+          });
+          context.waitUntil(recordLoginLog(env, logEntry));
+          maybeScheduleRuntimeCleanup(context);
         }
-        if (!valid) {
-          const failure = await recordLoginFailure(env, clientIp, username);
-          extraDelay = failure.progressiveDelay;
+        response = okResponse(
+          { role: "admin", username: "admin", authMethod, redirect: "/admin.html" },
+          {},
+          200,
+          { "Set-Cookie": session.cookie },
+        );
+      }
+    } else {
+      const guardCheck = await checkLoginGuards(env, clientIp, username);
+      if (guardCheck.blocked) {
+        response = jsonResponse(
+          {
+            ok: false,
+            error: {
+              code: guardCheck.code,
+              message: guardCheck.message,
+              details: {
+                retryAfter: guardCheck.retryAfter,
+                blockedScope: "account",
+              },
+            },
+          },
+          429,
+          { "Retry-After": String(guardCheck.retryAfter) }
+        );
+      } else {
+        const captchaValid = await consumeCaptcha(env, request, body.captchaId, body.captchaCode);
+        if (!captchaValid) {
+          // Plan 2-A: Invalid captcha does NOT increment account lock or IP failure counters.
           response = jsonResponse(
             {
               ok: false,
               error: {
-                code: "INVALID_CREDENTIALS",
-                message: "账号、密码或验证码不正确。",
-                details: { blockedUntil: failure.blockedUntil || 0, blockedScope: failure.blockedScope || null },
+                code: "INVALID_CAPTCHA",
+                message: "验证码错误或已过期，请重新获取。",
+                details: { blockedUntil: 0, blockedScope: null },
               },
             },
-            401
+            400
           );
         } else {
-          await clearAccountLoginFailures(env, clientIp, username);
-          if (role === "admin") await loadCatalog(env.R2, true);
-          const session = await createSession(env, request, role, username, authVersion, sessionEpoch, teacherUid);
-          response = okResponse(
-            { role, username, redirect: role === "admin" ? "/admin.html" : "/teacher.html" },
-            {},
-            200,
-            { "Set-Cookie": session.cookie }
-          );
+          const password = String(body.password ?? "").slice(0, 128);
+          let valid = false;
+          let role = "teacher";
+          let authVersion = 0;
+          let sessionEpoch = 0;
+          let teacherUid = null;
+          if (!validUsername) {
+            await verifyPasswordRecord(password, null);
+            valid = false;
+          } else if (username === "admin") {
+            role = "admin";
+            valid = await constantTimeDigestEqual(password, env.ADMIN);
+          } else {
+            const catalogRecord = await loadCatalog(env.R2, false);
+            const teacher = catalogRecord.data.teachers[username];
+            valid = await verifyPasswordRecord(password, teacher?.password);
+            valid = Boolean(valid && teacher?.active);
+            authVersion = Number(teacher?.authVersion || 0);
+            sessionEpoch = Number(catalogRecord.data.security?.sessionEpoch || 0);
+            teacherUid = teacher?.uid || null;
+          }
+          if (!valid) {
+            const failure = await recordLoginFailure(env, clientIp, username);
+            extraDelay = failure.progressiveDelay;
+            response = jsonResponse(
+              {
+                ok: false,
+                error: {
+                  code: "INVALID_CREDENTIALS",
+                  message: "账号、密码或验证码不正确。",
+                  details: { blockedUntil: failure.blockedUntil || 0, blockedScope: failure.blockedScope || null },
+                },
+              },
+              401
+            );
+          } else {
+            await clearAccountLoginFailures(env, clientIp, username);
+            const session = await createSession(env, request, role, username, authVersion, sessionEpoch, teacherUid);
+            if (typeof context?.waitUntil === "function") {
+              const logEntry = buildLoginLogEntry({
+                request,
+                clientIp,
+                username,
+                role,
+                authMethod: "password",
+                clientTrace: body.clientTrace,
+              });
+              context.waitUntil(recordLoginLog(env, logEntry));
+              maybeScheduleRuntimeCleanup(context);
+            }
+            response = okResponse(
+              { role, username, authMethod: "password", redirect: role === "admin" ? "/admin.html" : "/teacher.html" },
+              {},
+              200,
+              { "Set-Cookie": session.cookie }
+            );
+          }
         }
       }
     }
@@ -2839,14 +4051,14 @@ async function handleLogin(context) {
     response = errorResponse(error);
   }
   const baseDelay = 500 + secureRandomInt(501);
-  const totalTargetDelay = baseDelay + extraDelay;
+  const totalTargetDelay = customTargetDelay !== null ? customTargetDelay : (baseDelay + extraDelay);
   await wait(Math.max(0, totalTargetDelay - (Date.now() - startedAt)));
   return response;
 }
 
 async function handleSession(context) {
   const auth = await authenticate(context.env, context.request, null, { allowUnchangedPassword: true });
-  const catalogRecord = auth.catalogRecord || (auth.session.role === "teacher" ? await loadCatalog(context.env.R2, false) : null);
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
   const classes = catalogRecord ? classSummaryForSession(catalogRecord.data, auth.session) : [];
   let initialPasswordChanged = true;
   let passwordPolicy = defaultPasswordPolicy();
@@ -2855,6 +4067,8 @@ async function handleSession(context) {
     initialPasswordChanged = Boolean(teacher?.initialPasswordChanged ?? true);
     passwordPolicy = migratePasswordPolicy(catalogRecord.data.passwordPolicy);
   }
+  const transport = extractTransportInfo(context.request);
+  const transportNotice = normalizeTransportNotice(catalogRecord?.data?.security?.transportNotice);
   return okResponse({
     role: auth.session.role,
     username: auth.session.username,
@@ -2863,6 +4077,24 @@ async function handleSession(context) {
     classes,
     initialPasswordChanged,
     passwordPolicy,
+    transport,
+    transportNotice,
+  });
+}
+
+async function handleAuthLoginLogsGet(context) {
+  const auth = await authenticate(context.env, context.request, null);
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
+  const isAdmin = auth.session.role === "admin";
+  const logKey = isAdmin ? LOGIN_LOG_ADMIN_KEY : teacherLoginLogKey(auth.session.username);
+  const maxEntries = isAdmin ? MAX_ADMIN_LOGIN_LOGS : MAX_TEACHER_LOGIN_LOGS;
+  const logs = await readLoginLogList(context.env.R2, logKey, maxEntries);
+  return okResponse({
+    username: auth.session.username,
+    role: auth.session.role,
+    logs,
+    transport: extractTransportInfo(context.request),
+    transportNotice: normalizeTransportNotice(catalogRecord?.data?.security?.transportNotice),
   });
 }
 
@@ -2882,6 +4114,7 @@ async function handleLogout(context) {
 async function handleAdminCatalogGet(context) {
   await authenticate(context.env, context.request, "admin");
   const record = await loadCatalog(context.env.R2, true);
+  maybeScheduleRuntimeCleanup(context);
   return okResponse({ catalog: sanitizeCatalog(record.data) }, { revision: record.data.revision, etag: record.httpEtag }, 200, { ETag: record.httpEtag });
 }
 
@@ -2961,6 +4194,11 @@ async function handleAdminCatalogPatch(context) {
   if (planned.deletedTeachers.length > 0) {
     try {
       await deleteDraftsForTeachers(context.env, planned.deletedTeachers);
+    } catch {
+      // ignore cleanup failures after catalog commit
+    }
+    try {
+      await deleteLoginLogsForTeachers(context.env, planned.deletedTeachers);
     } catch {
       // ignore cleanup failures after catalog commit
     }
@@ -3084,7 +4322,9 @@ async function handleAdminSecurityGuardsGet(context) {
   await authenticate(context.env, context.request, "admin");
   const listing = await context.env.R2.list({ prefix: "guards/", limit: 100 });
   const listedObjects = listing?.objects || [];
-  const toScan = listedObjects.slice(0, GUARD_LIST_MAX_READS);
+  const ipListed = listedObjects.filter((obj) => typeof obj?.key === "string" && obj.key.startsWith("guards/ip_"));
+  const otherListed = listedObjects.filter((obj) => !(typeof obj?.key === "string" && obj.key.startsWith("guards/ip_")));
+  const toScan = [...ipListed.slice(0, 10), ...otherListed].slice(0, GUARD_LIST_MAX_READS);
   const now = Date.now();
   const guards = [];
   const expiredKeys = [];
@@ -3103,10 +4343,15 @@ async function handleAdminSecurityGuardsGet(context) {
       continue;
     }
     const data = record.data;
-    const blockedUntil = Number(data.blockedUntil || 0);
-    const blocked = blockedUntil > now;
+    const guardType = data.type || (obj.key.includes("/acc_") ? "account" : "ip");
+    const isIpGuard = guardType === "ip";
+    const rawBlockedUntil = Number(data.blockedUntil || 0);
+    const blocked = !isIpGuard && rawBlockedUntil > now;
+    const blockedUntil = blocked ? rawBlockedUntil : 0;
     const prevAnchor = Number(data.windowAnchor || 0);
-    const effectiveAnchor = (!blocked && blockedUntil > 0) ? Math.max(prevAnchor, blockedUntil) : prevAnchor;
+    const effectiveAnchor = isIpGuard
+      ? 0
+      : ((!blocked && rawBlockedUntil > 0) ? Math.max(prevAnchor, rawBlockedUntil) : prevAnchor);
     const cutoff = Math.max(now - LOGIN_WINDOW_MS, effectiveAnchor);
     const failures = Array.isArray(data.failures)
       ? data.failures.map(Number).filter((v) => Number.isFinite(v) && v > cutoff)
@@ -3115,11 +4360,12 @@ async function handleAdminSecurityGuardsGet(context) {
       const keyShort = obj.key.replace(/^guards\//, "").replace(/\.json$/, "");
       guards.push({
         key: keyShort,
-        type: data.type || (obj.key.includes("/acc_") ? "account" : "ip"),
-        username: data.username || (data.type === "ip" ? "— (全局网络)" : "未知"),
+        type: guardType,
+        username: data.username || (isIpGuard ? "— (全局网络)" : "未知"),
         ipMasked: data.ipMasked || "未知",
         failureCount: failures.length,
         blocked,
+        softThrottled: isIpGuard ? failures.length >= 30 : false,
         blockedUntil,
         retryAfter: blocked ? Math.max(1, Math.ceil((blockedUntil - now) / 1000)) : 0,
         updatedAt: data.updatedAt || "",
@@ -3174,6 +4420,554 @@ async function handleAdminSecurityGuardsClear(context) {
     throw new ApiError(400, "INVALID_PARAMS", "参数无效。");
   }
   return okResponse({ cleared, remaining });
+}
+
+async function handleAdminSecurityUaPolicyGet(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
+  const policy = normalizeUaPolicy(catalogRecord.data?.security?.uaPolicy);
+  return okResponse({
+    policy,
+    currentUserAgent: String(context.request.headers.get("user-agent") || ""),
+    defaultBlacklist: [...DEFAULT_UA_BLACKLIST],
+    broadTokens: [...BROAD_UA_TOKENS],
+  });
+}
+
+async function handleAdminSecurityUaPolicyPut(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  const nextPolicy = normalizeUaPolicy(body, { strict: true });
+  nextPolicy.updatedAt = nowIso();
+
+  const matchedBroadTokens = nextPolicy.blacklist.filter((token) => BROAD_UA_TOKEN_SET.has(token));
+  if (matchedBroadTokens.length > 0 && body.confirmBroadToken !== true) {
+    throw new ApiError(
+      400,
+      "UA_TOO_BROAD",
+      `黑名单包含高风险泛匹配词（${matchedBroadTokens.join("、")}），可能导致主流浏览器无法访问，请移除或显式确认后再保存。`,
+      { broadTokens: matchedBroadTokens },
+    );
+  }
+
+  const currentUa = String(context.request.headers.get("user-agent") || "");
+  const selfEval = evaluateUaPolicy(currentUa, nextPolicy);
+  if (!selfEval.allowed) {
+    throw new ApiError(
+      400,
+      "UA_SELF_LOCKOUT",
+      selfEval.reason === "empty_ua"
+        ? "当前管理员请求缺少 User-Agent，启用“拦截空 User-Agent”会导致您立即被锁定，已拒绝保存。"
+        : `当前浏览器 User-Agent 会命中黑名单规则“${selfEval.matchedRule}”，保存将导致管理员自身无法访问，请调整黑名单或先将当前浏览器加入白名单。`,
+      { reason: selfEval.reason, matchedRule: selfEval.matchedRule, currentUserAgent: currentUa },
+    );
+  }
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const catalogRecord = await loadCatalog(context.env.R2, true);
+    const catalog = catalogRecord.data;
+    const nextCatalog = {
+      ...catalog,
+      security: {
+        ...(catalog.security || {}),
+        uaPolicy: nextPolicy,
+      },
+      updatedAt: nowIso(),
+    };
+    await throttleHotObject(catalog.lastWriteAtMs);
+    nextCatalog.lastWriteAtMs = Date.now();
+    const condition = catalogRecord.etag
+      ? { etagMatches: catalogRecord.etag }
+      : new Headers({ "If-None-Match": "*" });
+    let retryableR2Error = false;
+    try {
+      const written = await putJsonObject(context.env.R2, CATALOG_KEY, nextCatalog, condition);
+      if (written) {
+        uaPolicyCache = { policy: nextPolicy, expiresAt: Date.now() + UA_POLICY_CACHE_TTL_MS };
+        return okResponse({ policy: nextPolicy, currentUserAgent: currentUa });
+      }
+    } catch (error) {
+      if (!isRetryableR2Error(error) || attempt === 2) {
+        throw new ApiError(503, "R2_WRITE_FAILED", "保存 User-Agent 访问策略失败，请稍后重试。");
+      }
+      retryableR2Error = true;
+    }
+    if (attempt < 2) await wait(retryableR2Error ? 1100 + secureRandomInt(300) : 100 + secureRandomInt(150));
+  }
+  throw new ApiError(409, "CATALOG_CONFLICT", "系统目录并发更新中，请稍后重试。");
+}
+
+async function handleAdminSecurityEmergencyGet(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
+  return okResponse(summarizeEmergencyCredentials(catalogRecord.data));
+}
+
+async function handleAdminSecurityRecoveryCodesGenerate(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  await assertAdminCurrentPassword(context.env, body.currentPassword);
+  const generated = await generateAdminRecoveryCodes();
+  await updateCatalogSecurityAtomically(
+    context.env,
+    (security) => ({
+      nextSecurity: {
+        ...security,
+        adminRecoveryCodes: generated.storageRecord,
+      },
+      result: true,
+    }),
+    "保存管理员应急恢复码失败，请稍后重试。",
+  );
+  return okResponse({
+    generatedAt: generated.generatedAt,
+    codes: generated.plaintextCodes,
+    total: RECOVERY_CODE_COUNT,
+    remaining: RECOVERY_CODE_COUNT,
+  });
+}
+
+async function handleAdminSecurityRecoveryCodesDelete(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  await assertAdminCurrentPassword(context.env, body.currentPassword);
+  await updateCatalogSecurityAtomically(
+    context.env,
+    (security) => {
+      const nextSecurity = { ...security };
+      delete nextSecurity.adminRecoveryCodes;
+      return { nextSecurity, result: true };
+    },
+    "停用管理员应急恢复码失败，请稍后重试。",
+  );
+  return okResponse({ disabled: true });
+}
+
+async function handleAdminSecurityTotpSetup(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  await assertAdminCurrentPassword(context.env, body.currentPassword);
+  const secretBytes = randomBytes(20);
+  const secretBase32 = base32Encode(secretBytes);
+  const expiresAt = Date.now() + TOTP_SETUP_TTL_MS;
+  const setupToken = await createTotpSetupToken(context.env, secretBase32, expiresAt);
+  const url = new URL(context.request.url);
+  const rawHost = String(url.hostname || "").trim().toLowerCase();
+  const safeHost = rawHost && !rawHost.includes(":")
+    ? rawHost.replace(/[^a-z0-9.-]/g, "").slice(0, 80)
+    : "";
+  const issuer = "Cloud-Score";
+  const encodedIssuer = encodeURIComponent(issuer);
+  const encodedAccount = safeHost ? `admin@${encodeURIComponent(safeHost)}` : "admin";
+  // Google Authenticator Key URI 标准格式（兼容 Microsoft Authenticator / Apple Passwords 等主流离线验证器）：
+  // 省略 SHA1 / 6 位 / 30 秒默认参数以缩小二维码版本、提升手机扫码识别速度，同时避免部分旧客户端参数兼容问题
+  const otpauthUri = `otpauth://totp/${encodedIssuer}:${encodedAccount}?secret=${secretBase32}&issuer=${encodedIssuer}`;
+  return okResponse({
+    secretBase32,
+    otpauthUri,
+    setupToken,
+    expiresAt,
+    issuer,
+    algorithm: "SHA1",
+    digits: TOTP_DIGITS,
+    period: TOTP_PERIOD_SECONDS,
+  });
+}
+
+async function handleAdminSecurityTotpEnable(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  await assertAdminCurrentPassword(context.env, body.currentPassword);
+  const setup = await verifyTotpSetupToken(context.env, body.setupToken);
+  const matchedStep = await matchTotpCodeWindow(setup.secretBytes, body.totpCode);
+  if (matchedStep === null) {
+    throw new ApiError(400, "INVALID_TOTP_CODE", "动态验证码不正确或已过期，请核对设备时间后重试。");
+  }
+  const { keyHex } = await getOrInitBackupMasterKey(context.env);
+  const encrypted = await encryptAdminTotpSecret(keyHex, setup.secretBytes);
+  const createdAt = nowIso();
+  const totpRecord = {
+    enabled: true,
+    iv: encrypted.iv,
+    ciphertext: encrypted.ciphertext,
+    createdAt,
+    lastUsedStep: matchedStep,
+  };
+  await updateCatalogSecurityAtomically(
+    context.env,
+    (security) => ({
+      nextSecurity: {
+        ...security,
+        backupMasterKey: security.backupMasterKey || keyHex,
+        adminTotp: totpRecord,
+      },
+      result: true,
+    }),
+    "启用管理员动态令牌失败，请稍后重试。",
+  );
+  return okResponse({
+    enabled: true,
+    createdAt,
+    lastUsedStep: matchedStep,
+  });
+}
+
+async function handleAdminSecurityTotpDelete(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  await assertAdminCurrentPassword(context.env, body.currentPassword);
+  await updateCatalogSecurityAtomically(
+    context.env,
+    (security) => {
+      const nextSecurity = { ...security };
+      delete nextSecurity.adminTotp;
+      return { nextSecurity, result: true };
+    },
+    "关闭管理员动态令牌失败，请稍后重试。",
+  );
+  return okResponse({ enabled: false });
+}
+
+function getObjectUploadedMs(obj) {
+  const raw = obj?.uploaded;
+  if (raw === undefined || raw === null) return null;
+  let ms;
+  if (raw instanceof Date) {
+    ms = raw.getTime();
+  } else if (typeof raw === "number" || typeof raw === "string") {
+    ms = new Date(raw).getTime();
+  } else {
+    return null;
+  }
+  return Number.isFinite(ms) && ms > 0 ? ms : null;
+}
+
+function isProtectedBusinessKey(key) {
+  return (
+    typeof key !== "string" ||
+    !key ||
+    key.startsWith("system/") ||
+    key.startsWith("classes/") ||
+    key.startsWith("snapshots/")
+  );
+}
+
+const RUNTIME_EXPIRED_CLEANUP_RULES = Object.freeze([
+  { prefix: "captchas/", category: "captchas", ttlMs: RUNTIME_TTL_CAPTCHA_MS },
+  { prefix: "captchas_rl/", category: "captchas", ttlMs: RUNTIME_TTL_CAPTCHA_MS },
+  { prefix: "guards/", category: "guards", ttlMs: RUNTIME_TTL_GUARD_MS },
+  { prefix: "sessions/", category: "sessions", ttlMs: RUNTIME_TTL_SESSION_MS },
+  { prefix: "drafts/", category: "drafts", ttlMs: RUNTIME_TTL_DRAFT_MS },
+]);
+
+async function runRuntimeExpiredCleanup(env, { now = Date.now(), maxPerPrefix = 1000, excludeKeys = null } = {}) {
+  const counts = { captchas: 0, guards: 0, sessions: 0, drafts: 0, total: 0, truncated: false };
+  const bucket = env?.R2;
+  if (!bucket || typeof bucket.list !== "function") return counts;
+  const safeLimit = Number.isInteger(maxPerPrefix) && maxPerPrefix > 0 ? Math.min(1000, maxPerPrefix) : 1000;
+  const excludeSet = excludeKeys instanceof Set
+    ? excludeKeys
+    : new Set(Array.isArray(excludeKeys) ? excludeKeys : []);
+  const expiredKeys = [];
+  const keyCategory = new Map();
+
+  for (const rule of RUNTIME_EXPIRED_CLEANUP_RULES) {
+    let listing;
+    try {
+      listing = await bucket.list({ prefix: rule.prefix, limit: safeLimit });
+    } catch (error) {
+      console.error(`Runtime cleanup list failed for ${rule.prefix}:`, error);
+      continue;
+    }
+    if (listing?.truncated) counts.truncated = true;
+    for (const obj of (listing?.objects || [])) {
+      const key = obj?.key;
+      if (isProtectedBusinessKey(key) || !key.startsWith(rule.prefix) || excludeSet.has(key)) continue;
+      const uploadedMs = getObjectUploadedMs(obj);
+      if (uploadedMs === null) continue;
+      if (now - uploadedMs > rule.ttlMs) {
+        if (!keyCategory.has(key)) {
+          keyCategory.set(key, rule.category);
+          expiredKeys.push(key);
+        }
+      }
+    }
+  }
+
+  if (expiredKeys.length === 0) return counts;
+  const deletedKeys = await deleteR2KeysBatch(bucket, expiredKeys);
+  for (const key of deletedKeys) {
+    const category = keyCategory.get(key);
+    if (category && Object.prototype.hasOwnProperty.call(counts, category)) {
+      counts[category] += 1;
+    }
+  }
+  counts.total = deletedKeys.length;
+  return counts;
+}
+
+function maybeScheduleRuntimeCleanup(context) {
+  if (typeof context?.waitUntil !== "function") return false;
+  const bucket = context?.env?.R2;
+  if (!bucket || typeof bucket.list !== "function") return false;
+  const now = Date.now();
+  if (lastRuntimeCleanupAtMs > 0 && now - lastRuntimeCleanupAtMs < RUNTIME_CLEANUP_INTERVAL_MS) {
+    return false;
+  }
+  lastRuntimeCleanupAtMs = now;
+  context.waitUntil((async () => {
+    try {
+      await runRuntimeExpiredCleanup(context.env, { now });
+    } catch (error) {
+      console.error("Background runtime cleanup failed:", error);
+    }
+  })());
+  return true;
+}
+
+async function handleAdminSecurityRuntimeStorageGet(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  const bucket = context.env.R2;
+  const now = Date.now();
+  const selfSessionKey = `sessions/${auth.tokenHash}.json`;
+  const prefixes = {
+    captchas: { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 },
+    guards: { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 },
+    sessions: { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 },
+    drafts: { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 },
+    logs: { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 },
+  };
+  let truncated = false;
+  const scanSpecs = [
+    { prefix: "captchas/", category: "captchas", ttlMs: RUNTIME_TTL_CAPTCHA_MS },
+    { prefix: "captchas_rl/", category: "captchas", ttlMs: RUNTIME_TTL_CAPTCHA_MS },
+    { prefix: "guards/", category: "guards", ttlMs: RUNTIME_TTL_GUARD_MS },
+    { prefix: "sessions/", category: "sessions", ttlMs: RUNTIME_TTL_SESSION_MS },
+    { prefix: "drafts/", category: "drafts", ttlMs: RUNTIME_TTL_DRAFT_MS },
+    { prefix: "logs/", category: "logs", ttlMs: null },
+  ];
+  for (const spec of scanSpecs) {
+    const meta = { truncated: false };
+    const objects = await listAllR2Objects(bucket, spec.prefix, { maxObjects: 3000, maxPages: 3, meta });
+    if (meta.truncated) truncated = true;
+    const target = prefixes[spec.category];
+    for (const obj of objects) {
+      const key = obj?.key;
+      if (isProtectedBusinessKey(key) || !key.startsWith(spec.prefix)) continue;
+      const size = Number(obj?.size || 0);
+      const safeSize = Number.isFinite(size) && size >= 0 ? size : 0;
+      target.count += 1;
+      target.totalBytes += safeSize;
+      if (spec.ttlMs !== null && key !== selfSessionKey) {
+        const uploadedMs = getObjectUploadedMs(obj);
+        if (uploadedMs !== null && now - uploadedMs > spec.ttlMs) {
+          target.expiredCount += 1;
+          target.expiredBytes += safeSize;
+        }
+      }
+    }
+  }
+  const totals = { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 };
+  for (const entry of Object.values(prefixes)) {
+    totals.count += entry.count;
+    totals.expiredCount += entry.expiredCount;
+    totals.totalBytes += entry.totalBytes;
+    totals.expiredBytes += entry.expiredBytes;
+  }
+  return okResponse({
+    prefixes,
+    totals,
+    truncated,
+    autoCleanupIntervalMs: RUNTIME_CLEANUP_INTERVAL_MS,
+    thresholdsMs: {
+      captchas: RUNTIME_TTL_CAPTCHA_MS,
+      guards: RUNTIME_TTL_GUARD_MS,
+      sessions: RUNTIME_TTL_SESSION_MS,
+      drafts: RUNTIME_TTL_DRAFT_MS,
+    },
+  });
+}
+
+async function handleAdminSecurityRuntimeStorageClean(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  const scope = typeof body.scope === "string" ? body.scope.trim() : "";
+  const allowedScopes = new Set(["expired", "guards_captchas", "sessions_others", "logs"]);
+  if (!allowedScopes.has(scope)) {
+    throw new ApiError(400, "INVALID_CLEANUP_SCOPE", "不支持的清理范围。");
+  }
+  const selfSessionKey = `sessions/${auth.tokenHash}.json`;
+  const bucket = context.env.R2;
+
+  if (scope === "expired") {
+    const result = await runRuntimeExpiredCleanup(context.env, {
+      now: Date.now(),
+      maxPerPrefix: 1000,
+      excludeKeys: new Set([selfSessionKey]),
+    });
+    return okResponse({
+      scope,
+      deleted: result.total,
+      details: {
+        captchas: result.captchas,
+        guards: result.guards,
+        sessions: result.sessions,
+        drafts: result.drafts,
+      },
+      truncated: result.truncated,
+    });
+  }
+
+  if (scope === "guards_captchas") {
+    let truncated = false;
+    const keys = [];
+    const keyCat = new Map();
+    const specs = [
+      { prefix: "guards/", cat: "guards" },
+      { prefix: "captchas/", cat: "captchas" },
+      { prefix: "captchas_rl/", cat: "captchas" },
+    ];
+    for (const spec of specs) {
+      const remainingCap = Math.max(0, GUARD_CLEAR_MAX_KEYS - keys.length);
+      if (remainingCap === 0) {
+        truncated = true;
+        break;
+      }
+      const meta = { truncated: false };
+      const objs = await listAllR2Objects(bucket, spec.prefix, { maxObjects: remainingCap, maxPages: 4, meta });
+      if (meta.truncated) truncated = true;
+      for (const obj of objs) {
+        const key = obj?.key;
+        if (isProtectedBusinessKey(key) || !key.startsWith(spec.prefix)) continue;
+        if (!keyCat.has(key)) {
+          keyCat.set(key, spec.cat);
+          keys.push(key);
+        }
+      }
+    }
+    const deletedKeys = keys.length > 0 ? await deleteR2KeysBatch(bucket, keys) : [];
+    const details = { guards: 0, captchas: 0 };
+    for (const key of deletedKeys) {
+      const cat = keyCat.get(key);
+      if (cat === "guards") details.guards += 1;
+      else if (cat === "captchas") details.captchas += 1;
+    }
+    return okResponse({ scope, deleted: deletedKeys.length, details, truncated });
+  }
+
+  if (scope === "sessions_others") {
+    const meta = { truncated: false };
+    const objs = await listAllR2Objects(bucket, "sessions/", { maxObjects: GUARD_CLEAR_MAX_KEYS, maxPages: 4, meta });
+    const keys = [];
+    for (const obj of objs) {
+      const key = obj?.key;
+      if (isProtectedBusinessKey(key) || !key.startsWith("sessions/") || key === selfSessionKey) continue;
+      keys.push(key);
+    }
+    const deletedKeys = keys.length > 0 ? await deleteR2KeysBatch(bucket, keys) : [];
+    return okResponse({
+      scope,
+      deleted: deletedKeys.length,
+      details: { sessions: deletedKeys.length },
+      truncated: meta.truncated,
+    });
+  }
+
+  // scope === "logs"
+  const meta = { truncated: false };
+  const objs = await listAllR2Objects(bucket, "logs/", { maxObjects: GUARD_CLEAR_MAX_KEYS, maxPages: 4, meta });
+  const keys = [];
+  for (const obj of objs) {
+    const key = obj?.key;
+    if (isProtectedBusinessKey(key) || !key.startsWith("logs/")) continue;
+    keys.push(key);
+  }
+  const deletedKeys = keys.length > 0 ? await deleteR2KeysBatch(bucket, keys) : [];
+  return okResponse({
+    scope,
+    deleted: deletedKeys.length,
+    details: { logs: deletedKeys.length },
+    truncated: meta.truncated,
+  });
+}
+
+async function handleAdminSecurityTransportNoticeGet(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
+  return okResponse({
+    transportNotice: normalizeTransportNotice(catalogRecord?.data?.security?.transportNotice),
+    transport: extractTransportInfo(context.request),
+  });
+}
+
+async function handleAdminSecurityTransportNoticePut(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const body = await readRequestJson(context.request);
+  const nextNotice = normalizeTransportNotice(body, { strict: true });
+  nextNotice.updatedAt = nowIso();
+  await updateCatalogSecurityAtomically(
+    context.env,
+    (security) => ({
+      nextSecurity: {
+        ...security,
+        transportNotice: nextNotice,
+      },
+      result: true,
+    }),
+    "保存传输协议提示设置失败，请稍后重试。",
+  );
+  return okResponse({ transportNotice: nextNotice });
+}
+
+async function handleAdminSecurityLoginLogsGet(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  const catalogRecord = auth.catalogRecord || await loadCatalog(context.env.R2, false);
+  const url = new URL(context.request.url);
+  const rawUsername = url.searchParams.get("username");
+  let scope = "all";
+  let targetUsername = null;
+  let logs = [];
+  if (rawUsername && rawUsername.trim()) {
+    targetUsername = normalizeIdentifier(rawUsername, "账号");
+    scope = "user";
+    if (targetUsername === "admin") {
+      logs = await readLoginLogList(context.env.R2, LOGIN_LOG_ADMIN_KEY, MAX_ADMIN_LOGIN_LOGS);
+    } else {
+      logs = await readLoginLogList(context.env.R2, teacherLoginLogKey(targetUsername), MAX_TEACHER_LOGIN_LOGS);
+    }
+  } else {
+    logs = await readLoginLogList(context.env.R2, LOGIN_LOG_RECENT_KEY, MAX_RECENT_LOGIN_LOGS);
+  }
+  return okResponse({
+    scope,
+    username: targetUsername,
+    logs,
+    transport: extractTransportInfo(context.request),
+    transportNotice: normalizeTransportNotice(catalogRecord?.data?.security?.transportNotice),
+  });
+}
+
+async function handleAdminSecurityLoginLogsDelete(context) {
+  const auth = await authenticate(context.env, context.request, "admin");
+  await assertCsrf(context.request, auth.session);
+  const meta = { truncated: false };
+  const objs = await listAllR2Objects(context.env.R2, "logs/", { maxObjects: GUARD_CLEAR_MAX_KEYS, maxPages: 4, meta });
+  const keys = [];
+  for (const obj of objs) {
+    const key = obj?.key;
+    if (isProtectedBusinessKey(key) || !key.startsWith("logs/")) continue;
+    keys.push(key);
+  }
+  const deletedKeys = keys.length > 0 ? await deleteR2KeysBatch(context.env.R2, keys) : [];
+  return okResponse({ deleted: deletedKeys.length, truncated: meta.truncated });
 }
 
 function normalizeSnapshotId(value) {
@@ -3261,10 +5055,22 @@ async function createFullBackupPayload(env, options = {}) {
     ? cleanLabel(options.note, "快照备注", 100)
     : (options.isAuto ? "[系统自动] 覆盖前急救快照" : "全量数据备份");
 
+  const sanitizedSecurity = catalog.security && typeof catalog.security === "object" && !Array.isArray(catalog.security)
+    ? { ...catalog.security }
+    : {};
+  delete sanitizedSecurity.backupMasterKey;
+  delete sanitizedSecurity.adminSessionSalt;
+  delete sanitizedSecurity.adminRecoveryCodes;
+  delete sanitizedSecurity.adminTotp;
+  const backupCatalog = {
+    ...catalog,
+    security: sanitizedSecurity,
+  };
+
   return {
     meta: {
       app: "Cloud-Score",
-      version: "1.20.0",
+      version: "1.21.2",
       schemaVersion: APP_SCHEMA_VERSION,
       createdAt: nowIso(),
       createdBy: options.createdBy || "admin",
@@ -3278,13 +5084,20 @@ async function createFullBackupPayload(env, options = {}) {
         periodsCount: totalPeriods,
       },
     },
-    catalog,
+    catalog: backupCatalog,
     announcement,
     classes,
   };
 }
 
 async function createSnapshot(env, note, isAuto = false, options = {}) {
+  if (!isAuto) {
+    const preIndex = await loadSnapshotsIndex(env.R2);
+    const existingManualCount = preIndex.snapshots.filter((s) => s && !s.isAuto).length;
+    if (existingManualCount >= MAX_ADMIN_MANUAL_SNAPSHOTS) {
+      throw new ApiError(400, "SNAPSHOT_LIMIT_REACHED", `手动快照数量已达上限（${MAX_ADMIN_MANUAL_SNAPSHOTS} 份），请先删除不再需要的旧快照后再拍摄。`);
+    }
+  }
   const payload = await createFullBackupPayload(env, {
     note,
     isAuto,
@@ -3310,6 +5123,13 @@ async function createSnapshot(env, note, isAuto = false, options = {}) {
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const loaded = await loadSnapshotsIndexWithMeta(env.R2);
+    if (!isAuto) {
+      const manualCount = loaded.data.snapshots.filter((s) => s && !s.isAuto).length;
+      if (manualCount >= MAX_ADMIN_MANUAL_SNAPSHOTS) {
+        try { await env.R2.delete(key); } catch {}
+        throw new ApiError(400, "SNAPSHOT_LIMIT_REACHED", `手动快照数量已达上限（${MAX_ADMIN_MANUAL_SNAPSHOTS} 份），请先删除不再需要的旧快照后再拍摄。`);
+      }
+    }
     let toDelete = [];
     let nextSnapshots;
     if (isAuto) {
@@ -3470,26 +5290,54 @@ function prepareFullBackupPayload(payload) {
       throw new ApiError(400, "INVALID_BACKUP", `备份中班级 ${classId} 数据格式无效。`);
     }
     const fallbackName = targetCatalog.classes[classId]?.name || classId;
-    migratedClasses[classId] = migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName);
+    migratedClasses[classId] = migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName, { strictScores: true });
   }
   return { targetCatalog, targetClassIds, migratedClasses };
 }
 
+function isValidAdminSessionSalt(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(value);
+}
+
 function mergeRestoredCatalogSecurity(currentCatalog, targetCatalog) {
+  const curSec = currentCatalog?.security && typeof currentCatalog.security === "object" && !Array.isArray(currentCatalog.security)
+    ? currentCatalog.security
+    : {};
   const targetSec = targetCatalog?.security && typeof targetCatalog.security === "object" && !Array.isArray(targetCatalog.security)
     ? { ...targetCatalog.security }
     : {};
-  const curMasterKey = currentCatalog?.security?.backupMasterKey;
+  const curMasterKey = curSec.backupMasterKey;
   const targetMasterKey = targetSec.backupMasterKey;
   const hasValidTargetKey = typeof targetMasterKey === "string" && /^[0-9a-fA-F]{64}$/.test(targetMasterKey);
   const hasValidCurrentKey = typeof curMasterKey === "string" && /^[0-9a-fA-F]{64}$/.test(curMasterKey);
-  if (!hasValidTargetKey && hasValidCurrentKey) {
+  if (hasValidCurrentKey) {
     targetSec.backupMasterKey = curMasterKey.toLowerCase();
   } else if (hasValidTargetKey) {
     targetSec.backupMasterKey = targetMasterKey.toLowerCase();
+  } else {
+    delete targetSec.backupMasterKey;
   }
+
+  if (isValidAdminSessionSalt(curSec.adminSessionSalt)) {
+    targetSec.adminSessionSalt = curSec.adminSessionSalt;
+  } else {
+    delete targetSec.adminSessionSalt;
+  }
+
+  if (curSec.adminRecoveryCodes && typeof curSec.adminRecoveryCodes === "object" && !Array.isArray(curSec.adminRecoveryCodes)) {
+    targetSec.adminRecoveryCodes = structuredClone(curSec.adminRecoveryCodes);
+  } else {
+    delete targetSec.adminRecoveryCodes;
+  }
+
+  if (curSec.adminTotp && typeof curSec.adminTotp === "object" && !Array.isArray(curSec.adminTotp)) {
+    targetSec.adminTotp = structuredClone(curSec.adminTotp);
+  } else {
+    delete targetSec.adminTotp;
+  }
+
   const nextSessionEpoch = Math.max(
-    Number(currentCatalog?.security?.sessionEpoch || 0),
+    Number(curSec.sessionEpoch || 0),
     Number(targetSec.sessionEpoch || 0),
   ) + 1;
   targetSec.sessionEpoch = nextSessionEpoch;
@@ -3612,6 +5460,7 @@ async function restoreFullBackupPayload(env, payload, options = {}) {
   if (!catalogWritten) {
     throw new ApiError(409, "RESTORE_CONFLICT", "恢复期间系统目录已被并发修改，请刷新后重试。");
   }
+  uaPolicyCache = null;
 
   // 4. AFTER catalog CAS commit: clean cloud drafts for BOTH target and orphaned classes, then delete orphaned class objects & snapshots
   const allKnownClassIds = [...new Set([...currentClassIds, ...targetClassIds])];
@@ -3879,7 +5728,7 @@ async function handleAdminRestoreBatch(context) {
       const fallbackName = targetCatalog.classes[classId]?.name || classId;
       itemsToProcess.push({
         classId,
-        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName),
+        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName, { strictScores: true }),
       });
     }
   } else {
@@ -3909,7 +5758,7 @@ async function handleAdminRestoreBatch(context) {
         : (typeof rawClassData?.name === "string" && rawClassData.name.trim() ? rawClassData.name.trim() : classId);
       itemsToProcess.push({
         classId,
-        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName),
+        migrated: migrateClass(rawClassData || defaultClass(classId, fallbackName), classId, fallbackName, { strictScores: true }),
       });
     }
   }
@@ -4051,6 +5900,7 @@ async function handleAdminRestoreCommit(context) {
   if (!written) {
     throw new ApiError(409, "RESTORE_CONFLICT", "恢复提交时目录发生并发修改，请刷新后重试。");
   }
+  uaPolicyCache = null;
 
   if (body.restoreAnnouncement && rawAnnouncement && typeof rawAnnouncement === "object") {
     try {
@@ -4125,7 +5975,7 @@ function isPortableMigrationKey(key) {
 }
 
 function isEphemeralRuntimeKey(key) {
-  return typeof key === "string" && /^(?:sessions|captchas|captchas_rl|guards)\/[A-Za-z0-9_-]{3,128}\.json$/.test(key);
+  return typeof key === "string" && /^(?:sessions|captchas|captchas_rl|guards|logs)\/[A-Za-z0-9_-]{3,128}\.json$/.test(key);
 }
 
 function isPurgeableMigrationKey(key, selfTokenHash) {
@@ -4464,7 +6314,10 @@ function validatePortableObjectForImport(key, classified, rawData) {
     if (rawData.classId && normalizeIdentifier(rawData.classId, "班级号") !== classId) {
       throw new ApiError(400, "INVALID_MIGRATION_OBJECT", `班级对象 ${key} 的 classId 不匹配。`);
     }
-    return migrateClass(rawData, classId, rawData.name || classId);
+    return migrateClass(rawData, classId, rawData.name || classId, {
+      strictScores: true,
+      scoreErrorCode: "INVALID_MIGRATION_OBJECT",
+    });
   }
   if (classified.kind === "class_snapshots_index") {
     const classId = normalizeIdentifier(classified.classId, "班级号");
@@ -4544,6 +6397,28 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
     }
     security.sessionEpoch = parsedEpoch;
   }
+  if (security.adminSessionSalt !== undefined && security.adminSessionSalt !== null) {
+    if (!isValidAdminSessionSalt(security.adminSessionSalt)) {
+      throw new ApiError(400, errorCode, "目录中的管理员会话盐值 (adminSessionSalt) 格式无效。");
+    }
+  }
+  if (security.uaPolicy !== undefined && security.uaPolicy !== null) {
+    if (typeof security.uaPolicy !== "object" || Array.isArray(security.uaPolicy)) {
+      throw new ApiError(400, errorCode, "目录中的 User-Agent 访问策略格式无效。");
+    }
+    security.uaPolicy = normalizeUaPolicy(security.uaPolicy);
+  }
+  if (security.transportNotice !== undefined && security.transportNotice !== null) {
+    security.transportNotice = normalizeTransportNotice(security.transportNotice, { strict: true, errorCode });
+  }
+  if (security.adminRecoveryCodes !== undefined && security.adminRecoveryCodes !== null) {
+    security.adminRecoveryCodes = normalizeAdminRecoveryCodes(security.adminRecoveryCodes, { strict: true, errorCode });
+  }
+  if (security.adminTotp !== undefined && security.adminTotp !== null) {
+    const normalizedTotp = normalizeAdminTotp(security.adminTotp, { strict: true, errorCode });
+    if (normalizedTotp) security.adminTotp = normalizedTotp;
+    else delete security.adminTotp;
+  }
 
   const normalizedTeachers = {};
   if (rawCatalog.teachers && typeof rawCatalog.teachers === "object" && !Array.isArray(rawCatalog.teachers)) {
@@ -4578,10 +6453,32 @@ function validateAndNormalizeCatalogPayload(rawCatalog, errorCode = "INVALID_MIG
         }
         classIds = [...new Set(teacher.classIds.map((cid) => normalizeIdentifier(cid, "班级号")))];
       }
+      const rawAuthVer = Number(teacher.authVersion);
+      const authVersion = (typeof teacher.authVersion !== "boolean" && teacher.authVersion !== null && teacher.authVersion !== "" && Number.isSafeInteger(rawAuthVer) && rawAuthVer >= 0)
+        ? rawAuthVer
+        : 0;
+      const rawVer = Number(teacher.version);
+      const version = (typeof teacher.version !== "boolean" && teacher.version !== null && teacher.version !== "" && Number.isSafeInteger(rawVer) && rawVer >= 0)
+        ? rawVer
+        : 1;
+      const normalizedPassword = {
+        algorithm: typeof pwd.algorithm === "string" && pwd.algorithm ? pwd.algorithm : "PBKDF2-HMAC-SHA-256",
+        iterations: pwd.iterations !== undefined ? Number(pwd.iterations) : PBKDF2_ITERATIONS,
+        salt: pwd.salt,
+        hash: pwd.hash,
+      };
       normalizedTeachers[username] = {
-        ...teacher,
         username,
+        uid: typeof teacher.uid === "string" && teacher.uid ? teacher.uid : null,
+        active: teacher.active !== false,
         classIds,
+        password: normalizedPassword,
+        authVersion,
+        version,
+        initialPasswordChanged: Boolean(teacher.initialPasswordChanged ?? true),
+        passwordUpdatedAt: typeof teacher.passwordUpdatedAt === "string" && teacher.passwordUpdatedAt ? teacher.passwordUpdatedAt : null,
+        createdAt: typeof teacher.createdAt === "string" && teacher.createdAt ? teacher.createdAt : nowIso(),
+        updatedAt: typeof teacher.updatedAt === "string" && teacher.updatedAt ? teacher.updatedAt : nowIso(),
       };
     }
   } else if (rawCatalog.teachers !== undefined) {
@@ -4983,6 +6880,12 @@ async function handleAdminMigrationImportCommit(context) {
       ) + 1,
     };
   }
+  if (isValidAdminSessionSalt(curCat?.security?.adminSessionSalt)) {
+    committedCatalog.security = {
+      ...(committedCatalog.security || {}),
+      adminSessionSalt: curCat.security.adminSessionSalt,
+    };
+  }
   await throttleHotObject(curCat?.lastWriteAtMs);
   committedCatalog.lastWriteAtMs = Date.now();
   const committedCatalogBytes = encoder.encode(JSON.stringify(committedCatalog));
@@ -4996,6 +6899,7 @@ async function handleAdminMigrationImportCommit(context) {
   if (!writtenCatalog) {
     throw new ApiError(409, "MIGRATION_CONFLICT", "提交目录时目标站点发生并发变更，请重新验证后提交。");
   }
+  uaPolicyCache = null;
 
   const strayKeys = [];
   for (const obj of existingObjects) {
@@ -5518,7 +7422,7 @@ async function restoreClassPayload(env, targetClassId, payload, operatorUsername
   const currentRevision = Number(currentClassRecord.data.revision || 0);
 
   // 3. Migrate target class data
-  const targetClassData = migrateClass(payload.class, targetClassId, currentClassRecord.data.name);
+  const targetClassData = migrateClass(payload.class, targetClassId, currentClassRecord.data.name, { strictScores: true });
   targetClassData.name = currentClassRecord.data.name; // preserve class name
   targetClassData.revision = currentRevision + 1;
   targetClassData.structureRevision = (Number(currentClassRecord.data.structureRevision || 0)) + 1;
@@ -6258,159 +8162,180 @@ function isProductionPagesDev(hostname) {
 }
 
 export async function onRequest(context) {
+  let response;
   try {
     if (!context.env?.R2 || typeof context.env.ADMIN !== "string" || !context.env.ADMIN) {
       throw new ApiError(503, "CONFIGURATION_ERROR", "服务尚未完成 R2 或 ADMIN 配置。" );
     }
     const request = context.request;
     const url = new URL(request.url);
-    if (!isLocalRequest(request) && isProductionPagesDev(url.hostname)) {
+    const localReq = isLocalRequest(request);
+    if (!localReq && isProductionPagesDev(url.hostname)) {
       throw new ApiError(421, "CUSTOM_DOMAIN_REQUIRED", "生产 API 仅允许通过已绑定的自定义域名访问。" );
+    }
+    if (!localReq && !isHttpsRequest(request)) {
+      throw new ApiError(426, "HTTPS_REQUIRED", "生产 API 仅允许通过 HTTPS 加密连接访问。" );
+    }
+    if (!localReq) {
+      const uaPolicy = await getCachedUaPolicy(context.env);
+      const uaEval = evaluateUaPolicy(request.headers.get("user-agent") || "", uaPolicy);
+      if (!uaEval.allowed) {
+        throw new ApiError(403, "UA_BLOCKED", "当前客户端 User-Agent 已被站点访问策略拒绝。" );
+      }
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const method = request.method.toUpperCase();
-    if (path === "/api/auth/captcha") return method === "GET" ? await handleCaptcha(context) : methodNotAllowed(["GET"]);
-    if (path === "/api/auth/login") return method === "POST" ? await handleLogin(context) : methodNotAllowed(["POST"]);
-    if (path === "/api/auth/session") return method === "GET" ? await handleSession(context) : methodNotAllowed(["GET"]);
-    if (path === "/api/auth/logout") return method === "POST" ? await handleLogout(context) : methodNotAllowed(["POST"]);
-    if (path === "/api/auth/password") return method === "POST" ? await handlePasswordChange(context) : methodNotAllowed(["POST"]);
-    if (path === "/api/admin/catalog") {
-      if (method === "GET") return await handleAdminCatalogGet(context);
-      if (method === "PATCH") return await handleAdminCatalogPatch(context);
-      return methodNotAllowed(["GET", "PATCH"]);
-    }
-    if (path === "/api/announcement") {
-      if (method === "GET") return await handleAnnouncementGet(context);
-      return methodNotAllowed(["GET"]);
-    }
-    if (path === "/api/admin/announcement") {
-      if (method === "GET") return await handleAnnouncementGet(context, "admin");
-      if (method === "PUT") return await handleAdminAnnouncementPut(context);
-      return methodNotAllowed(["GET", "PUT"]);
-    }
-    if (path === "/api/admin/security/guards") {
-      if (method === "GET") return await handleAdminSecurityGuardsGet(context);
-      return methodNotAllowed(["GET"]);
-    }
-    if (path === "/api/admin/security/guards/clear") {
-      if (method === "POST") return await handleAdminSecurityGuardsClear(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/snapshots") {
-      if (method === "GET") return await handleAdminSnapshotsGet(context);
-      if (method === "POST") return await handleAdminSnapshotsPost(context);
-      if (method === "PATCH") return await handleAdminSnapshotsPatch(context);
-      if (method === "DELETE") return await handleAdminSnapshotsDelete(context);
-      return methodNotAllowed(["GET", "POST", "PATCH", "DELETE"]);
-    }
-    if (path === "/api/admin/snapshots/restore") {
-      if (method === "POST") return await handleAdminSnapshotsRestore(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/backup/export") {
-      if (method === "GET") return await handleAdminBackupExport(context);
-      return methodNotAllowed(["GET"]);
-    }
-    if (path === "/api/admin/backup/import") {
-      if (method === "POST") return await handleAdminBackupImport(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/restore/prepare") {
-      if (method === "POST") return await handleAdminRestorePrepare(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/restore/batch") {
-      if (method === "POST") return await handleAdminRestoreBatch(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/restore/cleanup") {
-      if (method === "POST") return await handleAdminRestoreCleanup(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/restore/commit") {
-      if (method === "POST") return await handleAdminRestoreCommit(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/status") {
-      if (method === "GET") return await handleAdminMigrationStatusGet(context);
-      return methodNotAllowed(["GET"]);
-    }
-    if (path === "/api/admin/migration/export-init") {
-      if (method === "POST") return await handleAdminMigrationExportInit(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/export-batch") {
-      if (method === "POST") return await handleAdminMigrationExportBatch(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/import-prepare") {
-      if (method === "POST") return await handleAdminMigrationImportPrepare(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/import-batch") {
-      if (method === "POST") return await handleAdminMigrationImportBatch(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/import-purge") {
-      if (method === "POST") return await handleAdminMigrationImportPurge(context);
-      return methodNotAllowed(["POST"]);
-    }
-    if (path === "/api/admin/migration/import-commit") {
-      if (method === "POST") return await handleAdminMigrationImportCommit(context);
-      return methodNotAllowed(["POST"]);
-    }
-    const classRoute = /^\/api\/classes\/([a-zA-Z0-9_-]+)(?:\/(.*))?$/.exec(path);
-    if (classRoute) {
-      const classId = normalizeIdentifier(classRoute[1], "班级号");
-      const subPath = classRoute[2] || "";
-      if (!subPath) {
-        if (method === "GET") return await handleClassGet(context, classId);
-        return methodNotAllowed(["GET"]);
+    if (path === "/api/auth/captcha") response = method === "GET" ? await handleCaptcha(context) : methodNotAllowed(["GET"]);
+    else if (path === "/api/auth/login") response = method === "POST" ? await handleLogin(context) : methodNotAllowed(["POST"]);
+    else if (path === "/api/auth/session") response = method === "GET" ? await handleSession(context) : methodNotAllowed(["GET"]);
+    else if (path === "/api/auth/logout") response = method === "POST" ? await handleLogout(context) : methodNotAllowed(["POST"]);
+    else if (path === "/api/auth/password") response = method === "POST" ? await handlePasswordChange(context) : methodNotAllowed(["POST"]);
+    else if (path === "/api/auth/login-logs") response = method === "GET" ? await handleAuthLoginLogsGet(context) : methodNotAllowed(["GET"]);
+    else if (path === "/api/admin/catalog") {
+      if (method === "GET") response = await handleAdminCatalogGet(context);
+      else if (method === "PATCH") response = await handleAdminCatalogPatch(context);
+      else response = methodNotAllowed(["GET", "PATCH"]);
+    } else if (path === "/api/announcement") {
+      if (method === "GET") response = await handleAnnouncementGet(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/announcement") {
+      if (method === "GET") response = await handleAnnouncementGet(context, "admin");
+      else if (method === "PUT") response = await handleAdminAnnouncementPut(context);
+      else response = methodNotAllowed(["GET", "PUT"]);
+    } else if (path === "/api/admin/security/guards") {
+      if (method === "GET") response = await handleAdminSecurityGuardsGet(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/security/guards/clear") {
+      if (method === "POST") response = await handleAdminSecurityGuardsClear(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/security/ua-policy") {
+      if (method === "GET") response = await handleAdminSecurityUaPolicyGet(context);
+      else if (method === "PUT") response = await handleAdminSecurityUaPolicyPut(context);
+      else response = methodNotAllowed(["GET", "PUT"]);
+    } else if (path === "/api/admin/security/emergency") {
+      if (method === "GET") response = await handleAdminSecurityEmergencyGet(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/security/recovery-codes/generate") {
+      if (method === "POST") response = await handleAdminSecurityRecoveryCodesGenerate(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/security/recovery-codes") {
+      if (method === "DELETE") response = await handleAdminSecurityRecoveryCodesDelete(context);
+      else response = methodNotAllowed(["DELETE"]);
+    } else if (path === "/api/admin/security/totp/setup") {
+      if (method === "POST") response = await handleAdminSecurityTotpSetup(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/security/totp/enable") {
+      if (method === "POST") response = await handleAdminSecurityTotpEnable(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/security/totp") {
+      if (method === "DELETE") response = await handleAdminSecurityTotpDelete(context);
+      else response = methodNotAllowed(["DELETE"]);
+    } else if (path === "/api/admin/security/runtime-storage") {
+      if (method === "GET") response = await handleAdminSecurityRuntimeStorageGet(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/security/runtime-storage/clean") {
+      if (method === "POST") response = await handleAdminSecurityRuntimeStorageClean(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/security/transport-notice") {
+      if (method === "GET") response = await handleAdminSecurityTransportNoticeGet(context);
+      else if (method === "PUT") response = await handleAdminSecurityTransportNoticePut(context);
+      else response = methodNotAllowed(["GET", "PUT"]);
+    } else if (path === "/api/admin/security/login-logs") {
+      if (method === "GET") response = await handleAdminSecurityLoginLogsGet(context);
+      else if (method === "DELETE") response = await handleAdminSecurityLoginLogsDelete(context);
+      else response = methodNotAllowed(["GET", "DELETE"]);
+    } else if (path === "/api/admin/snapshots") {
+      if (method === "GET") response = await handleAdminSnapshotsGet(context);
+      else if (method === "POST") response = await handleAdminSnapshotsPost(context);
+      else if (method === "PATCH") response = await handleAdminSnapshotsPatch(context);
+      else if (method === "DELETE") response = await handleAdminSnapshotsDelete(context);
+      else response = methodNotAllowed(["GET", "POST", "PATCH", "DELETE"]);
+    } else if (path === "/api/admin/snapshots/restore") {
+      if (method === "POST") response = await handleAdminSnapshotsRestore(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/backup/export") {
+      if (method === "GET") response = await handleAdminBackupExport(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/backup/import") {
+      if (method === "POST") response = await handleAdminBackupImport(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/restore/prepare") {
+      if (method === "POST") response = await handleAdminRestorePrepare(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/restore/batch") {
+      if (method === "POST") response = await handleAdminRestoreBatch(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/restore/cleanup") {
+      if (method === "POST") response = await handleAdminRestoreCleanup(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/restore/commit") {
+      if (method === "POST") response = await handleAdminRestoreCommit(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/status") {
+      if (method === "GET") response = await handleAdminMigrationStatusGet(context);
+      else response = methodNotAllowed(["GET"]);
+    } else if (path === "/api/admin/migration/export-init") {
+      if (method === "POST") response = await handleAdminMigrationExportInit(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/export-batch") {
+      if (method === "POST") response = await handleAdminMigrationExportBatch(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/import-prepare") {
+      if (method === "POST") response = await handleAdminMigrationImportPrepare(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/import-batch") {
+      if (method === "POST") response = await handleAdminMigrationImportBatch(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/import-purge") {
+      if (method === "POST") response = await handleAdminMigrationImportPurge(context);
+      else response = methodNotAllowed(["POST"]);
+    } else if (path === "/api/admin/migration/import-commit") {
+      if (method === "POST") response = await handleAdminMigrationImportCommit(context);
+      else response = methodNotAllowed(["POST"]);
+    } else {
+      const classRoute = /^\/api\/classes\/([a-zA-Z0-9_-]+)(?:\/(.*))?$/.exec(path);
+      if (classRoute) {
+        const classId = normalizeIdentifier(classRoute[1], "班级号");
+        const subPath = classRoute[2] || "";
+        if (!subPath) {
+          response = method === "GET" ? await handleClassGet(context, classId) : methodNotAllowed(["GET"]);
+        } else if (subPath === "structure") {
+          response = method === "PATCH" ? await handleClassStructurePatch(context, classId) : methodNotAllowed(["PATCH"]);
+        } else if (subPath === "scores") {
+          response = method === "PATCH" ? await handleClassScoresPatch(context, classId) : methodNotAllowed(["PATCH"]);
+        } else if (subPath === "draft") {
+          if (method === "GET") response = await handleClassDraftGet(context, classId);
+          else if (method === "PUT") response = await handleClassDraftPut(context, classId);
+          else if (method === "DELETE") response = await handleClassDraftDelete(context, classId);
+          else response = methodNotAllowed(["GET", "PUT", "DELETE"]);
+        } else if (subPath === "seating") {
+          if (method === "POST") response = await handleClassSeatingPost(context, classId);
+          else if (method === "PUT") response = await handleClassSeatingPut(context, classId);
+          else if (method === "DELETE") response = await handleClassSeatingDelete(context, classId);
+          else response = methodNotAllowed(["POST", "PUT", "DELETE"]);
+        } else if (subPath === "snapshots") {
+          if (method === "GET") response = await handleClassSnapshotsGet(context, classId);
+          else if (method === "POST") response = await handleClassSnapshotsPost(context, classId);
+          else if (method === "PATCH") response = await handleClassSnapshotsPatch(context, classId);
+          else if (method === "DELETE") response = await handleClassSnapshotsDelete(context, classId);
+          else response = methodNotAllowed(["GET", "POST", "PATCH", "DELETE"]);
+        } else if (subPath === "snapshots/restore") {
+          response = method === "POST" ? await handleClassSnapshotsRestore(context, classId) : methodNotAllowed(["POST"]);
+        } else if (subPath === "backup/export") {
+          response = method === "GET" ? await handleClassBackupExport(context, classId) : methodNotAllowed(["GET"]);
+        } else if (subPath === "backup/import") {
+          response = method === "POST" ? await handleClassBackupImport(context, classId) : methodNotAllowed(["POST"]);
+        } else {
+          throw new ApiError(404, "NOT_FOUND", "API 路径不存在。" );
+        }
+      } else {
+        throw new ApiError(404, "NOT_FOUND", "API 路径不存在。" );
       }
-      if (subPath === "structure") {
-        if (method === "PATCH") return await handleClassStructurePatch(context, classId);
-        return methodNotAllowed(["PATCH"]);
-      }
-      if (subPath === "scores") {
-        if (method === "PATCH") return await handleClassScoresPatch(context, classId);
-        return methodNotAllowed(["PATCH"]);
-      }
-      if (subPath === "draft") {
-        if (method === "GET") return await handleClassDraftGet(context, classId);
-        if (method === "PUT") return await handleClassDraftPut(context, classId);
-        if (method === "DELETE") return await handleClassDraftDelete(context, classId);
-        return methodNotAllowed(["GET", "PUT", "DELETE"]);
-      }
-      if (subPath === "seating") {
-        if (method === "POST") return await handleClassSeatingPost(context, classId);
-        if (method === "PUT") return await handleClassSeatingPut(context, classId);
-        if (method === "DELETE") return await handleClassSeatingDelete(context, classId);
-        return methodNotAllowed(["POST", "PUT", "DELETE"]);
-      }
-      if (subPath === "snapshots") {
-        if (method === "GET") return await handleClassSnapshotsGet(context, classId);
-        if (method === "POST") return await handleClassSnapshotsPost(context, classId);
-        if (method === "PATCH") return await handleClassSnapshotsPatch(context, classId);
-        if (method === "DELETE") return await handleClassSnapshotsDelete(context, classId);
-        return methodNotAllowed(["GET", "POST", "PATCH", "DELETE"]);
-      }
-      if (subPath === "snapshots/restore") {
-        if (method === "POST") return await handleClassSnapshotsRestore(context, classId);
-        return methodNotAllowed(["POST"]);
-      }
-      if (subPath === "backup/export") {
-        if (method === "GET") return await handleClassBackupExport(context, classId);
-        return methodNotAllowed(["GET"]);
-      }
-      if (subPath === "backup/import") {
-        if (method === "POST") return await handleClassBackupImport(context, classId);
-        return methodNotAllowed(["POST"]);
-      }
     }
-    throw new ApiError(404, "NOT_FOUND", "API 路径不存在。" );
   } catch (error) {
-    return errorResponse(error);
+    response = errorResponse(error);
   }
+  return applyTransportSecurityHeaders(response, context.request);
 }
 
 export const __test = Object.freeze({
@@ -6492,6 +8417,22 @@ export const __test = Object.freeze({
   deleteDraftsForTeachers,
   assertCsrf,
   MAX_ADMIN_AUTO_SNAPSHOTS,
+  MAX_ADMIN_MANUAL_SNAPSHOTS,
+  cleanLabel,
+  sanitizeImportedScoreCell,
+  sanitizeImportedScoreTable,
+  getOrInitAdminSessionSalt,
+  deriveAdminSessionFingerprint,
+  isHttpsRequest,
+  DEFAULT_UA_BLACKLIST,
+  BROAD_UA_TOKENS,
+  defaultUaPolicy,
+  normalizeUaPolicy,
+  evaluateUaPolicy,
+  getCachedUaPolicy,
+  resetRuntimeCaches,
+  checkLoginGuards,
+  recordLoginFailure,
   GROUP_HONOR_PROJECT_ID,
   normalizeGroupColor,
   assertProjectNameAllowed,
@@ -6507,16 +8448,51 @@ export const __test = Object.freeze({
   checkReceipt,
   validatePortableObjectForImport,
   sanitizeSnapshotIndexEntries,
+  RECOVERY_ALPHABET,
+  RECOVERY_CODE_COUNT,
+  parseRecoveryCodeInput,
+  generateAdminRecoveryCodes,
+  normalizeAdminRecoveryCodes,
+  base32Encode,
+  base32Decode,
+  computeTotpCode,
+  deriveAdminTotpKey,
+  encryptAdminTotpSecret,
+  decryptAdminTotpSecret,
+  normalizeAdminTotp,
+  createTotpSetupToken,
+  verifyTotpSetupToken,
+  matchTotpCodeWindow,
+  verifyAndConsumeAdminRecoveryCode,
+  verifyAndConsumeAdminTotp,
+  RUNTIME_CLEANUP_INTERVAL_MS,
+  RUNTIME_TTL_CAPTCHA_MS,
+  RUNTIME_TTL_GUARD_MS,
+  RUNTIME_TTL_SESSION_MS,
+  RUNTIME_TTL_DRAFT_MS,
+  getObjectUploadedMs,
+  runRuntimeExpiredCleanup,
+  maybeScheduleRuntimeCleanup,
+  defaultTransportNotice,
+  normalizeTransportNotice,
+  extractTransportInfo,
+  parseUserAgentSummary,
+  sanitizeClientTrace,
+  teacherLoginLogKey,
+  buildLoginLogEntry,
+  recordLoginLog,
+  deleteLoginLogsForTeachers,
+  isEphemeralRuntimeKey,
 });
 
 // Flat Cloudflare Pages Advanced Mode adapter. Generated by scripts/build-release.mjs.
 const PAGE_CSP = {
-  "/login": "default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/login.html": "default-src 'self'; script-src 'sha256-TUDekNR40oe1OPLpwNiPAlEB5SKIFoZLt9upOS8VWy8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin": "default-src 'self'; script-src 'sha256-ynPEy5ZaVz/mjIHTmlQ1hZcx8cQ9WOtebwEyP0ySSd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/admin.html": "default-src 'self'; script-src 'sha256-ynPEy5ZaVz/mjIHTmlQ1hZcx8cQ9WOtebwEyP0ySSd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher": "default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
-  "/teacher.html": "default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+  "/login": "default-src 'self'; script-src 'sha256-55JEu6uSRazJZ1MGCfopS4luNpJiviM4MNTWimfIb2U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/login.html": "default-src 'self'; script-src 'sha256-55JEu6uSRazJZ1MGCfopS4luNpJiviM4MNTWimfIb2U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin": "default-src 'self'; script-src 'sha256-MXmjL6lgkV7k5AaAEBFIFO+itZuNXWF/Lngl53vCaak='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/admin.html": "default-src 'self'; script-src 'sha256-MXmjL6lgkV7k5AaAEBFIFO+itZuNXWF/Lngl53vCaak='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher": "default-src 'self'; script-src 'sha256-4UcF0WyzplMcCwfbZI4TgfNzPScqZ+8jCde3DZaaTsY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'",
+  "/teacher.html": "default-src 'self'; script-src 'sha256-4UcF0WyzplMcCwfbZI4TgfNzPScqZ+8jCde3DZaaTsY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 };
 
 const advancedModeWorker = {
@@ -6525,6 +8501,7 @@ const advancedModeWorker = {
     const pathname = url.pathname.replace(new RegExp("/+$"), "") || "/";
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
+    const isLocal = isLocalRequest(request);
 
     const applyEdgeSecurityHeaders = (headers) => {
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -6534,6 +8511,9 @@ const advancedModeWorker = {
       headers.set("Cross-Origin-Opener-Policy", "same-origin");
       headers.set("Cross-Origin-Resource-Policy", "same-origin");
       headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+      if (!isLocal && url.protocol === "https:") {
+        headers.set("Strict-Transport-Security", "max-age=31536000");
+      }
       return headers;
     };
 
@@ -6573,12 +8553,29 @@ const advancedModeWorker = {
       });
     }
 
-    // 2. Non-API production pages.dev block (421, zero R2 access) & read-only method gate (405)
-    if (!isLocalRequest(request) && isProductionPagesDev(url.hostname)) {
+    // 2. Non-API production pages.dev block (421, zero R2 access), HTTPS enforcement (308/426), read-only method gate (405) & UA policy (403)
+    if (!isLocal && isProductionPagesDev(url.hostname)) {
       return edgeTextResponse("生产站点仅允许通过已绑定的自定义域名访问。", 421);
+    }
+    if (!isLocal && url.protocol === "http:") {
+      if (isRead) {
+        const httpsUrl = new URL(url.toString());
+        httpsUrl.protocol = "https:";
+        const headers = new Headers({ Location: httpsUrl.toString() });
+        applyEdgeSecurityHeaders(headers);
+        return new Response(null, { status: 308, headers });
+      }
+      return edgeTextResponse("HTTPS Required.", 426);
     }
     if (!isRead) {
       return edgeTextResponse("Method Not Allowed.", 405, { Allow: "GET, HEAD" });
+    }
+    if (!isLocal && env?.R2) {
+      const uaPolicy = await getCachedUaPolicy(env);
+      const uaEval = evaluateUaPolicy(request.headers.get("user-agent") || "", uaPolicy);
+      if (!uaEval.allowed) {
+        return edgeTextResponse("当前客户端 User-Agent 已被站点访问策略拒绝。", 403);
+      }
     }
 
     // 3. Root redirect

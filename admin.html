@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ynPEy5ZaVz/mjIHTmlQ1hZcx8cQ9WOtebwEyP0ySSd8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MXmjL6lgkV7k5AaAEBFIFO+itZuNXWF/Lngl53vCaak='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>系统管理 · Cloud Score</title>
   <style>
@@ -89,22 +89,57 @@
     .batch-import-summary.is-ok{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
     .batch-import-summary.is-error{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
     .batch-import-details{margin-top:6px;padding:8px 10px;border-radius:9px;border:1px dashed var(--line);background:var(--paper);font-size:11px;line-height:1.55;color:var(--muted);max-height:110px;overflow:auto;white-space:pre-wrap}
+    .https-blocker{margin:0 0 14px;padding:12px 15px;border:1px solid var(--danger);border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:750;line-height:1.6}
+    .pwd-tools-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+    #securityGuardsDialog{width:min(880px,calc(100vw - 28px));max-width:min(880px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden}
+    #securityGuardsDialog .modal{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+    .sec-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+    .sec-tab{padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-header-bg);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;transition:.15s}
+    .sec-tab:hover{border-color:var(--brand);color:var(--ink)}
+    .sec-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+    .sec-card{border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg);padding:12px 14px;margin-bottom:12px;min-width:0;max-width:100%}
+    .sec-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .sec-card-head strong{font-size:13px;color:var(--ink)}
+    .sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+    .sec-stat-card{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:11px;line-height:1.5;min-width:0}
+    .sec-stat-card strong{display:block;font-size:13px;color:var(--ink);margin-top:2px;word-break:break-word}
+    .sec-log-wrap{max-height:280px;max-width:100%;min-width:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    .sec-log-table{width:100%;border-collapse:collapse;font-size:11px;min-width:640px}
+    .sec-log-table th,.sec-log-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+    .sec-log-table th{position:sticky;top:0;background:var(--panel-header-bg);color:var(--muted);font-weight:800;z-index:1}
+    .sec-log-table tr:last-child td{border-bottom:0}
+    .sec-code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    .sec-code-item{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:800;letter-spacing:.04em;text-align:center;color:var(--ink)}
+    .sec-slot-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+    .sec-slot-pill{padding:2px 7px;border-radius:6px;font-size:11px;font-weight:750;border:1px solid var(--line);background:var(--surface);color:var(--brand-dark)}
+    .sec-slot-pill.is-used{opacity:.55;text-decoration:line-through;color:var(--muted)}
+    .sec-qr-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}
+    .sec-qr-box{width:216px;height:216px;flex:0 0 auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;display:grid;place-items:center}
+    .sec-qr-box svg{width:100%;height:100%;display:block}
+    .ua-textarea{width:100%;min-height:94px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--control-bg);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical;box-sizing:border-box}
+    .ua-textarea:focus{outline:3px solid rgba(23,107,97,.16);border-color:var(--brand)}
+    .sec-hint-box{padding:8px 10px;border-radius:9px;font-size:12px;line-height:1.5;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+    .sec-hint-box.is-warn{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+    .sec-hint-box.is-ok{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
+    #adminRecoveryPrintRoot{display:none}
+    @media print{body.admin-recovery-printing>*:not(#adminRecoveryPrintRoot){display:none!important}body.admin-recovery-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}body.admin-recovery-printing #adminRecoveryPrintRoot{display:block!important;padding:8px 4px;color:#111;background:#fff;font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}.rec-print-title{font-size:20px;font-weight:900;margin:0 0 6px}.rec-print-meta{font-size:12px;color:#444;margin:0 0 14px;line-height:1.6}.rec-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.rec-print-item{border:1.5px solid #222;border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:800;letter-spacing:.06em;text-align:center}.rec-print-note{font-size:12px;color:#333;line-height:1.65;margin-top:14px;border-top:1px solid #ccc;padding-top:10px}}
     @media(max-width:850px){.snapshot-row{grid-template-columns:1fr auto;gap:8px}.snapshot-row.header{display:none}.snapshot-row>div:nth-child(2){grid-column:1/3}.snapshot-row>div:nth-child(3){grid-column:1/2}.snapshot-row .row-actions{grid-column:2/3}}
     @media(max-width:1050px){.teacher-row{grid-template-columns:minmax(130px,1fr) 90px 1.5fr auto}.teacher-row>div:nth-child(4){display:none}.class-layout{grid-template-columns:240px minmax(0,1fr)}.entity-row{grid-template-columns:48px minmax(130px,1fr) minmax(100px,.7fr) auto}.entity-row>div:nth-child(4){display:none}}
     @media(max-width:1120px){.topbar-repo-url{display:none}}
-    @media(max-width:760px){.topbar{height:60px}.topbar-opensource{display:none!important}.main{padding-top:17px}.page-head{display:block}.overview{margin-top:14px}.metric{flex:1}.nav{width:100%;flex-wrap:wrap}.nav button{flex:1 1 auto}.teacher-row.header{display:none}.teacher-row{grid-template-columns:1fr auto;padding:14px}.teacher-row>div:nth-child(3){grid-column:1/3}.teacher-row .row-actions{grid-column:1/3;justify-content:flex-start}.class-layout{display:block}.class-sidebar{position:static;margin-bottom:13px}.class-list{display:flex;overflow:auto;max-height:none}.class-item{min-width:170px}.entity-row{grid-template-columns:42px 1fr}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start;min-width:0}.panel-head{align-items:flex-start}.head-actions{flex-wrap:wrap;justify-content:flex-end}.check-list{grid-template-columns:1fr}.ann-control-row{flex-direction:column;align-items:flex-start;gap:12px}.changelog-card-head{flex-wrap:wrap;gap:6px}}
+    @media(max-width:760px){.topbar{height:60px}.topbar-opensource{display:none!important}.main{padding-top:17px}.page-head{display:block}.overview{margin-top:14px}.metric{flex:1}.nav{width:100%;flex-wrap:wrap}.nav button{flex:1 1 auto}.teacher-row.header{display:none}.teacher-row{grid-template-columns:1fr auto;padding:14px}.teacher-row>div:nth-child(3){grid-column:1/3}.teacher-row .row-actions{grid-column:1/3;justify-content:flex-start}.class-layout{display:block}.class-sidebar{position:static;margin-bottom:13px}.class-list{display:flex;overflow:auto;max-height:none}.class-item{min-width:170px}.entity-row{grid-template-columns:42px 1fr}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start;min-width:0}.panel-head{align-items:flex-start}.head-actions{flex-wrap:wrap;justify-content:flex-end}.check-list{grid-template-columns:1fr}.ann-control-row{flex-direction:column;align-items:flex-start;gap:12px}.changelog-card-head{flex-wrap:wrap;gap:6px}#securityGuardsDialog .modal{padding:16px 14px}.sec-code-grid{grid-template-columns:1fr}}
     @media(max-width:460px){.user-pill{display:none}.page-head p{display:none}.overview{gap:6px}.metric{min-width:0;padding:8px}.panel-head{display:block}.panel-head .head-actions{justify-content:flex-start;margin-top:10px}.entity-row{padding-inline:11px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-left"><a href="/admin.html" id="adminBrandHomeLink" class="brand" title="返回系统管理首页"><span class="brand-mark" aria-hidden="true">管</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.20.0</span><small>System admin</small></span></a><div class="topbar-opensource" aria-label="开源项目地址"><a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg><span>开源自由 · <span class="license-tag">MIT 协议</span><span class="topbar-repo-url">：github.com/mayunqing1230/Cloud-Score</span></span></a></div></div><div class="user"><span class="user-pill" id="userPill">admin</span><button class="btn ghost small" id="adminVerifyWatermarkBtn" type="button" title="离线查验座位表图片与网页截屏暗水印">暗水印验证</button><button class="btn ghost small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn ghost small" id="logoutButton" type="button">退出</button></div></header>
+  <header class="topbar"><div class="topbar-left"><a href="/admin.html" id="adminBrandHomeLink" class="brand" title="返回系统管理首页"><span class="brand-mark" aria-hidden="true">管</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.21.2</span><small>System admin</small></span></a><div class="topbar-opensource" aria-label="开源项目地址"><a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg><span>开源自由 · <span class="license-tag">MIT 协议</span><span class="topbar-repo-url">：github.com/mayunqing1230/Cloud-Score</span></span></a></div></div><div class="user"><span class="user-pill" id="userPill">admin</span><button class="btn ghost small" id="adminVerifyWatermarkBtn" type="button" title="离线查验座位表图片与网页截屏暗水印">暗水印验证</button><button class="btn ghost small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn ghost small" id="logoutButton" type="button">退出</button></div></header>
   <main class="main">
     <div class="page-head"><div><h1>系统管理</h1><p>维护教师权限与班级结构；归档操作可恢复，积分始终按稳定 ID 保留。</p></div><div class="overview"><div class="metric"><span>有效教师</span><strong id="teacherMetric">—</strong></div><div class="metric"><span>有效班级</span><strong id="classMetric">—</strong></div><div class="metric"><span>目录修订</span><strong id="revisionMetric">—</strong></div></div></div>
+    <div class="https-blocker hidden" id="adminHttpsRequiredBanner" role="alert"></div>
     <div class="notice hidden" id="notice" role="alert"></div>
     <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button><button id="backupNav" type="button">数据备份与快照</button><button id="migrationNav" type="button">全站迁移</button></nav>
     <section id="teacherView">
-      <div class="panel"><div class="panel-head"><div><h2>教师账号</h2><p>一个教师可绑定多个班级，同一班级也可绑定多名教师。</p></div><div class="head-actions"><span class="status-line"><span class="status-dot" id="catalogDot"></span><span id="catalogStatus">正在加载…</span></span><button class="btn" id="securityGuardsBtn" type="button">登录安全</button><button class="btn" id="passwordPolicyBtn" type="button">密码策略</button><button class="btn primary" id="addTeacher" type="button">新增教师</button></div></div><div class="teacher-list" id="teacherList"></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>教师账号</h2><p>一个教师可绑定多个班级，同一班级也可绑定多名教师。</p></div><div class="head-actions"><span class="status-line"><span class="status-dot" id="catalogDot"></span><span id="catalogStatus">正在加载…</span></span><button class="btn" id="securityGuardsBtn" type="button" title="登录安全、缓存清理、近期登录日志、应急登录凭证与 UA 访问控制">安全中心</button><button class="btn" id="passwordPolicyBtn" type="button">密码策略</button><button class="btn primary" id="addTeacher" type="button">新增教师</button></div></div><div class="teacher-list" id="teacherList"></div></div>
     </section>
     <section id="classView" class="hidden">
       <div class="class-layout"><aside class="class-sidebar"><div class="class-sidebar-head"><strong>班级目录</strong><button class="btn primary small" id="addClass" type="button">新增</button></div><div class="class-list" id="classList"></div></aside><div class="class-work" id="classWork"><div class="class-placeholder"><div><strong>选择一个有效班级</strong><span>可管理学生、评分项目与小组。</span></div></div></div></div>
@@ -165,7 +200,7 @@
               <div>
                 <strong style="font-size:14px;display:flex;align-items:center;gap:6px">导出全量数据备份</strong>
                 <p style="font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5">
-                  即时将全校当前各班级、学生、评分项目、期次及所有打分记录打包导出为本地标准纯文本 JSON 文件保存在电脑中。
+                  即时将全校当前各班级、学生、评分项目、期次及所有打分记录打包导出为本地标准 JSON 文件。该文件不含 .csbak 加密根密钥与管理员应急凭证，但仍包含教师密码哈希与全校学生数据，请离线妥善保管；跨账号/跨桶重建请使用【全站迁移】。
                 </p>
               </div>
               <div>
@@ -189,7 +224,7 @@
         <div class="ann-section">
           <div class="ann-section-title">
             <span>云端时光机快照列表</span>
-            <small style="color:var(--muted);font-weight:normal" id="snapshotTip">建议保留不超过 20 份</small>
+            <small style="color:var(--muted);font-weight:normal" id="snapshotTip">手动快照上限 30 份（自动急救快照独立保留最近 5 份）</small>
           </div>
           <div id="snapshotList" style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
             <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">正在加载快照列表…</div>
@@ -226,14 +261,19 @@
                   </label>
                   <div id="migPassphraseBox" style="display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
                     <div class="modal-field" style="margin:0">
-                      <label for="migExportPass1">设置迁移口令（至少 8 位）：</label>
+                      <label for="migExportPass1">设置迁移口令（至少 8 位，须含大小写字母、数字和特殊符号）：</label>
                       <input type="password" id="migExportPass1" autocomplete="new-password" placeholder="用于本地 AES-256-GCM 加密，请牢记">
+                      <div class="pwd-tools-row">
+                        <button class="btn small" id="migGenPassBtn" type="button">生成随机口令</button>
+                        <button class="btn small" id="migCopyPassBtn" type="button">复制口令</button>
+                        <button class="btn ghost small" id="migTogglePassBtn" type="button">显示</button>
+                      </div>
                     </div>
                     <div class="modal-field" style="margin:0">
                       <label for="migExportPass2">再次确认迁移口令：</label>
                       <input type="password" id="migExportPass2" autocomplete="new-password" placeholder="请再次输入迁移口令">
                     </div>
-                    <span style="font-size:11px;color:var(--muted)">口令仅在浏览器本地参与派生与加密，系统不保存口令，丢失将无法解密。</span>
+                    <span style="font-size:11px;color:var(--muted)">口令仅在浏览器本地参与派生与加密，系统不保存口令，丢失将无法解密（导入仍兼容历史旧版加密包口令）。</span>
                   </div>
                   <div id="migPlaintextWarn" class="mig-warn-box hidden">
                     ⚠️ <strong>高敏感明文提醒：</strong>明文 JSON 文件包含 <code>backupMasterKey</code> 加密根密钥及全部教师密码哈希，任何获取该文件者均可解密历史 <code>.csbak</code> 班级备份，请务必离线妥善保管！
@@ -284,27 +324,207 @@
   </main>
   <dialog id="formDialog"><form class="modal" id="modalForm" method="dialog"><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-fields" id="modalFields"></div><div class="modal-error hidden" id="modalError" role="alert"></div><div class="modal-actions"><button class="btn" id="modalCancel" value="cancel" type="button">取消</button><button class="btn primary" id="modalSubmit" type="submit">保存</button></div></form></dialog>
   <dialog id="passwordPolicyDialog"><form class="modal" id="passwordPolicyForm" method="dialog" style="max-width:520px"><h2>全局密码安全策略</h2><p>配置全校教师账号的密码强度与初始密码修改要求。管理员重置或新增教师不受自定义强度限制。</p><div class="modal-fields"><div><label class="toggle-label" style="font-size:14px;font-weight:900"><input type="checkbox" id="policyEnabled"> 启用密码复杂度与长度要求</label></div><div id="policyOptions" style="display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg)"><div class="modal-field"><label class="field-label" for="policyMinLength">最小密码长度（6–32 位）：</label><input type="number" id="policyMinLength" min="6" max="32" value="8" style="width:100%"></div><div><div class="field-label" style="margin-bottom:6px">必须包含的字符类型（可选自由组合）：</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="toggle-label"><input type="checkbox" id="policyUppercase"> 大写字母 (A-Z)</label><label class="toggle-label"><input type="checkbox" id="policyLowercase"> 小写字母 (a-z)</label><label class="toggle-label"><input type="checkbox" id="policyNumber"> 阿拉伯数字 (0-9)</label><label class="toggle-label"><input type="checkbox" id="policySpecial"> 特殊标点符号</label></div></div><div style="margin-top:4px"><div class="field-label" style="margin-bottom:6px">初始密码修改模式：</div><div style="display:flex;gap:16px"><label class="toggle-label"><input type="radio" name="policyPromptMode" value="reminder" id="policyModeReminder" checked> 提醒修改（可跳过）</label><label class="toggle-label"><input type="radio" name="policyPromptMode" value="mandatory" id="policyModeMandatory"> 强制修改（不可跳过）</label></div></div></div><div style="padding:12px;border:1px dashed var(--amber);background:var(--amber-soft);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><strong style="display:block;font-size:13px;color:var(--ink)">全员改密要求</strong><span style="font-size:11px;color:var(--muted)">将所有教师初始密码状态重置为“未修改”，下次登录自动弹窗提示。</span></div><button class="btn danger small" id="requireAllResetBtn" type="button" style="white-space:nowrap">要求全员改密</button></div></div><div class="modal-error hidden" id="passwordPolicyError" role="alert"></div><div class="modal-actions"><button class="btn" id="passwordPolicyCancel" type="button">取消</button><button class="btn primary" id="passwordPolicySubmit" type="submit">保存策略</button></div></form></dialog>
-  <dialog id="securityGuardsDialog">
-    <div class="modal" style="max-width:640px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
-        <div>
-          <h2 style="margin:0 0 4px;font-size:20px">登录安全与解封</h2>
+  <dialog id="securityGuardsDialog" aria-labelledby="securityCenterTitle">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px">
+        <div style="min-width:0;flex:1">
+          <h2 id="securityCenterTitle" style="margin:0 0 4px;font-size:20px">安全中心</h2>
           <p style="margin:0;color:var(--muted);font-size:12px;line-height:1.5">
-            采用【IP + 账号】组合锁定与渐进式延迟机制。单账号在同一网络下连续错误 8 次将锁定 2 分钟，不影响同一校园网内其他教师；同一网络 15 分钟内累计错误超 60 次触发全局网络保护。
+            集中管理登录安全与运行缓存、全校近期登录日志与连接安全提示、管理员应急登录凭证及 User-Agent 访问控制。
           </p>
         </div>
-        <button class="btn ghost small icon-btn" id="closeSecurityGuardsX" type="button" title="关闭" aria-label="关闭" style="border-radius:50%">×</button>
+        <button class="btn ghost small icon-btn" id="closeSecurityGuardsX" type="button" title="关闭" aria-label="关闭" style="border-radius:50%;flex:0 0 auto">×</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <span style="font-size:12px;font-weight:800;color:var(--ink)">当前限制与锁定状态：</span>
-        <div style="display:flex;gap:6px">
-          <button class="btn small" id="refreshSecurityGuardsBtn" type="button">刷新</button>
-          <button class="btn danger small" id="clearAllSecurityGuardsBtn" type="button">一键解除所有锁定</button>
+      <div class="sec-tabs" role="tablist" aria-label="安全中心分组">
+        <button class="sec-tab active" id="secTabGuardsBtn" data-sec-tab="guards" type="button" role="tab" aria-selected="true">登录安全与缓存</button>
+        <button class="sec-tab" id="secTabLogsBtn" data-sec-tab="logs" type="button" role="tab" aria-selected="false">登录日志与连接</button>
+        <button class="sec-tab" id="secTabEmergencyBtn" data-sec-tab="emergency" type="button" role="tab" aria-selected="false">应急登录凭证</button>
+        <button class="sec-tab" id="secTabUaBtn" data-sec-tab="ua" type="button" role="tab" aria-selected="false">UA 访问控制</button>
+      </div>
+
+      <div id="secPanelGuards" data-sec-panel="guards">
+        <div class="sec-card">
+          <div class="sec-card-head">
+            <strong>登录保护与单账号冷却</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn small" id="refreshSecurityGuardsBtn" type="button">刷新</button>
+              <button class="btn danger small" id="clearAllSecurityGuardsBtn" type="button">一键解除所有锁定</button>
+            </div>
+          </div>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5">
+            采用【IP + 账号】组合冷却与 IP 软节流防线：单账号在同一网络连续密码错误 8 次冷却 2 分钟；IP 累计 30/60/120 次密码错误仅对错误请求施加分级延时，绝不封锁全校正常登录，验证码算错不计入失败。
+          </p>
+          <div id="securityGuardsList" style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+            <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">正在加载…</div>
+          </div>
+        </div>
+        <div class="sec-card" style="margin-bottom:0">
+          <div class="sec-card-head">
+            <strong>R2 临时运行缓存清理</strong>
+            <button class="btn small" id="refreshRuntimeStorageBtn" type="button">刷新统计</button>
+          </div>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5">
+            后台每 4 小时自动免读取清理过期临时对象（验证码、风控记录、过期会话与超 7 天云草稿），永不触碰班级数据、快照或您当前的管理员会话。
+          </p>
+          <div class="sec-grid" id="runtimeStorageSummary">
+            <div class="sec-stat-card">正在统计运行缓存…</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary small" id="cleanRuntimeExpiredBtn" type="button">清理过期临时对象</button>
+            <button class="btn small" id="cleanRuntimeGuardsBtn" type="button">清空验证码与风控</button>
+            <button class="btn small" id="cleanRuntimeSessionsBtn" type="button">注销其他在线会话</button>
+            <button class="btn small" id="cleanRuntimeLogsBtn" type="button">清空登录日志</button>
+          </div>
+          <div id="runtimeStorageNote" style="margin-top:8px;font-size:11px;color:var(--muted)"></div>
         </div>
       </div>
-      <div id="securityGuardsList" style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel-header-bg)">
-        <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">正在加载…</div>
+
+      <div id="secPanelLogs" data-sec-panel="logs" class="hidden">
+        <div class="sec-card">
+          <div class="sec-card-head">
+            <strong>当前管理员实时连接协议</strong>
+            <button class="btn small" id="refreshRealtimeTransportBtn" type="button">重新检测</button>
+          </div>
+          <div class="sec-grid" id="adminRealtimeTransportBox">
+            <div class="sec-stat-card">正在检测连接协议…</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5">
+            TLS、HTTP 与边缘节点取自服务端权威请求上下文；ECH 与后量子密钥交换取自同源 /cdn-cgi/trace（零第三方外链）。
+          </div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-card-head">
+            <strong>教师端顶部连接安全提示开关</strong>
+            <button class="btn primary small" id="saveTransportNoticeBtn" type="button">保存提示设置</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:8px">
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="tnWarnNonTls13" checked> 未使用 TLS 1.3 时向教师提示（默认开启）</label>
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="tnWarnNonHttp3"> 未使用 HTTP/3 时向教师提示（默认关闭）</label>
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="tnWarnNoEch"> 未启用 ECH 加密 SNI 时提示（校园 DNS 较难支持，默认关闭）</label>
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="tnWarnNoPq"> 未使用后量子密钥交换时提示（默认关闭）</label>
+          </div>
+          <div style="font-size:11px;color:var(--muted)">无论上述开关是否勾选，下方近期登录日志均会完整记录全部 4 项协议状态。</div>
+        </div>
+        <div class="sec-card" style="margin-bottom:0">
+          <div class="sec-card-head">
+            <strong>全校近期成功登录日志</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="adminLoginLogUserFilter" aria-label="按账号筛选登录日志" style="min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--control-bg);color:var(--ink);font-size:12px">
+                <option value="">全部账号（最近 100 条汇总）</option>
+                <option value="admin">admin（管理员 · 最近 50 条）</option>
+              </select>
+              <button class="btn small" id="refreshAdminLoginLogsBtn" type="button">刷新日志</button>
+              <button class="btn danger small" id="clearAdminLoginLogsBtn" type="button">清空日志</button>
+            </div>
+          </div>
+          <div class="sec-log-wrap" id="adminLoginLogsBox">
+            <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">正在加载登录日志…</div>
+          </div>
+        </div>
       </div>
+
+      <div id="secPanelEmergency" data-sec-panel="emergency" class="hidden">
+        <div class="sec-card">
+          <div class="modal-field" style="margin:0">
+            <label for="emergencyCurrentPwdInput" style="font-size:12px;font-weight:800">敏感凭证操作密码验证（生成、绑定或停用前请输入当前管理员密码 ADMIN）：</label>
+            <input type="password" id="emergencyCurrentPwdInput" autocomplete="current-password" placeholder="输入当前 ADMIN 密码（错误不会退出当前会话）">
+          </div>
+          <div class="modal-error hidden" id="emergencyErrorBox" role="alert" style="margin-top:8px"></div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-card-head">
+            <strong>10 组一次性备用恢复码</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn primary small" id="generateRecoveryCodesBtn" type="button">生成 10 组备用码</button>
+              <button class="btn danger small" id="disableRecoveryCodesBtn" type="button">停用恢复码</button>
+            </div>
+          </div>
+          <div id="recoveryCodesStatusText" style="font-size:12px;color:var(--muted)">正在加载状态…</div>
+          <div class="sec-slot-pills" id="recoverySlotsSummary"></div>
+          <div id="recoveryCodesPlainBox" class="hidden" style="margin-top:10px;padding:10px 12px;border:1px dashed var(--brand);border-radius:10px;background:var(--brand-soft)">
+            <div style="font-size:12px;font-weight:800;color:var(--brand-dark)">以下 10 组备用恢复码仅本次明文展示，每组仅可使用一次，请立即离线保存或打印（关闭窗口后不再显示明文）：</div>
+            <div class="sec-code-grid" id="recoveryCodesGrid"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn small" id="copyRecoveryCodesBtn" type="button">复制全部</button>
+              <button class="btn small" id="downloadRecoveryCodesBtn" type="button">下载 .txt</button>
+              <button class="btn primary small" id="printRecoveryCodesBtn" type="button">打印备用码</button>
+            </div>
+          </div>
+        </div>
+        <div class="sec-card" style="margin-bottom:0">
+          <div class="sec-card-head">
+            <strong>离线动态令牌（TOTP，6 位 / 30 秒）</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn primary small" id="startTotpSetupBtn" type="button">配置扫码绑定</button>
+              <button class="btn danger small" id="disableTotpBtn" type="button">关闭动态令牌</button>
+            </div>
+          </div>
+          <div id="totpStatusText" style="font-size:12px;color:var(--muted)">正在加载状态…</div>
+          <div id="totpSetupBox" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+            <div style="font-size:12px;font-weight:800;color:var(--ink)">请使用 Google Authenticator、Microsoft Authenticator 等验证器扫描下方离线二维码（Microsoft Authenticator 请选“其他账户”）：</div>
+            <div class="sec-qr-wrap">
+              <div class="sec-qr-box" id="totpQrContainer" aria-label="TOTP 离线绑定二维码"></div>
+              <div style="flex:1;min-width:220px;display:grid;gap:8px">
+                <div>
+                  <div style="font-size:11px;color:var(--muted);margin-bottom:4px">手动录入密钥（Base32，类型选“基于时间 / TOTP”）：</div>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    <code id="totpSecretCodeText" style="font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel-header-bg);word-break:break-all"></code>
+                    <button class="btn small" id="copyTotpSecretBtn" type="button">复制密钥</button>
+                    <button class="btn small" id="copyTotpUriBtn" type="button">复制 otpauth 链接</button>
+                  </div>
+                </div>
+                <div class="modal-field" style="margin:0">
+                  <label for="totpVerifyCodeInput" style="font-size:12px;font-weight:800">输入验证器当前显示的 6 位动态码完成启用：</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input type="text" id="totpVerifyCodeInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位数字" style="width:150px">
+                    <button class="btn primary small" id="enableTotpBtn" type="button">验证并启用</button>
+                    <button class="btn small" id="cancelTotpSetupBtn" type="button">取消</button>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:var(--muted)">本次绑定密钥 10 分钟内有效；未点击“验证并启用”前不会覆盖现有配置。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="secPanelUa" data-sec-panel="ua" class="hidden">
+        <div class="sec-card">
+          <div class="sec-card-head">
+            <strong>当前管理员浏览器 User-Agent</strong>
+            <button class="btn small" id="uaAddSelfWhitelistBtn" type="button">将当前浏览器加入白名单</button>
+          </div>
+          <div id="uaCurrentBox" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--ink);word-break:break-all;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">正在读取…</div>
+        </div>
+        <div class="sec-card" style="margin-bottom:0">
+          <div style="display:grid;gap:10px">
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <label class="toggle-label" style="font-size:12px;font-weight:800"><input type="checkbox" id="uaEnabledCheck"> 启用 User-Agent 访问控制（手动开关，默认关闭）</label>
+              <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="uaBlockEmptyCheck"> 拦截缺少 User-Agent 的空请求头</label>
+            </div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5">
+              匹配优先级：白名单豁免（命中即放行） &gt; 空 User-Agent 拦截 &gt; 黑名单拒绝（返回 403） &gt; 默认放行。仅支持不区分大小写的普通子串（每行一条，最多 50 条，禁止正则表达式防 ReDoS）。
+            </div>
+            <div class="modal-field" style="margin:0">
+              <label for="uaWhitelistInput" style="font-size:12px;font-weight:800">白名单豁免关键词（每行一条，最高优先级）：</label>
+              <textarea id="uaWhitelistInput" class="ua-textarea" placeholder="例如学校专用客户端标识或特定浏览器关键词"></textarea>
+            </div>
+            <div class="modal-field" style="margin:0">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                <label for="uaBlacklistInput" style="font-size:12px;font-weight:800;margin:0">黑名单拒绝关键词（每行一条，命中返回 403）：</label>
+                <button class="btn small" id="uaRestoreDefaultBlacklistBtn" type="button">恢复默认脚本黑名单</button>
+              </div>
+              <textarea id="uaBlacklistInput" class="ua-textarea" placeholder="例如 curl/、python-requests、sqlmap 等"></textarea>
+            </div>
+            <div id="uaSelfEvalHint" class="sec-hint-box">正在评估当前策略对本浏览器的影响…</div>
+            <div class="modal-error hidden" id="uaPolicyError" role="alert"></div>
+            <div style="display:flex;justify-content:flex-end">
+              <button class="btn primary" id="saveUaPolicyBtn" type="button">保存 UA 访问策略</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-actions" style="margin-top:16px">
         <button class="btn" id="closeSecurityGuardsBtn" type="button">关闭</button>
       </div>
@@ -617,6 +837,7 @@
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="adminRecoveryPrintRoot" aria-hidden="true"></div>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
@@ -651,6 +872,170 @@
       if (Number.isNaN(date.getTime())) return "—";
       const pad = (n) => String(n).padStart(2, "0");
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatBytesCompact(bytes) {
+      const n = Number(bytes || 0);
+      if (!Number.isFinite(n) || n <= 0) return "0 B";
+      if (n < 1024) return `${Math.round(n)} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function randomIntUnbiased(max) {
+      const limit = Math.floor(Number(max));
+      if (!Number.isFinite(limit) || limit <= 1) return 0;
+      const maxUint = 0xFFFFFFFF;
+      const bound = maxUint - ((maxUint + 1) % limit);
+      const buf = new Uint32Array(1);
+      while (true) {
+        crypto.getRandomValues(buf);
+        if (buf[0] <= bound) return buf[0] % limit;
+      }
+    }
+
+    function generateRandomStrongPassword(options = {}) {
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const digits = "23456789";
+      const specials = "!@#$%^&*-_=+?";
+      const reqUpper = options.requireUppercase !== false;
+      const reqLower = options.requireLowercase !== false;
+      const reqNum = options.requireNumber !== false;
+      const reqSpec = options.requireSpecial !== false;
+      const requiredSets = [];
+      if (reqUpper) requiredSets.push(upper);
+      if (reqLower) requiredSets.push(lower);
+      if (reqNum) requiredSets.push(digits);
+      if (reqSpec) requiredSets.push(specials);
+      if (!requiredSets.length) requiredSets.push(upper, lower, digits);
+      const targetLen = Math.max(requiredSets.length, Math.min(64, Number(options.length || 16)));
+      const pool = requiredSets.join("");
+      const chars = requiredSets.map((set) => set[randomIntUnbiased(set.length)]);
+      while (chars.length < targetLen) {
+        chars.push(pool[randomIntUnbiased(pool.length)]);
+      }
+      for (let i = chars.length - 1; i > 0; i -= 1) {
+        const j = randomIntUnbiased(i + 1);
+        const tmp = chars[i];
+        chars[i] = chars[j];
+        chars[j] = tmp;
+      }
+      return chars.join("");
+    }
+
+    function validateMigrationExportPassphrase(pass) {
+      const value = String(pass || "");
+      const missing = [];
+      if (value.length < 8) missing.push("长度至少 8 位");
+      if (!/[A-Z]/.test(value)) missing.push("大写字母");
+      if (!/[a-z]/.test(value)) missing.push("小写字母");
+      if (!/[0-9]/.test(value)) missing.push("数字");
+      if (!/[^A-Za-z0-9\s]/.test(value)) missing.push("特殊符号");
+      if (missing.length > 0) {
+        return `迁移加密口令强度不足，须满足：${missing.join("、")}。`;
+      }
+      return "";
+    }
+
+    async function copyTextToClipboard(text, okMessage = "已复制到剪贴板") {
+      const value = String(text || "");
+      if (!value) {
+        notify("没有可复制的内容");
+        return false;
+      }
+      try {
+        if (navigator?.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(value);
+          notify(okMessage);
+          return true;
+        }
+      } catch {}
+      notify("当前浏览器未授权自动复制，请手动选中文本复制");
+      return false;
+    }
+
+    function isLocalHostName(hostname) {
+      const host = String(hostname || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+      return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    }
+
+    function getLocationProtocol() {
+      if (typeof location !== "undefined" && typeof location.protocol === "string" && location.protocol) {
+        return location.protocol.toLowerCase();
+      }
+      if (typeof location !== "undefined" && typeof location.origin === "string" && location.origin) {
+        try { return new URL(location.origin).protocol.toLowerCase(); } catch {}
+      }
+      if (typeof location !== "undefined" && typeof location.href === "string" && location.href) {
+        try { return new URL(location.href).protocol.toLowerCase(); } catch {}
+      }
+      return "https:";
+    }
+
+    function enforceAdminHttpsGuard() {
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isLocalHostName(host)) return true;
+      const proto = getLocationProtocol();
+      if (proto === "http:") {
+        try {
+          const targetHost = location.host || host;
+          const targetUrl = `https://${targetHost}${location.pathname || "/"}${location.search || ""}${location.hash || ""}`;
+          if (typeof location.replace === "function") location.replace(targetUrl);
+        } catch {}
+      }
+      const afterProto = getLocationProtocol();
+      const insecureContext = typeof window !== "undefined" && window.isSecureContext === false;
+      if (afterProto !== "https:" || insecureContext) {
+        const banner = $("adminHttpsRequiredBanner");
+        if (banner) {
+          banner.textContent = "检测到当前处于非 HTTPS 明文连接或非安全浏览器上下文，为保护管理员操作与全校数据安全，已阻止后台加载。请改用 https:// 加密地址重新访问。";
+          banner.classList.remove("hidden");
+        }
+        setBusy(true, "非加密连接已阻止");
+        if ($("catalogDot")) $("catalogDot").className = "status-dot error";
+        return false;
+      }
+      return true;
+    }
+
+    function parseCloudflareTrace(text) {
+      if (typeof text !== "string" || !text.trim()) return null;
+      const map = Object.create(null);
+      for (const line of text.split(/\r?\n/)) {
+        const idx = line.indexOf("=");
+        if (idx <= 0) continue;
+        const k = line.slice(0, idx).trim().toLowerCase();
+        const v = line.slice(idx + 1).trim();
+        if (k && v) map[k] = v;
+      }
+      const rawSni = String(map.sni || "").toLowerCase();
+      const ech = rawSni === "encrypted" || rawSni === "plaintext" ? rawSni : null;
+      const rawKex = String(map.kex || "").trim();
+      const kex = /^[A-Za-z0-9_-]{2,40}$/.test(rawKex) ? rawKex : null;
+      const rawHttp = String(map.http || "").toLowerCase();
+      const http = rawHttp === "http/3" || rawHttp === "http/2" || rawHttp === "http/1.1" ? rawHttp : null;
+      const tls = typeof map.tls === "string" && map.tls ? map.tls : null;
+      const colo = typeof map.colo === "string" && map.colo ? map.colo : null;
+      if (!ech && !kex && !http && !tls) return null;
+      return { ech, kex, http, tls, colo };
+    }
+
+    function isPostQuantumKex(kex) {
+      return typeof kex === "string" && /(?:mlkem|kyber)/i.test(kex);
+    }
+
+    async function fetchAdminClientTrace() {
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isLocalHostName(host) || getLocationProtocol() !== "https:") return null;
+      if (typeof fetch !== "function") return null;
+      try {
+        const res = await fetch("/cdn-cgi/trace", { credentials: "omit", cache: "no-store" });
+        if (!res.ok) return null;
+        return parseCloudflareTrace(await res.text());
+      } catch {
+        return null;
+      }
     }
 
     function notify(message) {
@@ -1408,6 +1793,32 @@
         if (field.autocomplete) input.autocomplete = field.autocomplete;
         if (field.placeholder) input.placeholder = field.placeholder;
         wrap.append(input);
+        if (field.allowRandomPassword) {
+          const tools = element("div", "pwd-tools-row");
+          const toggleBtn = button("显示", "btn ghost small", () => {
+            const visible = input.type === "text";
+            input.type = visible ? "password" : "text";
+            toggleBtn.textContent = visible ? "显示" : "隐藏";
+          });
+          const genBtn = button("生成随机密码", "btn small", () => {
+            const policy = state.catalog?.passwordPolicy || {};
+            const minLen = policy.enabled ? Math.max(12, Number(policy.minLength || 12)) : 12;
+            const pwd = generateRandomStrongPassword({
+              length: Math.min(24, minLen),
+              requireUppercase: true,
+              requireLowercase: true,
+              requireNumber: true,
+              requireSpecial: true,
+            });
+            input.value = pwd;
+            input.type = "text";
+            toggleBtn.textContent = "隐藏";
+            notify("已生成随机强密码，可点击复制交给教师");
+          });
+          const copyBtn = button("复制", "btn small", () => copyTextToClipboard(input.value, "已复制教师密码"));
+          tools.append(genBtn, copyBtn, toggleBtn);
+          wrap.append(tools);
+        }
       }
       ui.modalFields.append(wrap);
     }
@@ -1431,9 +1842,9 @@
     }
 
     function openNewTeacher() {
-      openForm({ title: "新增教师", description: "账号创建后可立即登录；账号不区分大小写，密码区分大小写。", fields: [
+      openForm({ title: "新增教师", description: "账号创建后可立即登录；账号不区分大小写，密码区分大小写。可手填简单初始密码，也可一键生成随机强密码。", fields: [
         { key: "username", label: "教师账号", maxLength: 32, pattern: "[A-Za-z0-9][A-Za-z0-9_-]{0,31}", autocomplete: "off" },
-        { key: "password", label: "初始密码（6–128 个字符）", type: "password", minLength: 6, maxLength: 128, autocomplete: "new-password" },
+        { key: "password", label: "初始密码（6–128 个字符）", type: "password", minLength: 6, maxLength: 128, autocomplete: "new-password", allowRandomPassword: true },
         { key: "classIds", label: "绑定班级", type: "checks", value: [], options: classCheckOptions() },
       ], submitLabel: "创建账号", onSubmit: (values) => patchCatalog({ type: "teacher.create", username: values.username, password: values.password, classIds: values.classIds }, "教师账号已创建") });
     }
@@ -1443,7 +1854,7 @@
     }
 
     function openPasswordReset(teacher) {
-      openForm({ title: `修改密码 · ${teacher.username}`, description: "修改后该教师的所有旧会话立即失效，且该教师会被标记为【初始密码】，登录后会收到修改提示。", fields: [{ key: "password", label: "新密码（6–128 个字符）", type: "password", minLength: 6, maxLength: 128, autocomplete: "new-password" }], submitLabel: "修改密码", onSubmit: (values) => patchCatalog({ type: "teacher.resetPassword", username: teacher.username, expectedVersion: teacher.version, password: values.password }, "教师密码已修改") });
+      openForm({ title: `修改密码 · ${teacher.username}`, description: "修改后该教师的所有旧会话立即失效，且该教师会被标记为【初始密码】，登录后会收到修改提示。可手填简单初始密码或一键生成随机强密码。", fields: [{ key: "password", label: "新密码（6–128 个字符）", type: "password", minLength: 6, maxLength: 128, autocomplete: "new-password", allowRandomPassword: true }], submitLabel: "修改密码", onSubmit: (values) => patchCatalog({ type: "teacher.resetPassword", username: teacher.username, expectedVersion: teacher.version, password: values.password }, "教师密码已修改") });
     }
 
     function syncPasswordPolicyUI() {
@@ -1483,9 +1894,11 @@
       ui.passwordPolicyDialog.showModal();
     }
 
-    async function openSecurityGuardsDialog() {
+    async function openSecurityGuardsDialog(initialTab = "guards") {
       ui.securityGuardsDialog.showModal();
-      await loadSecurityGuards();
+      ui.securityGuardsDialog.scrollTop = 0;
+      ui.securityGuardsDialog.scrollLeft = 0;
+      await switchSecurityCenterTab(typeof initialTab === "string" ? initialTab : "guards");
     }
 
     async function loadSecurityGuards() {
@@ -1543,7 +1956,11 @@
           }
           const userStrong = element("strong", "", g.username);
           userStrong.style.fontSize = "13px";
-          const statusBadge = element("span", g.blocked ? "badge warn" : "badge clean", g.blocked ? `锁定中（余 ${g.retryAfter} 秒）` : `频次累积（${g.failureCount} 次）`);
+          const isWarn = Boolean(g.blocked || g.softThrottled);
+          const badgeLabel = g.type === "ip"
+            ? (g.softThrottled ? `软节流中（15 分钟 ${g.failureCount} 次）` : `网络错误计数（${g.failureCount} 次）`)
+            : (g.blocked ? `锁定中（余 ${g.retryAfter} 秒）` : `频次累积（${g.failureCount} 次）`);
+          const statusBadge = element("span", isWarn ? "badge warn" : "badge clean", badgeLabel);
           topRow.append(typeTag, userStrong, statusBadge);
 
           const subRow = element("div", "", `来源网络：${g.ipMasked} | 失败次数：${g.failureCount} 次`);
@@ -2345,8 +2762,10 @@
     function renderSnapshotsList() {
       ui.snapshotList.replaceChildren();
       const count = state.snapshots.length;
+      const manualCount = state.snapshots.filter((s) => s && !s.isAuto).length;
+      const autoCount = Math.max(0, count - manualCount);
       ui.snapshotCountStatus.textContent = `已保存 ${count} 份快照`;
-      ui.snapshotTip.textContent = count > 20 ? "当前快照已超过 20 份，建议适度清理" : "建议保留不超过 20 份";
+      ui.snapshotTip.textContent = `手动快照上限 30 份（当前手动 ${manualCount}/30，自动急救 ${autoCount}/5）`;
 
       if (count === 0) {
         const emptyDiv = element("div", "empty");
@@ -3511,8 +3930,9 @@
       const pass1 = ui.migExportPass1?.value || "";
       const pass2 = ui.migExportPass2?.value || "";
       if (encrypted) {
-        if (pass1.length < 8) {
-          notify("请设置至少 8 位的迁移加密口令。");
+        const passErr = validateMigrationExportPassphrase(pass1);
+        if (passErr) {
+          notify(passErr);
           ui.migExportPass1?.focus();
           return;
         }
@@ -4262,6 +4682,7 @@
     } catch {}
 
     async function initialize() {
+      if (!enforceAdminHttpsGuard()) return;
       setBusy(true, "正在验证身份…");
       try {
         const session = await api("/api/auth/session");
@@ -5911,6 +6332,1272 @@
       ev.preventDefault();
       appendTextToAdminBatchImportInput(text);
     });
+
+    // ==================== v1.21.0 安全中心 4 分栏、离线二维码、恢复码打印、L-6 随机口令与 UA 策略 ====================
+    const secState = {
+      activeTab: "guards",
+      runtimeStorage: null,
+      transportNotice: null,
+      serverTransport: null,
+      clientTrace: null,
+      loginLogs: [],
+      emergency: null,
+      plaintextRecoveryCodes: null,
+      recoveryGeneratedAt: "",
+      totpSetup: null,
+      uaPolicy: null,
+      uaCurrent: "",
+      uaDefaultBlacklist: [],
+      uaBroadTokens: [],
+    };
+    let adminRecoveryPrintSession = null;
+    let adminRecoveryPrintClosingDialog = false;
+
+    // L-6 迁移口令工具按钮
+    $("migTogglePassBtn")?.addEventListener("click", () => {
+      const p1 = ui.migExportPass1;
+      const p2 = ui.migExportPass2;
+      const btn = $("migTogglePassBtn");
+      if (!p1 || !p2) return;
+      const showing = p1.type === "text";
+      p1.type = showing ? "password" : "text";
+      p2.type = showing ? "password" : "text";
+      if (btn) btn.textContent = showing ? "显示" : "隐藏";
+    });
+    $("migGenPassBtn")?.addEventListener("click", () => {
+      const pwd = generateRandomStrongPassword({
+        length: 16,
+        requireUppercase: true,
+        requireLowercase: true,
+        requireNumber: true,
+        requireSpecial: true,
+      });
+      if (ui.migExportPass1) {
+        ui.migExportPass1.value = pwd;
+        ui.migExportPass1.type = "text";
+      }
+      if (ui.migExportPass2) {
+        ui.migExportPass2.value = pwd;
+        ui.migExportPass2.type = "text";
+      }
+      const toggleBtn = $("migTogglePassBtn");
+      if (toggleBtn) toggleBtn.textContent = "隐藏";
+      notify("已生成 16 位随机强口令并填入确认框，请妥善保存");
+    });
+    $("migCopyPassBtn")?.addEventListener("click", () => {
+      copyTextToClipboard(ui.migExportPass1?.value || "", "已复制迁移加密口令");
+    });
+
+    // 纯 JS ISO/IEC 18004 QR Code 编码器（Byte 模式，Version 1–10，Level M，零外部依赖）
+    const ADMIN_QR_M_SPECS = [
+      [1, 21, 16, 10, [[1, 16]], []],
+      [2, 25, 28, 16, [[1, 28]], [6, 18]],
+      [3, 29, 44, 26, [[1, 44]], [6, 22]],
+      [4, 33, 64, 18, [[2, 32]], [6, 26]],
+      [5, 37, 86, 24, [[2, 43]], [6, 30]],
+      [6, 41, 108, 16, [[4, 27]], [6, 34]],
+      [7, 45, 124, 18, [[4, 31]], [6, 22, 38]],
+      [8, 49, 154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+      [9, 53, 182, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+      [10, 57, 216, 26, [[4, 43], [1, 44]], [6, 28, 50]],
+    ];
+    function adminQrGfMul(a, b) {
+      let res = 0;
+      let x = a & 0xFF;
+      let y = b & 0xFF;
+      for (let i = 0; i < 8; i += 1) {
+        if (y & 1) res ^= x;
+        const hi = x & 0x80;
+        x = (x << 1) & 0xFF;
+        if (hi) x ^= 0x1D;
+        y >>>= 1;
+      }
+      return res;
+    }
+    function adminQrRsGenerator(ecLen) {
+      let poly = new Uint8Array([1]);
+      let root = 1;
+      for (let i = 0; i < ecLen; i += 1) {
+        const next = new Uint8Array(poly.length + 1);
+        for (let j = 0; j < poly.length; j += 1) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= adminQrGfMul(poly[j], root);
+        }
+        poly = next;
+        root = adminQrGfMul(root, 2);
+      }
+      return poly;
+    }
+    function adminQrRsRemainder(data, gen) {
+      const ecLen = gen.length - 1;
+      const rem = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i += 1) {
+        const factor = data[i] ^ rem[0];
+        for (let j = 0; j < ecLen - 1; j += 1) rem[j] = rem[j + 1];
+        rem[ecLen - 1] = 0;
+        for (let j = 0; j < ecLen; j += 1) rem[j] ^= adminQrGfMul(gen[j + 1], factor);
+      }
+      return rem;
+    }
+    function adminQrMaskCondition(mask, r, c) {
+      switch (mask) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return false;
+      }
+    }
+    function adminQrFormatBitsM(mask) {
+      const data = mask & 0x07; // EC Level M = 00
+      let rem = data;
+      for (let i = 0; i < 10; i += 1) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      return (((data << 10) | rem) ^ 0x5412) & 0x7FFF;
+    }
+    function adminQrVersionBits(ver) {
+      let rem = ver;
+      for (let i = 0; i < 12; i += 1) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      return ((ver << 12) | rem) & 0x3FFFF;
+    }
+    function adminQrPenalty(grid, size) {
+      let penalty = 0;
+      let dark = 0;
+      for (let r = 0; r < size; r += 1) {
+        let runColor = -1;
+        let runLen = 0;
+        for (let c = 0; c < size; c += 1) {
+          const v = grid[r * size + c];
+          if (v) dark += 1;
+          if (v === runColor) {
+            runLen += 1;
+            if (runLen === 5) penalty += 3;
+            else if (runLen > 5) penalty += 1;
+          } else {
+            runColor = v;
+            runLen = 1;
+          }
+        }
+      }
+      for (let c = 0; c < size; c += 1) {
+        let runColor = -1;
+        let runLen = 0;
+        for (let r = 0; r < size; r += 1) {
+          const v = grid[r * size + c];
+          if (v === runColor) {
+            runLen += 1;
+            if (runLen === 5) penalty += 3;
+            else if (runLen > 5) penalty += 1;
+          } else {
+            runColor = v;
+            runLen = 1;
+          }
+        }
+      }
+      for (let r = 0; r < size - 1; r += 1) {
+        for (let c = 0; c < size - 1; c += 1) {
+          const v = grid[r * size + c];
+          if (v === grid[r * size + c + 1] && v === grid[(r + 1) * size + c] && v === grid[(r + 1) * size + c + 1]) {
+            penalty += 3;
+          }
+        }
+      }
+      const matchFinderLike = (arr) => {
+        let hits = 0;
+        for (let i = 0; i <= arr.length - 11; i += 1) {
+          const a = arr[i] === 1 && arr[i + 1] === 0 && arr[i + 2] === 1 && arr[i + 3] === 1 && arr[i + 4] === 1 && arr[i + 5] === 0 && arr[i + 6] === 1 && arr[i + 7] === 0 && arr[i + 8] === 0 && arr[i + 9] === 0 && arr[i + 10] === 0;
+          const b = arr[i] === 0 && arr[i + 1] === 0 && arr[i + 2] === 0 && arr[i + 3] === 0 && arr[i + 4] === 1 && arr[i + 5] === 0 && arr[i + 6] === 1 && arr[i + 7] === 1 && arr[i + 8] === 1 && arr[i + 9] === 0 && arr[i + 10] === 1;
+          if (a || b) hits += 1;
+        }
+        return hits * 40;
+      };
+      const line = new Uint8Array(size);
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) line[c] = grid[r * size + c];
+        penalty += matchFinderLike(line);
+      }
+      for (let c = 0; c < size; c += 1) {
+        for (let r = 0; r < size; r += 1) line[r] = grid[r * size + c];
+        penalty += matchFinderLike(line);
+      }
+      const total = size * size;
+      const k = Math.floor(Math.abs(dark * 20 - total * 10) / total);
+      penalty += k * 10;
+      return penalty;
+    }
+    function adminEncodeQrMatrix(text) {
+      const payload = new TextEncoder().encode(String(text || ""));
+      let spec = null;
+      for (const candidate of ADMIN_QR_M_SPECS) {
+        const ver = candidate[0];
+        const dataCap = candidate[2];
+        const headerBits = 4 + (ver <= 9 ? 8 : 16);
+        if (headerBits + payload.length * 8 <= dataCap * 8) {
+          spec = candidate;
+          break;
+        }
+      }
+      if (!spec) throw new Error("二维码内容超出离线编码容量上限");
+      const [ver, size, dataCodewords, ecPerBlock, blockGroups, alignCoords] = spec;
+      const bitBuf = [];
+      const pushBits = (val, count) => {
+        for (let i = count - 1; i >= 0; i -= 1) bitBuf.push((val >>> i) & 1);
+      };
+      pushBits(0b0100, 4); // Byte mode
+      pushBits(payload.length, ver <= 9 ? 8 : 16);
+      for (let i = 0; i < payload.length; i += 1) pushBits(payload[i], 8);
+      const maxDataBits = dataCodewords * 8;
+      const termBits = Math.min(4, maxDataBits - bitBuf.length);
+      for (let i = 0; i < termBits; i += 1) bitBuf.push(0);
+      while (bitBuf.length % 8 !== 0) bitBuf.push(0);
+      const dataBytes = new Uint8Array(dataCodewords);
+      let byteIdx = 0;
+      for (let i = 0; i < bitBuf.length; i += 8) {
+        let b = 0;
+        for (let k = 0; k < 8; k += 1) b = (b << 1) | bitBuf[i + k];
+        dataBytes[byteIdx++] = b;
+      }
+      let padToggle = 0;
+      while (byteIdx < dataCodewords) {
+        dataBytes[byteIdx++] = padToggle ? 0x11 : 0xEC;
+        padToggle ^= 1;
+      }
+      const blocks = [];
+      let offset = 0;
+      const gen = adminQrRsGenerator(ecPerBlock);
+      for (const [count, len] of blockGroups) {
+        for (let b = 0; b < count; b += 1) {
+          const slice = dataBytes.subarray(offset, offset + len);
+          offset += len;
+          blocks.push({ data: slice, ec: adminQrRsRemainder(slice, gen) });
+        }
+      }
+      const codewords = [];
+      const maxBlockData = Math.max(...blocks.map((b) => b.data.length));
+      for (let i = 0; i < maxBlockData; i += 1) {
+        for (const blk of blocks) {
+          if (i < blk.data.length) codewords.push(blk.data[i]);
+        }
+      }
+      for (let i = 0; i < ecPerBlock; i += 1) {
+        for (const blk of blocks) codewords.push(blk.ec[i]);
+      }
+
+      const modules = new Uint8Array(size * size);
+      const isFunc = new Uint8Array(size * size);
+      const setFunc = (r, c, val) => {
+        if (r < 0 || r >= size || c < 0 || c >= size) return;
+        modules[r * size + c] = val ? 1 : 0;
+        isFunc[r * size + c] = 1;
+      };
+      const drawFinder = (top, left) => {
+        for (let dr = -1; dr <= 7; dr += 1) {
+          for (let dc = -1; dc <= 7; dc += 1) {
+            const r = top + dr;
+            const c = left + dc;
+            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setFunc(r, c, dark);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+      const lastAlign = alignCoords.length - 1;
+      for (let i = 0; i < alignCoords.length; i += 1) {
+        for (let j = 0; j < alignCoords.length; j += 1) {
+          if ((i === 0 && j === 0) || (i === 0 && j === lastAlign) || (i === lastAlign && j === 0)) continue;
+          const cr = alignCoords[i];
+          const cc = alignCoords[j];
+          for (let dr = -2; dr <= 2; dr += 1) {
+            for (let dc = -2; dc <= 2; dc += 1) {
+              setFunc(cr + dr, cc + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+      for (let i = 8; i < size - 8; i += 1) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+      setFunc(size - 8, 8, true);
+      const drawFormat = (grid, bits) => {
+        const bitAt = (idx) => (bits >>> idx) & 1;
+        for (let i = 0; i <= 5; i += 1) {
+          grid[8 * size + i] = bitAt(14 - i);
+          isFunc[8 * size + i] = 1;
+        }
+        grid[8 * size + 7] = bitAt(8); isFunc[8 * size + 7] = 1;
+        grid[8 * size + 8] = bitAt(7); isFunc[8 * size + 8] = 1;
+        grid[7 * size + 8] = bitAt(6); isFunc[7 * size + 8] = 1;
+        for (let i = 0; i <= 5; i += 1) {
+          grid[(5 - i) * size + 8] = bitAt(5 - i);
+          isFunc[(5 - i) * size + 8] = 1;
+        }
+        for (let i = 0; i < 7; i += 1) {
+          grid[(size - 1 - i) * size + 8] = bitAt(14 - i);
+          isFunc[(size - 1 - i) * size + 8] = 1;
+        }
+        for (let i = 0; i < 8; i += 1) {
+          grid[8 * size + (size - 8 + i)] = bitAt(7 - i);
+          isFunc[8 * size + (size - 8 + i)] = 1;
+        }
+      };
+      drawFormat(modules, 0);
+      if (ver >= 7) {
+        const vBits = adminQrVersionBits(ver);
+        for (let i = 0; i < 18; i += 1) {
+          const v = (vBits >>> i) & 1;
+          const r = Math.floor(i / 3);
+          const c = size - 11 + (i % 3);
+          setFunc(r, c, v);
+          setFunc(c, r, v);
+        }
+      }
+
+      const totalBits = codewords.length * 8;
+      let bitPos = 0;
+      let upward = true;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let step = 0; step < size; step += 1) {
+          const r = upward ? (size - 1 - step) : step;
+          for (let dx = 0; dx < 2; dx += 1) {
+            const c = right - dx;
+            const idx = r * size + c;
+            if (isFunc[idx]) continue;
+            let bit = 0;
+            if (bitPos < totalBits) {
+              bit = (codewords[bitPos >>> 3] >>> (7 - (bitPos & 7))) & 1;
+              bitPos += 1;
+            }
+            modules[idx] = bit;
+          }
+        }
+        upward = !upward;
+      }
+
+      let bestMask = 0;
+      let bestPenalty = Infinity;
+      let bestGrid = null;
+      for (let mask = 0; mask < 8; mask += 1) {
+        const candidate = new Uint8Array(modules);
+        for (let r = 0; r < size; r += 1) {
+          for (let c = 0; c < size; c += 1) {
+            const idx = r * size + c;
+            if (!isFunc[idx] && adminQrMaskCondition(mask, r, c)) {
+              candidate[idx] ^= 1;
+            }
+          }
+        }
+        drawFormat(candidate, adminQrFormatBitsM(mask));
+        const pen = adminQrPenalty(candidate, size);
+        if (pen < bestPenalty) {
+          bestPenalty = pen;
+          bestMask = mask;
+          bestGrid = candidate;
+        }
+      }
+      return { version: ver, size, mask: bestMask, modules: bestGrid };
+    }
+    function adminBuildQrSvgElement(text) {
+      const qr = adminEncodeQrMatrix(text);
+      const quiet = 4;
+      const dim = qr.size + quiet * 2;
+      const makeSvg = (tag) => (
+        typeof document.createElementNS === "function"
+          ? document.createElementNS("http://www.w3.org/2000/svg", tag)
+          : document.createElement(tag)
+      );
+      const svg = makeSvg("svg");
+      svg.setAttribute("viewBox", `0 0 ${dim} ${dim}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "TOTP 离线绑定二维码");
+      svg.setAttribute("shape-rendering", "crispEdges");
+      const bg = makeSvg("rect");
+      bg.setAttribute("x", "0");
+      bg.setAttribute("y", "0");
+      bg.setAttribute("width", String(dim));
+      bg.setAttribute("height", String(dim));
+      bg.setAttribute("fill", "#ffffff");
+      const parts = [];
+      for (let r = 0; r < qr.size; r += 1) {
+        let c = 0;
+        while (c < qr.size) {
+          if (!qr.modules[r * qr.size + c]) {
+            c += 1;
+            continue;
+          }
+          const start = c;
+          while (c < qr.size && qr.modules[r * qr.size + c]) c += 1;
+          const run = c - start;
+          parts.push(`M${start + quiet},${r + quiet}h${run}v1h-${run}z`);
+        }
+      }
+      const pathEl = makeSvg("path");
+      pathEl.setAttribute("d", parts.join(""));
+      pathEl.setAttribute("fill", "#000000");
+      svg.append(bg, pathEl);
+      return { svg, qr };
+    }
+
+    // Tab 1: R2 临时运行缓存清理（L-1）
+    function renderRuntimeStorageSummary(data) {
+      const box = $("runtimeStorageSummary");
+      const note = $("runtimeStorageNote");
+      if (!box) return;
+      box.replaceChildren();
+      const prefixes = data?.prefixes || {};
+      const items = [
+        { key: "captchas", title: "验证码缓存 (captchas/)" },
+        { key: "guards", title: "登录风控 (guards/)" },
+        { key: "sessions", title: "会话记录 (sessions/)" },
+        { key: "drafts", title: "云端草稿 (drafts/)" },
+        { key: "logs", title: "登录日志 (logs/)" },
+      ];
+      for (const item of items) {
+        const stat = prefixes[item.key] || { count: 0, expiredCount: 0, totalBytes: 0, expiredBytes: 0 };
+        const card = element("div", "sec-stat-card");
+        const titleEl = element("div", "", item.title);
+        titleEl.style.color = "var(--muted)";
+        const mainEl = element("strong", "", `${stat.count} 项 · ${formatBytesCompact(stat.totalBytes)}`);
+        const subText = item.key === "logs"
+          ? "按各账号条数滚动保留"
+          : `可安全清理过期：${stat.expiredCount} 项`;
+        const subEl = element("div", "", subText);
+        subEl.style.color = stat.expiredCount > 0 ? "var(--amber)" : "var(--muted)";
+        card.append(titleEl, mainEl, subEl);
+        box.append(card);
+      }
+      if (note) {
+        const totalExpired = Number(data?.totals?.expiredCount || 0);
+        const truncatedText = data?.truncated ? "（对象较多，当前为前序分页统计）" : "";
+        note.textContent = `总计 ${Number(data?.totals?.count || 0)} 项（${formatBytesCompact(data?.totals?.totalBytes || 0)}），当前可安全清理过期对象 ${totalExpired} 项${truncatedText}。`;
+      }
+    }
+
+    async function loadRuntimeStorageStats() {
+      const box = $("runtimeStorageSummary");
+      if (box) {
+        box.replaceChildren();
+        box.append(element("div", "sec-stat-card", "正在统计运行缓存…"));
+      }
+      try {
+        const res = await api("/api/admin/security/runtime-storage");
+        secState.runtimeStorage = res.body?.data || {};
+        renderRuntimeStorageSummary(secState.runtimeStorage);
+      } catch (err) {
+        if (box) {
+          box.replaceChildren();
+          const errCard = element("div", "sec-stat-card", `统计失败：${err.message}`);
+          errCard.style.color = "var(--danger)";
+          box.append(errCard);
+        }
+      }
+    }
+
+    async function cleanRuntimeStorageScope(scope, confirmText) {
+      if (confirmText && !confirm(confirmText)) return;
+      const btns = [$("cleanRuntimeExpiredBtn"), $("cleanRuntimeGuardsBtn"), $("cleanRuntimeSessionsBtn"), $("cleanRuntimeLogsBtn")];
+      btns.forEach((b) => { if (b) b.disabled = true; });
+      try {
+        const res = await api("/api/admin/security/runtime-storage/clean", {
+          method: "POST",
+          headers: getCsrfHeaders(),
+          body: { scope },
+        });
+        const deleted = Number(res.body?.data?.deleted || 0);
+        const truncHint = res.body?.data?.truncated ? "（单批上限已达，可再次点击继续清理）" : "";
+        notify(`已清理 ${deleted} 个运行缓存对象${truncHint}`);
+        await loadRuntimeStorageStats();
+        if (scope === "guards_captchas") await loadSecurityGuards();
+        if (scope === "logs" && secState.activeTab === "logs") await loadAdminLoginLogsAndTransport();
+      } catch (err) {
+        if (err?.status !== 401) notify(`清理失败：${err.message}`);
+      } finally {
+        btns.forEach((b) => { if (b) b.disabled = false; });
+      }
+    }
+
+    // Tab 2: 实时连接协议、4 项传输开关与全校近期登录日志
+    function renderAdminRealtimeTransport() {
+      const box = $("adminRealtimeTransportBox");
+      if (!box) return;
+      box.replaceChildren();
+      const srv = secState.serverTransport || state.session?.transport || {};
+      const trace = secState.clientTrace || null;
+      const isLocal = Boolean(srv.isLocal || isLocalHostName(location?.hostname));
+      const tlsLabel = isLocal ? "本地开发" : (srv.tlsVersion || trace?.tls || "未知");
+      const httpLabel = isLocal ? "本地开发" : (srv.httpProtocol || trace?.http || "未知");
+      const echLabel = isLocal
+        ? "本地开发跳过"
+        : (trace?.ech === "encrypted" ? "已启用 (encrypted)" : trace?.ech === "plaintext" ? "未启用 (plaintext)" : "未检测到");
+      const pqLabel = isLocal
+        ? "本地开发跳过"
+        : (trace?.kex ? (isPostQuantumKex(trace.kex) ? `已启用 (${trace.kex})` : `传统密钥交换 (${trace.kex})`) : "未检测到");
+      const coloLabel = srv.colo || trace?.colo || (isLocal ? "本地" : "—");
+      const cards = [
+        { k: "TLS 版本（服务端）", v: tlsLabel, warn: !isLocal && tlsLabel !== "TLSv1.3" && tlsLabel !== "未知" },
+        { k: "HTTP 协议（服务端）", v: httpLabel, warn: false },
+        { k: "ECH 加密 SNI（trace）", v: echLabel, warn: false },
+        { k: "后量子加密（trace）", v: pqLabel, warn: false },
+        { k: "边缘节点 / 套件", v: `${coloLabel}${srv.tlsCipher ? ` · ${srv.tlsCipher}` : ""}`, warn: false },
+      ];
+      for (const c of cards) {
+        const card = element("div", "sec-stat-card");
+        const label = element("div", "", c.k);
+        label.style.color = "var(--muted)";
+        const val = element("strong", "", c.v);
+        if (c.warn) val.style.color = "var(--danger)";
+        card.append(label, val);
+        box.append(card);
+      }
+    }
+
+    function applyTransportNoticeForm(notice) {
+      const cfg = notice || { warnNonTls13: true, warnNonHttp3: false, warnNoEch: false, warnNoPq: false };
+      if ($("tnWarnNonTls13")) $("tnWarnNonTls13").checked = Boolean(cfg.warnNonTls13);
+      if ($("tnWarnNonHttp3")) $("tnWarnNonHttp3").checked = Boolean(cfg.warnNonHttp3);
+      if ($("tnWarnNoEch")) $("tnWarnNoEch").checked = Boolean(cfg.warnNoEch);
+      if ($("tnWarnNoPq")) $("tnWarnNoPq").checked = Boolean(cfg.warnNoPq);
+    }
+
+    function populateLoginLogFilter() {
+      const sel = $("adminLoginLogUserFilter");
+      if (!sel) return;
+      const prev = sel.value || "";
+      sel.replaceChildren();
+      const addOpt = (val, text) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = text;
+        sel.append(opt);
+      };
+      addOpt("", "全部账号（最近 100 条汇总）");
+      addOpt("admin", "admin（管理员 · 最近 50 条）");
+      const teachers = [...(state.catalog?.teachers || [])].sort((a, b) => String(a.username).localeCompare(String(b.username)));
+      for (const t of teachers) {
+        addOpt(t.username, `${t.username}${t.active ? "" : "（已归档）"} · 最近 30 条`);
+      }
+      if ([...sel.options || []].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function formatAuthMethodLabel(method) {
+      if (method === "recovery_code") return "备用恢复码";
+      if (method === "totp") return "动态令牌";
+      return "常规密码";
+    }
+
+    function renderAdminLoginLogs(logs) {
+      const box = $("adminLoginLogsBox");
+      if (!box) return;
+      box.replaceChildren();
+      if (!Array.isArray(logs) || !logs.length) {
+        const empty = element("div", "", "暂无近期成功登录日志。");
+        empty.style.cssText = "padding:24px;text-align:center;color:var(--muted);font-size:12px";
+        box.append(empty);
+        return;
+      }
+      const table = element("table", "sec-log-table");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["时间", "账号", "登录方式", "来源 IP / 节点", "TLS", "HTTP", "ECH", "后量子", "浏览器与系统"].forEach((h) => {
+        headRow.append(element("th", "", h));
+      });
+      thead.append(headRow);
+      const tbody = document.createElement("tbody");
+      for (const item of logs) {
+        const tr = document.createElement("tr");
+        const isEmergency = item.authMethod === "recovery_code" || item.authMethod === "totp";
+        const isWeakTls = Boolean(item.tlsVersion && item.tlsVersion !== "TLSv1.3" && item.tlsVersion !== "local");
+
+        tr.append(element("td", "", formatTime(item.time)));
+        tr.append(element("td", "", `${item.username || "—"}${item.role === "admin" ? " (管理)" : ""}`));
+
+        const methodTd = document.createElement("td");
+        methodTd.append(element("span", isEmergency ? "badge warn" : "badge clean", formatAuthMethodLabel(item.authMethod)));
+        tr.append(methodTd);
+
+        tr.append(element("td", "", `${item.ip || "—"}${item.colo ? ` / ${item.colo}` : ""}`));
+
+        const tlsTd = document.createElement("td");
+        if (isWeakTls) {
+          tlsTd.append(element("span", "badge warn", item.tlsVersion));
+        } else {
+          tlsTd.textContent = item.tlsVersion || "—";
+        }
+        tr.append(tlsTd);
+
+        tr.append(element("td", "", item.httpProtocol || "—"));
+        tr.append(element("td", "", item.ech === "encrypted" ? "已启用" : item.ech === "plaintext" ? "明文" : "—"));
+        tr.append(element("td", "", item.kex ? (isPostQuantumKex(item.kex) ? `PQ (${item.kex})` : item.kex) : "—"));
+
+        const uaTd = element("td", "", `${item.browser || "未知"} / ${item.os || "未知"}`);
+        if (item.ua) uaTd.title = item.ua;
+        tr.append(uaTd);
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      box.append(table);
+    }
+
+    async function loadAdminLoginLogsAndTransport() {
+      const box = $("adminLoginLogsBox");
+      if (box) {
+        box.replaceChildren();
+        const loading = element("div", "", "正在加载登录日志…");
+        loading.style.cssText = "padding:20px;text-align:center;color:var(--muted);font-size:12px";
+        box.append(loading);
+      }
+      const userFilter = $("adminLoginLogUserFilter")?.value || "";
+      const query = userFilter ? `?username=${encodeURIComponent(userFilter)}` : "";
+      try {
+        const [logsRes, trace] = await Promise.all([
+          api(`/api/admin/security/login-logs${query}`),
+          fetchAdminClientTrace(),
+        ]);
+        const data = logsRes.body?.data || {};
+        secState.serverTransport = data.transport || state.session?.transport || null;
+        secState.clientTrace = trace;
+        secState.transportNotice = data.transportNotice || null;
+        secState.loginLogs = Array.isArray(data.logs) ? data.logs : [];
+        renderAdminRealtimeTransport();
+        applyTransportNoticeForm(secState.transportNotice);
+        renderAdminLoginLogs(secState.loginLogs);
+      } catch (err) {
+        if (box) {
+          box.replaceChildren();
+          const errEl = element("div", "", `加载登录日志失败：${err.message}`);
+          errEl.style.cssText = "padding:20px;text-align:center;color:var(--danger);font-size:12px";
+          box.append(errEl);
+        }
+      }
+    }
+
+    // Tab 3: 管理员应急登录凭证（恢复码 + 离线 TOTP）
+    function showEmergencyError(msg) {
+      const box = $("emergencyErrorBox");
+      if (!box) return;
+      if (!msg) {
+        box.textContent = "";
+        box.classList.add("hidden");
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function clearSensitiveEmergencyView() {
+      secState.plaintextRecoveryCodes = null;
+      secState.recoveryGeneratedAt = "";
+      secState.totpSetup = null;
+      if ($("emergencyCurrentPwdInput")) $("emergencyCurrentPwdInput").value = "";
+      showEmergencyError("");
+      if ($("recoveryCodesPlainBox")) $("recoveryCodesPlainBox").classList.add("hidden");
+      if ($("recoveryCodesGrid")) $("recoveryCodesGrid").replaceChildren();
+      if ($("totpSetupBox")) $("totpSetupBox").classList.add("hidden");
+      if ($("totpQrContainer")) $("totpQrContainer").replaceChildren();
+      if ($("totpSecretCodeText")) $("totpSecretCodeText").textContent = "";
+      if ($("totpVerifyCodeInput")) $("totpVerifyCodeInput").value = "";
+    }
+
+    function renderEmergencySummary(data) {
+      const rec = data?.recoveryCodes || {};
+      const totp = data?.totp || {};
+      const recStatus = $("recoveryCodesStatusText");
+      const slotsBox = $("recoverySlotsSummary");
+      const genBtn = $("generateRecoveryCodesBtn");
+      const disRecBtn = $("disableRecoveryCodesBtn");
+      if (recStatus) {
+        recStatus.textContent = rec.configured
+          ? `已配置：剩余可用 ${rec.remaining}/${rec.total} 组 · 生成于 ${formatTime(rec.generatedAt)}`
+          : "尚未生成备用恢复码。建议提前生成并离线打印留存，在单账号冷却或无手机验证码时应急自救。";
+      }
+      if (genBtn) genBtn.textContent = rec.configured ? "重新生成 10 组备用码" : "生成 10 组备用码";
+      if (disRecBtn) disRecBtn.disabled = !rec.configured;
+      if (slotsBox) {
+        slotsBox.replaceChildren();
+        for (const s of (rec.slots || [])) {
+          slotsBox.append(element("span", `sec-slot-pill${s.used ? " is-used" : ""}`, `${s.slot} ${s.used ? "已用" : "可用"}`));
+        }
+      }
+
+      const totpStatus = $("totpStatusText");
+      const startTotpBtn = $("startTotpSetupBtn");
+      const disTotpBtn = $("disableTotpBtn");
+      if (totpStatus) {
+        totpStatus.textContent = totp.enabled
+          ? `已启用离线动态令牌 · 绑定于 ${formatTime(totp.createdAt)}`
+          : "尚未启用离线动态令牌。支持 Google / Microsoft Authenticator、Apple 密码、Aegis 等离线标准 TOTP 应用。";
+      }
+      if (startTotpBtn) startTotpBtn.textContent = totp.enabled ? "重新绑定动态令牌" : "配置扫码绑定";
+      if (disTotpBtn) disTotpBtn.disabled = !totp.enabled;
+    }
+
+    function renderPlaintextRecoveryCodes(codes, generatedAt) {
+      secState.plaintextRecoveryCodes = Array.isArray(codes) ? [...codes] : null;
+      secState.recoveryGeneratedAt = generatedAt || "";
+      const box = $("recoveryCodesPlainBox");
+      const grid = $("recoveryCodesGrid");
+      if (!box || !grid) return;
+      grid.replaceChildren();
+      if (!secState.plaintextRecoveryCodes || !secState.plaintextRecoveryCodes.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      for (const code of secState.plaintextRecoveryCodes) {
+        grid.append(element("div", "sec-code-item", code));
+      }
+      box.classList.remove("hidden");
+    }
+
+    function formatRecoveryCodesPlainText(codes, generatedAt) {
+      const host = location?.host || "Cloud-Score";
+      const lines = [
+        "Cloud-Score 管理员应急备用恢复码（一次性有效）",
+        `站点域名：${host}`,
+        `生成时间：${formatTime(generatedAt || Date.now())}`,
+        "使用方式：在登录页点击“管理员应急登录”，输入管理员主密码 (ADMIN) 与下方任意一组未使用的恢复码。",
+        "安全提醒：每组仅可使用一次，请离线妥善保存，切勿发送至公开群聊。",
+        "--------------------------------------------------",
+        ...(codes || []),
+      ];
+      return lines.join("\r\n");
+    }
+
+    function cleanupAdminRecoveryPrintState({ reopenDialog = true } = {}) {
+      const session = adminRecoveryPrintSession;
+      if (!session) return;
+      adminRecoveryPrintSession = null;
+      try { document.body?.classList?.remove?.("admin-recovery-printing"); } catch {}
+      const rootEl = $("adminRecoveryPrintRoot");
+      if (rootEl) rootEl.replaceChildren();
+      try {
+        if (session.pageStyleEl && typeof session.pageStyleEl.remove === "function") {
+          session.pageStyleEl.remove();
+        }
+      } catch {}
+      try {
+        if (typeof session.prevTitle === "string") document.title = session.prevTitle;
+      } catch {}
+      try {
+        if (session.afterPrintHandler) window.removeEventListener?.("afterprint", session.afterPrintHandler);
+        if (session.focusHandler) window.removeEventListener?.("focus", session.focusHandler);
+        if (session.mql && session.mqlHandler) {
+          if (typeof session.mql.removeEventListener === "function") session.mql.removeEventListener("change", session.mqlHandler);
+          else if (typeof session.mql.removeListener === "function") session.mql.removeListener(session.mqlHandler);
+        }
+      } catch {}
+      adminRecoveryPrintClosingDialog = false;
+      if (reopenDialog && session.hadOpenDialog && ui.securityGuardsDialog && !ui.securityGuardsDialog.open) {
+        try { ui.securityGuardsDialog.showModal(); } catch {}
+      }
+    }
+
+    function printAdminRecoveryCodes() {
+      const codes = secState.plaintextRecoveryCodes;
+      if (!Array.isArray(codes) || !codes.length) {
+        notify("请先生成 10 组备用恢复码后再打印");
+        return;
+      }
+      if (typeof window.print !== "function") {
+        notify("当前浏览器不支持直接打印，请使用“下载 .txt”保存");
+        return;
+      }
+      cleanupAdminRecoveryPrintState({ reopenDialog: false });
+      const rootEl = $("adminRecoveryPrintRoot");
+      if (!rootEl) {
+        notify("打印容器未就绪，请改用“下载 .txt”保存");
+        return;
+      }
+      rootEl.replaceChildren();
+      const host = location?.host || "Cloud-Score";
+      const genText = formatTime(secState.recoveryGeneratedAt || Date.now());
+      rootEl.append(
+        element("h1", "rec-print-title", "Cloud-Score 管理员应急备用恢复码"),
+        element("p", "rec-print-meta", `站点域名：${host}  |  生成时间：${genText}  |  共 ${codes.length} 组（每组仅限使用一次）`),
+      );
+      const grid = element("div", "rec-print-grid");
+      for (const c of codes) {
+        grid.append(element("div", "rec-print-item", c));
+      }
+      rootEl.append(
+        grid,
+        element("div", "rec-print-note", "使用说明：打开登录页点击下方“管理员应急登录”，同时输入管理员主密码 (ADMIN) 与上方任意一组未使用的恢复码即可绕过单账号冷却与安全计算题直接登录管理后台。请将纸质件离线锁存，用完后可在安全中心重新生成。"),
+      );
+
+      let pageStyleEl = null;
+      try {
+        pageStyleEl = document.createElement("style");
+        pageStyleEl.id = "adminRecoveryPrintPageStyle";
+        pageStyleEl.textContent = "@media print{@page{size:A4 portrait;margin:14mm}}";
+        document.head?.appendChild?.(pageStyleEl);
+      } catch {
+        pageStyleEl = null;
+      }
+
+      const hadOpenDialog = Boolean(ui.securityGuardsDialog?.open);
+      const prevTitle = typeof document.title === "string" ? document.title : "";
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+      try { document.title = `Cloud-Score_管理员应急恢复码_${stamp}`; } catch {}
+
+      const session = { hadOpenDialog, prevTitle, pageStyleEl, seenPrintMedia: false, afterPrintHandler: null, focusHandler: null, mql: null, mqlHandler: null };
+      session.afterPrintHandler = () => cleanupAdminRecoveryPrintState({ reopenDialog: true });
+      session.focusHandler = () => cleanupAdminRecoveryPrintState({ reopenDialog: true });
+      window.addEventListener?.("afterprint", session.afterPrintHandler);
+      window.addEventListener?.("focus", session.focusHandler);
+      try {
+        const mql = window.matchMedia?.("print");
+        if (mql) {
+          session.mql = mql;
+          session.mqlHandler = (e) => {
+            if (e.matches) session.seenPrintMedia = true;
+            else if (session.seenPrintMedia) cleanupAdminRecoveryPrintState({ reopenDialog: true });
+          };
+          if (typeof mql.addEventListener === "function") mql.addEventListener("change", session.mqlHandler);
+          else if (typeof mql.addListener === "function") mql.addListener(session.mqlHandler);
+        }
+      } catch {}
+      adminRecoveryPrintSession = session;
+
+      if (hadOpenDialog) {
+        adminRecoveryPrintClosingDialog = true;
+        try { ui.securityGuardsDialog.close(); } catch {}
+      }
+      try { document.body?.classList?.add?.("admin-recovery-printing"); } catch {}
+      try {
+        window.print();
+      } catch (err) {
+        cleanupAdminRecoveryPrintState({ reopenDialog: true });
+        notify(`唤起打印失败：${err?.message || "请改用下载 .txt"}`);
+      }
+    }
+
+    async function loadEmergencyCredentials() {
+      showEmergencyError("");
+      try {
+        const res = await api("/api/admin/security/emergency");
+        secState.emergency = res.body?.data || {};
+        renderEmergencySummary(secState.emergency);
+      } catch (err) {
+        showEmergencyError(`加载应急凭证状态失败：${err.message}`);
+      }
+    }
+
+    function requireEmergencyCurrentPassword() {
+      const pwd = String($("emergencyCurrentPwdInput")?.value || "");
+      if (!pwd) {
+        showEmergencyError("请先在上方输入当前管理员密码 (ADMIN)。");
+        $("emergencyCurrentPwdInput")?.focus?.();
+        return null;
+      }
+      showEmergencyError("");
+      return pwd;
+    }
+
+    // Tab 4: User-Agent 访问控制策略
+    function parseUaLines(text) {
+      return String(text || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+    }
+
+    function evaluateAdminUaPreview() {
+      const hint = $("uaSelfEvalHint");
+      if (!hint) return;
+      const enabled = Boolean($("uaEnabledCheck")?.checked);
+      const blockEmpty = Boolean($("uaBlockEmptyCheck")?.checked);
+      const whitelist = parseUaLines($("uaWhitelistInput")?.value).map((s) => s.toLowerCase());
+      const blacklist = parseUaLines($("uaBlacklistInput")?.value).map((s) => s.toLowerCase());
+      const uaLower = String(secState.uaCurrent || "").trim().toLowerCase();
+      hint.className = "sec-hint-box";
+      if (!enabled) {
+        hint.textContent = "当前策略未启用，所有浏览器与客户端均正常放行。";
+        return;
+      }
+      const broadSet = new Set(secState.uaBroadTokens || []);
+      const broadHits = blacklist.filter((t) => broadSet.has(t));
+      const wlHit = uaLower ? whitelist.find((t) => t.length >= 2 && uaLower.includes(t)) : null;
+      if (wlHit) {
+        hint.classList.add("is-ok");
+        hint.textContent = `自检通过：当前管理员浏览器已命中白名单豁免规则“${wlHit}”，不会自锁。${broadHits.length ? `注意：黑名单含泛匹配词（${broadHits.join("、")}），可能误伤教师浏览器。` : ""}`;
+        return;
+      }
+      if (!uaLower && blockEmpty) {
+        hint.classList.add("is-warn");
+        hint.textContent = "自锁警告：当前管理员请求缺少 User-Agent，开启“拦截空 UA”将被服务端拒绝保存。";
+        return;
+      }
+      const blHit = uaLower ? blacklist.find((t) => t.length >= 2 && uaLower.includes(t)) : null;
+      if (blHit) {
+        hint.classList.add("is-warn");
+        hint.textContent = `自锁警告：当前浏览器 UA 会命中黑名单规则“${blHit}”，保存将被拒绝；请移除该规则或先将当前浏览器加入白名单。`;
+        return;
+      }
+      if (broadHits.length) {
+        hint.classList.add("is-warn");
+        hint.textContent = `风险提示：黑名单包含泛匹配词（${broadHits.join("、")}），保存时需二次确认，建议仅拦截脚本/扫描器标识。`;
+        return;
+      }
+      hint.classList.add("is-ok");
+      hint.textContent = "自检通过：当前管理员浏览器不会被拦截，可安全保存。";
+    }
+
+    async function loadAdminUaPolicy() {
+      const errBox = $("uaPolicyError");
+      if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
+      try {
+        const res = await api("/api/admin/security/ua-policy");
+        const data = res.body?.data || {};
+        secState.uaPolicy = data.policy || { enabled: false, blockEmptyUa: false, whitelist: [], blacklist: [] };
+        secState.uaCurrent = String(data.currentUserAgent || navigator?.userAgent || "");
+        secState.uaDefaultBlacklist = Array.isArray(data.defaultBlacklist) ? data.defaultBlacklist : [];
+        secState.uaBroadTokens = Array.isArray(data.broadTokens) ? data.broadTokens : [];
+        if ($("uaCurrentBox")) $("uaCurrentBox").textContent = secState.uaCurrent || "（空 User-Agent）";
+        if ($("uaEnabledCheck")) $("uaEnabledCheck").checked = Boolean(secState.uaPolicy.enabled);
+        if ($("uaBlockEmptyCheck")) $("uaBlockEmptyCheck").checked = Boolean(secState.uaPolicy.blockEmptyUa);
+        if ($("uaWhitelistInput")) $("uaWhitelistInput").value = (secState.uaPolicy.whitelist || []).join("\n");
+        if ($("uaBlacklistInput")) $("uaBlacklistInput").value = (secState.uaPolicy.blacklist || []).join("\n");
+        evaluateAdminUaPreview();
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = `加载 UA 策略失败：${err.message}`;
+          errBox.classList.remove("hidden");
+        }
+      }
+    }
+
+    async function saveAdminUaPolicy(confirmBroadToken = false) {
+      const errBox = $("uaPolicyError");
+      const btn = $("saveUaPolicyBtn");
+      if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
+      const payload = {
+        enabled: Boolean($("uaEnabledCheck")?.checked),
+        blockEmptyUa: Boolean($("uaBlockEmptyCheck")?.checked),
+        whitelist: parseUaLines($("uaWhitelistInput")?.value),
+        blacklist: parseUaLines($("uaBlacklistInput")?.value),
+        confirmBroadToken: Boolean(confirmBroadToken),
+      };
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api("/api/admin/security/ua-policy", {
+          method: "PUT",
+          headers: getCsrfHeaders(),
+          body: payload,
+        });
+        secState.uaPolicy = res.body?.data?.policy || payload;
+        if ($("uaWhitelistInput")) $("uaWhitelistInput").value = (secState.uaPolicy.whitelist || []).join("\n");
+        if ($("uaBlacklistInput")) $("uaBlacklistInput").value = (secState.uaPolicy.blacklist || []).join("\n");
+        evaluateAdminUaPreview();
+        notify("User-Agent 访问策略已保存并生效");
+      } catch (err) {
+        if (err?.code === "UA_TOO_BROAD" && !confirmBroadToken) {
+          const tokens = Array.isArray(err.details?.broadTokens) ? err.details.broadTokens.join("、") : "";
+          if (confirm(`黑名单包含高风险泛匹配词（${tokens}），可能导致学校常见浏览器被拦截。确定要强制保存吗？`)) {
+            if (btn) btn.disabled = false;
+            return saveAdminUaPolicy(true);
+          }
+        }
+        if (errBox) {
+          errBox.textContent = err.message || "保存 UA 访问策略失败";
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function switchSecurityCenterTab(tab) {
+      const valid = ["guards", "logs", "emergency", "ua"].includes(tab) ? tab : "guards";
+      secState.activeTab = valid;
+      const tabMap = {
+        guards: { btn: $("secTabGuardsBtn"), panel: $("secPanelGuards") },
+        logs: { btn: $("secTabLogsBtn"), panel: $("secPanelLogs") },
+        emergency: { btn: $("secTabEmergencyBtn"), panel: $("secPanelEmergency") },
+        ua: { btn: $("secTabUaBtn"), panel: $("secPanelUa") },
+      };
+      for (const [k, item] of Object.entries(tabMap)) {
+        const active = k === valid;
+        item.btn?.classList?.toggle("active", active);
+        item.btn?.setAttribute?.("aria-selected", active ? "true" : "false");
+        item.panel?.classList?.toggle("hidden", !active);
+      }
+      if (valid === "guards") {
+        await Promise.all([loadSecurityGuards(), loadRuntimeStorageStats()]);
+      } else if (valid === "logs") {
+        populateLoginLogFilter();
+        await loadAdminLoginLogsAndTransport();
+      } else if (valid === "emergency") {
+        await loadEmergencyCredentials();
+      } else if (valid === "ua") {
+        await loadAdminUaPolicy();
+      }
+    }
+
+    $("secTabGuardsBtn")?.addEventListener("click", () => switchSecurityCenterTab("guards"));
+    $("secTabLogsBtn")?.addEventListener("click", () => switchSecurityCenterTab("logs"));
+    $("secTabEmergencyBtn")?.addEventListener("click", () => switchSecurityCenterTab("emergency"));
+    $("secTabUaBtn")?.addEventListener("click", () => switchSecurityCenterTab("ua"));
+
+    ui.securityGuardsDialog?.addEventListener("close", () => {
+      if (adminRecoveryPrintClosingDialog) return;
+      clearSensitiveEmergencyView();
+    });
+
+    $("refreshRuntimeStorageBtn")?.addEventListener("click", loadRuntimeStorageStats);
+    $("cleanRuntimeExpiredBtn")?.addEventListener("click", () => cleanRuntimeStorageScope("expired", ""));
+    $("cleanRuntimeGuardsBtn")?.addEventListener("click", () => cleanRuntimeStorageScope("guards_captchas", "确定要清空全部验证码防重放记录与登录风控计数缓存吗？"));
+    $("cleanRuntimeSessionsBtn")?.addEventListener("click", () => cleanRuntimeStorageScope("sessions_others", "确定要注销除您当前管理员会话之外的所有其他在线会话吗？"));
+    $("cleanRuntimeLogsBtn")?.addEventListener("click", () => cleanRuntimeStorageScope("logs", "确定要清空全校近期登录日志吗？"));
+
+    $("refreshRealtimeTransportBtn")?.addEventListener("click", async () => {
+      secState.clientTrace = await fetchAdminClientTrace();
+      renderAdminRealtimeTransport();
+      notify("已刷新实时连接协议检测");
+    });
+    $("saveTransportNoticeBtn")?.addEventListener("click", async () => {
+      const btn = $("saveTransportNoticeBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api("/api/admin/security/transport-notice", {
+          method: "PUT",
+          headers: getCsrfHeaders(),
+          body: {
+            warnNonTls13: Boolean($("tnWarnNonTls13")?.checked),
+            warnNonHttp3: Boolean($("tnWarnNonHttp3")?.checked),
+            warnNoEch: Boolean($("tnWarnNoEch")?.checked),
+            warnNoPq: Boolean($("tnWarnNoPq")?.checked),
+          },
+        });
+        secState.transportNotice = res.body?.data?.transportNotice || null;
+        notify("教师端连接安全提示设置已保存");
+      } catch (err) {
+        if (err?.status !== 401) notify(`保存失败：${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("adminLoginLogUserFilter")?.addEventListener("change", loadAdminLoginLogsAndTransport);
+    $("refreshAdminLoginLogsBtn")?.addEventListener("click", loadAdminLoginLogsAndTransport);
+    $("clearAdminLoginLogsBtn")?.addEventListener("click", async () => {
+      if (!confirm("确定要清空全校及管理员的近期登录日志吗？")) return;
+      const btn = $("clearAdminLoginLogsBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api("/api/admin/security/login-logs", {
+          method: "DELETE",
+          headers: getCsrfHeaders(),
+        });
+        notify(`已清空登录日志（删除 ${Number(res.body?.data?.deleted || 0)} 份日志文件）`);
+        await loadAdminLoginLogsAndTransport();
+      } catch (err) {
+        if (err?.status !== 401) notify(`清空失败：${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    $("generateRecoveryCodesBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      if (secState.emergency?.recoveryCodes?.configured && !confirm("重新生成将使此前全部未使用的备用恢复码立即失效，确定继续？")) return;
+      const btn = $("generateRecoveryCodesBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api("/api/admin/security/recovery-codes/generate", {
+          method: "POST",
+          headers: getCsrfHeaders(),
+          body: { currentPassword },
+        });
+        const data = res.body?.data || {};
+        renderPlaintextRecoveryCodes(data.codes || [], data.generatedAt || "");
+        await loadEmergencyCredentials();
+        notify("已生成 10 组新的应急备用恢复码，请立即离线保存或打印");
+      } catch (err) {
+        showEmergencyError(err.message || "生成备用恢复码失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("disableRecoveryCodesBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      if (!confirm("确定停用全部备用恢复码？停用后将无法使用恢复码应急登录。")) return;
+      const btn = $("disableRecoveryCodesBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await api("/api/admin/security/recovery-codes", {
+          method: "DELETE",
+          headers: getCsrfHeaders(),
+          body: { currentPassword },
+        });
+        renderPlaintextRecoveryCodes(null, "");
+        await loadEmergencyCredentials();
+        notify("已停用全部备用恢复码");
+      } catch (err) {
+        showEmergencyError(err.message || "停用备用恢复码失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("copyRecoveryCodesBtn")?.addEventListener("click", () => {
+      if (!secState.plaintextRecoveryCodes?.length) return notify("没有可复制的恢复码");
+      copyTextToClipboard(formatRecoveryCodesPlainText(secState.plaintextRecoveryCodes, secState.recoveryGeneratedAt), "已复制全部 10 组备用恢复码");
+    });
+    $("downloadRecoveryCodesBtn")?.addEventListener("click", () => {
+      if (!secState.plaintextRecoveryCodes?.length) return notify("没有可下载的恢复码");
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const text = formatRecoveryCodesPlainText(secState.plaintextRecoveryCodes, secState.recoveryGeneratedAt);
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cloud-score-admin-recovery-codes-${stamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1000);
+      notify("已导出备用恢复码文本文件 (.txt)");
+    });
+    $("printRecoveryCodesBtn")?.addEventListener("click", printAdminRecoveryCodes);
+
+    $("startTotpSetupBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      const btn = $("startTotpSetupBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api("/api/admin/security/totp/setup", {
+          method: "POST",
+          headers: getCsrfHeaders(),
+          body: { currentPassword },
+        });
+        const setup = res.body?.data || {};
+        secState.totpSetup = setup;
+        const qrBox = $("totpQrContainer");
+        if (qrBox) {
+          qrBox.replaceChildren();
+          const { svg } = adminBuildQrSvgElement(setup.otpauthUri || "");
+          qrBox.append(svg);
+        }
+        if ($("totpSecretCodeText")) $("totpSecretCodeText").textContent = setup.secretBase32 || "";
+        if ($("totpVerifyCodeInput")) $("totpVerifyCodeInput").value = "";
+        if ($("totpSetupBox")) $("totpSetupBox").classList.remove("hidden");
+        $("totpVerifyCodeInput")?.focus?.();
+      } catch (err) {
+        showEmergencyError(err.message || "初始化动态令牌失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("copyTotpSecretBtn")?.addEventListener("click", () => {
+      copyTextToClipboard(secState.totpSetup?.secretBase32 || "", "已复制 TOTP Base32 密钥");
+    });
+    $("copyTotpUriBtn")?.addEventListener("click", () => {
+      copyTextToClipboard(secState.totpSetup?.otpauthUri || "", "已复制标准 otpauth:// 绑定链接");
+    });
+    $("cancelTotpSetupBtn")?.addEventListener("click", () => {
+      secState.totpSetup = null;
+      if ($("totpSetupBox")) $("totpSetupBox").classList.add("hidden");
+      if ($("totpQrContainer")) $("totpQrContainer").replaceChildren();
+      if ($("totpVerifyCodeInput")) $("totpVerifyCodeInput").value = "";
+    });
+    $("totpVerifyCodeInput")?.addEventListener("input", () => {
+      const el = $("totpVerifyCodeInput");
+      if (el) el.value = el.value.normalize("NFKC").replace(/\D/g, "").slice(0, 6);
+    });
+    $("enableTotpBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      if (!secState.totpSetup?.setupToken) return showEmergencyError("绑定会话已失效，请重新点击“配置扫码绑定”。");
+      const code = String($("totpVerifyCodeInput")?.value || "").replace(/\D/g, "");
+      if (!/^\d{6}$/.test(code)) return showEmergencyError("请输入身份验证器显示的 6 位数字动态码。");
+      const btn = $("enableTotpBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await api("/api/admin/security/totp/enable", {
+          method: "POST",
+          headers: getCsrfHeaders(),
+          body: {
+            currentPassword,
+            setupToken: secState.totpSetup.setupToken,
+            totpCode: code,
+          },
+        });
+        secState.totpSetup = null;
+        if ($("totpSetupBox")) $("totpSetupBox").classList.add("hidden");
+        if ($("totpQrContainer")) $("totpQrContainer").replaceChildren();
+        if ($("totpVerifyCodeInput")) $("totpVerifyCodeInput").value = "";
+        await loadEmergencyCredentials();
+        notify("离线动态令牌（TOTP）已验证并启用");
+      } catch (err) {
+        showEmergencyError(err.message || "动态令牌验证失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("disableTotpBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      if (!confirm("确定关闭管理员离线动态令牌（TOTP）？")) return;
+      const btn = $("disableTotpBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await api("/api/admin/security/totp", {
+          method: "DELETE",
+          headers: getCsrfHeaders(),
+          body: { currentPassword },
+        });
+        secState.totpSetup = null;
+        if ($("totpSetupBox")) $("totpSetupBox").classList.add("hidden");
+        await loadEmergencyCredentials();
+        notify("已关闭离线动态令牌");
+      } catch (err) {
+        showEmergencyError(err.message || "关闭动态令牌失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    $("uaAddSelfWhitelistBtn")?.addEventListener("click", () => {
+      const rawUa = String(secState.uaCurrent || "").trim();
+      if (!rawUa) return notify("当前浏览器未上报 User-Agent，无法加入白名单");
+      const safeSegments = rawUa.toLowerCase().split(/[\^$\\*{}\[\]|]+/).map((s) => s.trim()).filter((s) => s.length >= 2);
+      const token = (safeSegments.sort((a, b) => b.length - a.length)[0] || "").slice(0, 80);
+      if (!token) return notify("当前 User-Agent 不含合法子串，请手动填写白名单关键词");
+      const input = $("uaWhitelistInput");
+      if (!input) return;
+      const existing = parseUaLines(input.value);
+      if (!existing.some((line) => line.toLowerCase() === token)) {
+        input.value = existing.length ? `${existing.join("\n")}\n${token}` : token;
+      }
+      evaluateAdminUaPreview();
+      notify("已将当前浏览器标识加入白名单（点击下方保存后生效）");
+    });
+    $("uaRestoreDefaultBlacklistBtn")?.addEventListener("click", () => {
+      const input = $("uaBlacklistInput");
+      if (!input) return;
+      input.value = (secState.uaDefaultBlacklist || []).join("\n");
+      evaluateAdminUaPreview();
+      notify("已恢复默认脚本与扫描器黑名单（点击下方保存后生效）");
+    });
+    $("uaEnabledCheck")?.addEventListener("change", evaluateAdminUaPreview);
+    $("uaBlockEmptyCheck")?.addEventListener("change", evaluateAdminUaPreview);
+    $("uaWhitelistInput")?.addEventListener("input", evaluateAdminUaPreview);
+    $("uaBlacklistInput")?.addEventListener("input", evaluateAdminUaPreview);
+    $("saveUaPolicyBtn")?.addEventListener("click", () => saveAdminUaPolicy(false));
 
     initialize();
   </script>

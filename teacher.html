@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Er/Cs4Pd25Hv8c6XlZWP6u6gFVsGPe4A3NtWTXWczvo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4UcF0WyzplMcCwfbZI4TgfNzPScqZ+8jCde3DZaaTsY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>教师积分台 · Cloud Score</title>
   <style>
@@ -77,7 +77,7 @@
     #periodLockBtn.is-locked:hover{background:var(--amber);color:#fff}
     #periodLockBtn.is-unlocked{background:var(--control-bg);color:var(--muted);border-color:var(--line)}
     #periodLockBtn.is-unlocked:hover{background:var(--hover-bg);color:var(--brand);border-color:var(--brand)}
-    .lock-btn-text-short,.ann-btn-text-short,.pwd-btn-text-short,.logout-btn-text-short,.tutorial-btn-text-short{display:none}
+    .lock-btn-text-short,.ann-btn-text-short,.pwd-btn-text-short,.logout-btn-text-short,.tutorial-btn-text-short,.logs-btn-text-short{display:none}
     .tutorial-modal-body{padding:20px;display:flex;flex-direction:column;max-height:85vh;box-sizing:border-box}
     .tutorial-nav-pills{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
     .tutorial-pill-btn{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:0 12px;font-size:12px;font-weight:800;height:30px;min-height:30px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;flex-shrink:0}
@@ -154,7 +154,7 @@
     @media(max-width:1360px){.workspace-head p{display:none}}
     @media(max-width:1120px){.topbar-repo-url{display:none}}
     @media(max-width:980px){.workspace-head{align-items:center}.revision-card{display:none}.topbar-opensource{display:none}}
-    @media(max-width:768px){:root{--name-width:58px;--total-width:38px;--project-width:46px}.topbar{height:42px;padding:0 8px}.topbar-opensource{display:none!important}.mobile-opensource{display:flex;align-items:center;justify-content:center;padding:2px 4px 6px;margin-bottom:2px}.mobile-opensource a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--brand);text-decoration:none;font-size:11px;font-weight:750;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-opensource svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto}.brand{gap:5px;font-size:13px}.brand-mark{width:22px;height:22px;border-radius:7px;font-size:11px}.brand small{display:none}.user-cluster{gap:4px;align-items:center}.user-pill{padding:2px 5px;font-size:11px;max-width:65px;overflow:hidden;text-overflow:ellipsis}.topbar .btn{min-height:26px;height:26px;padding:0 5px;font-size:11px;border-radius:7px;white-space:nowrap;flex-shrink:0}.ann-btn-text-full{display:none}.ann-btn-text-short{display:inline}#announcementBtn{min-width:28px;padding:0 5px;position:relative}.pwd-btn-text-full{display:none}.pwd-btn-text-short{display:inline}.logout-btn-text-full{display:none}.logout-btn-text-short{display:inline}.lock-btn-text-full{display:none}.lock-btn-text-short{display:inline}main{padding:6px 6px 18px}.workspace-head{display:none}.toolbar{position:sticky;top:46px;padding:5px 7px;gap:5px;border-radius:10px;margin-bottom:7px;flex-direction:column;align-items:stretch}.toolbar-main{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:wrap}.toolbar-main .field-inline{flex:1;min-width:68px}.toolbar-main .field-inline label{display:none}.toolbar-main .select{height:30px;min-height:30px;padding:0 18px 0 6px;font-size:12px;font-weight:800;border-radius:8px}.toolbar-main #periodSelect{max-width:130px;font-size:11px;padding:0 16px 0 6px}.toolbar-main #newPeriodBtn,.toolbar-main #periodLockBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #periodSettingsBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;border-radius:8px}.toolbar-main .segmented{height:30px;padding:2px;border-radius:8px;gap:2px}.toolbar-main .segmented button{height:26px;min-height:26px;padding:0 6px;font-size:11px;font-weight:800;border-radius:6px}.toolbar-main #structureBtn{height:30px;min-height:30px;padding:0 7px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #classBackupBtn,.toolbar-main #seatingBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #saveButton{height:30px;min-height:30px;padding:0 9px;font-size:12px;font-weight:900;white-space:nowrap;border-radius:8px}.toolbar-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}.toolbar-status{flex:1;min-width:0;font-size:10px;gap:4px}.status-dot{width:6px;height:6px}.toolbar-status #statusText{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toolbar-sub-actions{display:flex;align-items:center;gap:6px}.toolbar-sub-actions .toggle{font-size:10px;gap:3px}.toolbar-sub-actions .toggle input{width:13px;height:13px}.toolbar-sub-actions #refreshButton{height:24px;min-height:24px;padding:0 6px;font-size:10px;border-radius:6px}.table-meta{min-height:28px;height:auto;padding:4px 8px;font-size:10px;flex-wrap:wrap;gap:4px 8px}.table-meta-left{width:100%;justify-content:space-between;gap:6px}.sort-badge{font-size:10px;padding:2px 6px 2px 8px;max-width:100%}.sort-badge-desc{max-width:180px}.adv-sort-modal{padding:14px 12px}.adv-sort-row{flex-wrap:wrap;gap:6px;padding:8px}.adv-sort-priority{width:100%;font-size:11px;color:var(--muted)}.adv-sort-field-select{flex:1 1 54%;min-width:100px;height:32px;min-height:32px;font-size:11px}.adv-sort-dir-select{flex:1 1 36%;min-width:85px;height:32px;min-height:32px;font-size:11px}.adv-sort-row-actions{width:100%;justify-content:flex-end;gap:6px}.adv-sort-add-bar{flex-direction:column;align-items:flex-start;gap:6px}.adv-sort-footer{flex-direction:column-reverse;gap:8px}.adv-sort-footer .btn{width:100%}.adv-sort-footer-right{width:100%;display:flex;gap:6px}.adv-sort-footer-right .btn{flex:1}.legend{gap:6px}.legend i{width:6px;height:6px}.table-scroll{max-height:calc(100vh - 142px);min-height:200px;-webkit-overflow-scrolling:touch}.score-table th{height:34px!important;padding:0!important}.th-sort-btn{padding:1px;gap:1px;flex-direction:column;justify-content:center;line-height:1}.th-label{font-size:10px;line-height:1.1;max-width:44px;text-align:center}.th-sort-icon{font-size:8px;line-height:1}.th-sort-btn:not(.is-sorted) .th-sort-icon{opacity:.35;font-size:7px}.name-cell{padding:3px 2px!important}.name-main{font-size:11px;font-weight:850;text-align:center;line-height:1.2}.group-chip{font-size:8px;padding:1px 3px;margin:1px auto 0;max-width:52px;display:block;text-align:center}.score-button{height:38px;min-height:38px;padding:2px 1px;gap:1px}.score-button.draft-cell:after{top:2px;right:2px;width:4px;height:4px}.cell-text{font-size:9px;line-height:1.1;max-width:44px;text-align:center}.cell-text.placeholder{font-size:8px;opacity:.5}.cell-score{font-size:10px;font-weight:850;line-height:1.1;justify-content:center;gap:0}.cell-warning{font-size:7px}.total-cell{font-size:11px!important;font-weight:900;padding:2px!important}.group-total-cell{font-size:10px!important;font-weight:850;padding:2px!important}.editor{display:block}.editor-panel{position:absolute;top:12px;left:50%;right:auto;bottom:auto;width:calc(100vw - 20px);max-width:390px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:14px 12px;opacity:0;transform:translate(-50%,-12px);transition:.2s ease}.editor.open .editor-panel{opacity:1;transform:translate(-50%,0)}.editor textarea{min-height:72px;height:76px;margin:8px 0 6px;padding:8px 10px;font-size:13px}.preview-card{padding:6px 9px;margin-bottom:8px}.preview-score{font-size:18px}.editor-nav,.editor-actions{gap:6px}.editor-actions{margin-top:8px}.editor-nav .btn,.editor-actions .btn{min-height:32px;height:32px;font-size:12px}.editor-title h2{font-size:16px}.editor-title p{font-size:11px}.conflict-values{grid-template-columns:1fr}.entity-row{grid-template-columns:36px 1fr;padding:6px 8px}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start}.ann-modal-body{padding:14px 12px;max-height:85vh}.ann-modal-scroll{max-height:calc(85vh - 120px);margin:10px 0 12px;gap:10px}.ann-dialog-footer{flex-direction:column;align-items:stretch;gap:10px}.ann-dialog-footer .btn{width:100%}.ann-notice-card{padding:10px 12px}.ann-notice-text{font-size:12px}.ann-log-item{padding:10px 12px}.tutorial-btn-text-full{display:none}.tutorial-btn-text-short{display:inline}#tutorialBtn{padding:0 5px}.tutorial-modal-body{padding:14px 12px;max-height:85vh}.tutorial-scroll{max-height:calc(85vh - 140px);margin:8px 0 12px;gap:10px}.tutorial-card{padding:10px 12px;border-radius:12px}.tutorial-card-title{font-size:13px}.tutorial-nav-pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 8px;margin-bottom:8px}.tutorial-pill-btn{padding:0 9px;font-size:11px;height:27px;min-height:27px}.tutorial-list{font-size:11px;padding-left:16px;line-height:1.55}.tutorial-dialog-footer .btn{width:100%}.a11y-preset-grid{grid-template-columns:1fr}.a11y-modal-body{padding:12px 10px;max-height:90vh}.a11y-scroll-content{max-height:calc(90vh - 210px)}.a11y-btn-text-full{display:none}.a11y-btn-text-short{display:inline}#a11yBtn{padding:0 5px}.backup-btn-text-full{display:none}.backup-btn-text-short{display:inline}.unsaved-full{display:none}.unsaved-short{display:inline}.alert-pill{padding:1px 6px;font-size:10px}}
+    @media(max-width:768px){:root{--name-width:58px;--total-width:38px;--project-width:46px}.topbar{height:42px;padding:0 8px}.topbar-opensource{display:none!important}.mobile-opensource{display:flex;align-items:center;justify-content:center;padding:2px 4px 6px;margin-bottom:2px}.mobile-opensource a{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--brand);text-decoration:none;font-size:11px;font-weight:750;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-opensource svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto}.brand{gap:5px;font-size:13px}.brand-mark{width:22px;height:22px;border-radius:7px;font-size:11px}.brand small{display:none}.user-cluster{gap:4px;align-items:center}.user-pill{padding:2px 5px;font-size:11px;max-width:65px;overflow:hidden;text-overflow:ellipsis}.topbar .btn{min-height:26px;height:26px;padding:0 5px;font-size:11px;border-radius:7px;white-space:nowrap;flex-shrink:0}.ann-btn-text-full{display:none}.ann-btn-text-short{display:inline}#announcementBtn{min-width:28px;padding:0 5px;position:relative}.pwd-btn-text-full{display:none}.pwd-btn-text-short{display:inline}.logs-btn-text-full{display:none}.logs-btn-text-short{display:inline}.logout-btn-text-full{display:none}.logout-btn-text-short{display:inline}.lock-btn-text-full{display:none}.lock-btn-text-short{display:inline}main{padding:6px 6px 18px}.workspace-head{display:none}.toolbar{position:sticky;top:46px;padding:5px 7px;gap:5px;border-radius:10px;margin-bottom:7px;flex-direction:column;align-items:stretch}.toolbar-main{display:flex;align-items:center;gap:4px;width:100%;flex-wrap:wrap}.toolbar-main .field-inline{flex:1;min-width:68px}.toolbar-main .field-inline label{display:none}.toolbar-main .select{height:30px;min-height:30px;padding:0 18px 0 6px;font-size:12px;font-weight:800;border-radius:8px}.toolbar-main #periodSelect{max-width:130px;font-size:11px;padding:0 16px 0 6px}.toolbar-main #newPeriodBtn,.toolbar-main #periodLockBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #periodSettingsBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;border-radius:8px}.toolbar-main .segmented{height:30px;padding:2px;border-radius:8px;gap:2px}.toolbar-main .segmented button{height:26px;min-height:26px;padding:0 6px;font-size:11px;font-weight:800;border-radius:6px}.toolbar-main #structureBtn{height:30px;min-height:30px;padding:0 7px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #classBackupBtn,.toolbar-main #seatingBtn{height:30px;min-height:30px;padding:0 6px;font-size:11px;white-space:nowrap;border-radius:8px}.toolbar-main #saveButton{height:30px;min-height:30px;padding:0 9px;font-size:12px;font-weight:900;white-space:nowrap;border-radius:8px}.toolbar-sub{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}.toolbar-status{flex:1;min-width:0;font-size:10px;gap:4px}.status-dot{width:6px;height:6px}.toolbar-status #statusText{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toolbar-sub-actions{display:flex;align-items:center;gap:6px}.toolbar-sub-actions .toggle{font-size:10px;gap:3px}.toolbar-sub-actions .toggle input{width:13px;height:13px}.toolbar-sub-actions #refreshButton{height:24px;min-height:24px;padding:0 6px;font-size:10px;border-radius:6px}.table-meta{min-height:28px;height:auto;padding:4px 8px;font-size:10px;flex-wrap:wrap;gap:4px 8px}.table-meta-left{width:100%;justify-content:space-between;gap:6px}.sort-badge{font-size:10px;padding:2px 6px 2px 8px;max-width:100%}.sort-badge-desc{max-width:180px}.adv-sort-modal{padding:14px 12px}.adv-sort-row{flex-wrap:wrap;gap:6px;padding:8px}.adv-sort-priority{width:100%;font-size:11px;color:var(--muted)}.adv-sort-field-select{flex:1 1 54%;min-width:100px;height:32px;min-height:32px;font-size:11px}.adv-sort-dir-select{flex:1 1 36%;min-width:85px;height:32px;min-height:32px;font-size:11px}.adv-sort-row-actions{width:100%;justify-content:flex-end;gap:6px}.adv-sort-add-bar{flex-direction:column;align-items:flex-start;gap:6px}.adv-sort-footer{flex-direction:column-reverse;gap:8px}.adv-sort-footer .btn{width:100%}.adv-sort-footer-right{width:100%;display:flex;gap:6px}.adv-sort-footer-right .btn{flex:1}.legend{gap:6px}.legend i{width:6px;height:6px}.table-scroll{max-height:calc(100vh - 142px);min-height:200px;-webkit-overflow-scrolling:touch}.score-table th{height:34px!important;padding:0!important}.th-sort-btn{padding:1px;gap:1px;flex-direction:column;justify-content:center;line-height:1}.th-label{font-size:10px;line-height:1.1;max-width:44px;text-align:center}.th-sort-icon{font-size:8px;line-height:1}.th-sort-btn:not(.is-sorted) .th-sort-icon{opacity:.35;font-size:7px}.name-cell{padding:3px 2px!important}.name-main{font-size:11px;font-weight:850;text-align:center;line-height:1.2}.group-chip{font-size:8px;padding:1px 3px;margin:1px auto 0;max-width:52px;display:block;text-align:center}.score-button{height:38px;min-height:38px;padding:2px 1px;gap:1px}.score-button.draft-cell:after{top:2px;right:2px;width:4px;height:4px}.cell-text{font-size:9px;line-height:1.1;max-width:44px;text-align:center}.cell-text.placeholder{font-size:8px;opacity:.5}.cell-score{font-size:10px;font-weight:850;line-height:1.1;justify-content:center;gap:0}.cell-warning{font-size:7px}.total-cell{font-size:11px!important;font-weight:900;padding:2px!important}.group-total-cell{font-size:10px!important;font-weight:850;padding:2px!important}.editor{display:block}.editor-panel{position:absolute;top:12px;left:50%;right:auto;bottom:auto;width:calc(100vw - 20px);max-width:390px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:14px 12px;opacity:0;transform:translate(-50%,-12px);transition:.2s ease}.editor.open .editor-panel{opacity:1;transform:translate(-50%,0)}.editor textarea{min-height:72px;height:76px;margin:8px 0 6px;padding:8px 10px;font-size:13px}.preview-card{padding:6px 9px;margin-bottom:8px}.preview-score{font-size:18px}.editor-nav,.editor-actions{gap:6px}.editor-actions{margin-top:8px}.editor-nav .btn,.editor-actions .btn{min-height:32px;height:32px;font-size:12px}.editor-title h2{font-size:16px}.editor-title p{font-size:11px}.conflict-values{grid-template-columns:1fr}.entity-row{grid-template-columns:36px 1fr;padding:6px 8px}.entity-row>div:nth-child(3){grid-column:2}.entity-row .row-actions{grid-column:2;justify-content:flex-start}.ann-modal-body{padding:14px 12px;max-height:85vh}.ann-modal-scroll{max-height:calc(85vh - 120px);margin:10px 0 12px;gap:10px}.ann-dialog-footer{flex-direction:column;align-items:stretch;gap:10px}.ann-dialog-footer .btn{width:100%}.ann-notice-card{padding:10px 12px}.ann-notice-text{font-size:12px}.ann-log-item{padding:10px 12px}.tutorial-btn-text-full{display:none}.tutorial-btn-text-short{display:inline}#tutorialBtn{padding:0 5px}.tutorial-modal-body{padding:14px 12px;max-height:85vh}.tutorial-scroll{max-height:calc(85vh - 140px);margin:8px 0 12px;gap:10px}.tutorial-card{padding:10px 12px;border-radius:12px}.tutorial-card-title{font-size:13px}.tutorial-nav-pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 8px;margin-bottom:8px}.tutorial-pill-btn{padding:0 9px;font-size:11px;height:27px;min-height:27px}.tutorial-list{font-size:11px;padding-left:16px;line-height:1.55}.tutorial-dialog-footer .btn{width:100%}.a11y-preset-grid{grid-template-columns:1fr}.a11y-modal-body{padding:12px 10px;max-height:90vh}.a11y-scroll-content{max-height:calc(90vh - 210px)}.a11y-btn-text-full{display:none}.a11y-btn-text-short{display:inline}#a11yBtn{padding:0 5px}.backup-btn-text-full{display:none}.backup-btn-text-short{display:inline}.unsaved-full{display:none}.unsaved-short{display:inline}.alert-pill{padding:1px 6px;font-size:10px}#loginLogsDialog .dialog-body{padding:14px 12px}}
     @media(max-width:480px){.user-pill{display:none}.brand span{font-size:12px}.app-ver{font-size:9px;margin-left:3px}}
     @media(max-width:390px){.user-cluster{gap:3px}.topbar .btn{padding:0 4px;font-size:10px}#announcementBtn{padding:0 4px}#tutorialBtn{padding:0 4px;font-size:10px}#a11yBtn{padding:0 4px;font-size:10px}#classBackupBtn{padding:0 4px;font-size:10px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.alert-pill,.btn.primary.has-unsaved{animation-duration:2.5s!important}}
@@ -427,6 +427,23 @@
     :root[data-theme="dark"] #seatingExportPrintBtn:hover:not(:disabled){background:#3b82f6;border-color:#60a5fa}
     @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #seatingExportPrintBtn{background:#2563eb;border-color:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.32)}:root:not([data-theme="light"]) #seatingExportPrintBtn:hover:not(:disabled){background:#3b82f6;border-color:#60a5fa}}
     #seatingPrintRoot{display:none}
+    .https-blocker{margin:0 0 10px;padding:12px 14px;border:1px solid var(--danger);border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:750;line-height:1.6}
+    .transport-banner{margin:0 0 10px;padding:8px 12px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft);color:var(--ink);font-size:12px;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .transport-banner-text{flex:1;min-width:200px;font-weight:700}
+    .transport-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .pwd-tools-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+    #loginLogsDialog{width:min(840px,calc(100vw - 24px));max-width:min(840px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden}
+    #loginLogsDialog .dialog-body{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+    .tlog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 12px}
+    .tlog-stat{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-header-bg);font-size:11px;line-height:1.5;min-width:0}
+    .tlog-stat strong{display:block;font-size:12px;color:var(--ink);margin-top:2px;word-break:break-word}
+    .tlog-table-wrap{max-height:290px;max-width:100%;min-width:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    .tlog-table{width:100%;border-collapse:collapse;font-size:11px;min-width:560px}
+    .tlog-table th,.tlog-table td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+    .tlog-table th{position:sticky;top:0;background:var(--panel-header-bg);color:var(--muted);font-weight:800;z-index:1}
+    .tlog-table tr:last-child td{border-bottom:0}
+    .tlog-badge{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;background:var(--brand-soft);color:var(--brand-dark)}
+    .tlog-badge.warn{background:var(--danger-soft);color:var(--danger)}
     @media print{
       body.seating-printing{height:100%!important;min-height:0!important;background:#fff!important;margin:0!important;padding:0!important;overflow:hidden!important}
       body.seating-printing>*:not(#seatingPrintRoot){display:none!important}
@@ -441,7 +458,7 @@
     <div class="topbar-left">
       <a href="/teacher.html" id="brandHomeLink" class="brand" title="返回教师积分台首页">
         <span class="brand-mark" aria-hidden="true">分</span>
-        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.20.0</span><small>Classroom ledger</small></span>
+        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.21.2</span><small>Classroom ledger</small></span>
       </a>
       <div class="topbar-opensource" aria-label="开源项目地址">
         <a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库">
@@ -450,7 +467,7 @@
         </a>
       </div>
     </div>
-    <div class="user-cluster"><span class="user-pill" id="userPill">正在验证…</span><button class="btn small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn small" id="announcementBtn" type="button" title="查看系统公告与更新记录" style="position:relative"><span class="ann-btn-text-full">公告</span><span class="ann-btn-text-short">公告</span><span class="badge-dot hidden" id="announcementBadge" aria-label="有新公告"></span></button><button class="btn small" id="tutorialBtn" type="button" title="查看教程与速查手册"><span class="tutorial-btn-text-full">教程</span><span class="tutorial-btn-text-short">教程</span></button><button class="btn small" id="a11yBtn" type="button" title="视觉无障碍与配色设置"><span class="a11y-btn-text-full">视觉无障碍</span><span class="a11y-btn-text-short">配色</span></button><button class="btn small" id="passwordBtn" type="button" title="修改教师密码"><span class="pwd-btn-text-full">修改密码</span><span class="pwd-btn-text-short">改密</span></button><button class="btn small" id="logoutButton" type="button" title="安全退出登录"><span class="logout-btn-text-full">退出登录</span><span class="logout-btn-text-short">退出</span></button></div>
+    <div class="user-cluster"><span class="user-pill" id="userPill">正在验证…</span><button class="btn small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn small" id="announcementBtn" type="button" title="查看系统公告与更新记录" style="position:relative"><span class="ann-btn-text-full">公告</span><span class="ann-btn-text-short">公告</span><span class="badge-dot hidden" id="announcementBadge" aria-label="有新公告"></span></button><button class="btn small" id="tutorialBtn" type="button" title="查看教程与速查手册"><span class="tutorial-btn-text-full">教程</span><span class="tutorial-btn-text-short">教程</span></button><button class="btn small" id="a11yBtn" type="button" title="视觉无障碍与配色设置"><span class="a11y-btn-text-full">视觉无障碍</span><span class="a11y-btn-text-short">配色</span></button><button class="btn small" id="loginLogsBtn" type="button" title="查看本人近期登录记录与连接安全"><span class="logs-btn-text-full">登录记录</span><span class="logs-btn-text-short">记录</span></button><button class="btn small" id="passwordBtn" type="button" title="修改教师密码"><span class="pwd-btn-text-full">修改密码</span><span class="pwd-btn-text-short">改密</span></button><button class="btn small" id="logoutButton" type="button" title="安全退出登录"><span class="logout-btn-text-full">退出登录</span><span class="logout-btn-text-short">退出</span></button></div>
   </header>
   <main>
     <div class="mobile-opensource" aria-label="开源项目地址">
@@ -458,6 +475,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg>
         <span>开源自由 · <span class="license-tag">MIT 协议</span>：github.com/mayunqing1230/Cloud-Score</span>
       </a>
+    </div>
+    <div class="https-blocker hidden" id="teacherHttpsRequiredBanner" role="alert"></div>
+    <div class="transport-banner hidden" id="transportNoticeBanner" role="status" aria-live="polite">
+      <div class="transport-banner-text" id="transportNoticeText"></div>
+      <div class="transport-banner-actions">
+        <button class="btn small" id="transportNoticeDetailsBtn" type="button">连接详情</button>
+        <button class="btn small" id="transportNoticeDismissBtn" type="button">收起</button>
+      </div>
     </div>
     <section class="workspace-head">
       <div><h1 id="pageTitle">教师积分台</h1><p id="pageSubtitle">选择班级后即可开始记录，未保存修改会自动在本地与云端暂存草稿，点击保存后正式入库。</p></div>
@@ -693,6 +718,7 @@
             <li><strong>状态小圆点</strong>：顶栏右侧圆点实时提示状态 —— <strong>灰色</strong>表示已同步或暂无变动；<strong>橙色闪烁</strong>表示本地有刚修改的分数尚未提交云端；<strong>绿色</strong>表示刚刚安全保存完毕。</li>
             <li><strong>自由调节列宽</strong>：鼠标拖动表头右侧竖线即可像 Excel 一样调整列宽（按住 <code>Shift</code> 拖动可同步调整全部评分项目，双击竖线自动贴合内容）；列窄时自动精简只显小计数字，有详细备注时显示英文句号 <code>.</code>（悬停看全文），仅保存在本机浏览器。</li>
             <li><strong>护眼模式</strong>：点击右上角【自动 / 浅色 / 深色】按钮，可在浅色白纸底、深色护眼黑夜底或跟随手机/电脑系统之间随心切换。</li>
+            <li><strong>登录记录与随机强密码</strong>：点击右上角【登录记录】可随时核对当前加密连接状态与您本人最近 30 条登录记录，排查异常登录；在【修改密码】弹窗中可一键点击【生成随机强密码】，系统会自动按学校密码规则生成达标密码并填入确认框，方便复制保存。</li>
           </ul>
           <div class="tutorial-tip">💡 <strong>温馨提示</strong>：每次打分后，请记得点击工具栏醒目闪烁的【保存】按钮（或按 <code>Ctrl+S</code>），分数将正式安全存入云端。</div>
         </section>
@@ -933,6 +959,11 @@
         <div class="modal-field">
           <label for="newPasswordInput">新密码 <span id="newPasswordHint">6–128 个字符</span></label>
           <input id="newPasswordInput" name="newPassword" type="password" minlength="6" maxlength="128" required autocomplete="new-password">
+          <div class="pwd-tools-row">
+            <button class="btn small" id="teacherGenPwdBtn" type="button">生成随机强密码</button>
+            <button class="btn small" id="teacherCopyPwdBtn" type="button">复制新密码</button>
+            <button class="btn small" id="teacherTogglePwdBtn" type="button">显示</button>
+          </div>
           <div id="passwordPolicyRules" class="hidden" style="margin-top:6px;font-size:11px;display:grid;gap:3px;padding:8px 10px;background:var(--panel-header-bg);border-radius:8px;border:1px solid var(--line)"></div>
         </div>
         <div class="modal-field"><label for="confirmPasswordInput">确认新密码</label><input id="confirmPasswordInput" name="confirmPassword" type="password" minlength="6" maxlength="128" required autocomplete="new-password"></div>
@@ -1554,6 +1585,30 @@
         <button class="btn primary" id="batchImportConfirmBtn" type="submit" disabled>确认导入 (0 人)</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="loginLogsDialog" aria-labelledby="loginLogsDialogTitle">
+    <div class="dialog-body">
+      <div class="editor-title">
+        <div style="min-width:0;flex:1">
+          <h2 id="loginLogsDialogTitle">近期登录记录与连接安全</h2>
+          <p style="margin:0;color:var(--muted);font-size:12px">展示当前浏览器连接协议及您本人最近 30 条成功登录记录，便于核查异常登录。</p>
+        </div>
+        <button class="close-btn" id="loginLogsCloseBtn" type="button" aria-label="关闭登录记录" style="flex:0 0 auto">×</button>
+      </div>
+      <div class="tlog-grid" id="teacherRealtimeTransportBox">
+        <div class="tlog-stat">正在检测当前连接协议…</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">
+        TLS、HTTP 与边缘节点取自服务端权威请求上下文；ECH 与后量子密钥交换取自同源 /cdn-cgi/trace（零第三方外链）。
+      </div>
+      <div class="tlog-table-wrap" id="teacherLoginLogsBox">
+        <div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">正在加载登录记录…</div>
+      </div>
+      <div class="dialog-footer" style="margin-top:14px">
+        <button class="btn" id="refreshTeacherLoginLogsBtn" type="button">刷新记录</button>
+        <button class="btn primary" id="loginLogsDoneBtn" type="button">关闭</button>
+      </div>
+    </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div id="seatingPrintRoot" aria-hidden="true"><img id="seatingPrintImg" alt="座位表打印图"></div>
@@ -5573,6 +5628,9 @@
 
     function openPasswordModal(isInitialPrompt = false) {
       els.passwordForm.reset();
+      if ($("newPasswordInput")) $("newPasswordInput").type = "password";
+      if ($("confirmPasswordInput")) $("confirmPasswordInput").type = "password";
+      if ($("teacherTogglePwdBtn")) $("teacherTogglePwdBtn").textContent = "显示";
       els.passwordError.textContent = "";
       els.passwordError.classList.add("hidden");
       const isInitial = isInitialPrompt || state.session?.initialPasswordChanged === false;
@@ -6060,9 +6118,10 @@
     }
 
     async function initialize() {
+      if (!enforceTeacherHttpsGuard()) return;
       try {
         if (isLocalDemo) {
-          state.session = { role: "teacher", username: "demo-teacher", csrf: "demo", classes: [{ id: "class-a", name: "示范班" }], initialPasswordChanged: true, passwordPolicy: { enabled: false, minLength: 8, requireUppercase: false, requireLowercase: false, requireNumber: false, requireSpecial: false, promptMode: "reminder" } };
+          state.session = { role: "teacher", username: "demo-teacher", csrf: "demo", classes: [{ id: "class-a", name: "示范班" }], initialPasswordChanged: true, passwordPolicy: { enabled: false, minLength: 8, requireUppercase: false, requireLowercase: false, requireNumber: false, requireSpecial: false, promptMode: "reminder" }, transport: { tlsVersion: "local", tlsCipher: null, httpProtocol: "local", colo: null, isLocal: true, isHttps: false }, transportNotice: { warnNonTls13: true, warnNonHttp3: false, warnNoEch: false, warnNoPq: false } };
         } else {
           const result = await api("/api/auth/session");
           state.session = result.body.data;
@@ -6072,6 +6131,8 @@
           }
         }
         els.userPill.textContent = state.session.username;
+        evaluateAndRenderTeacherTransportBanner();
+        refreshTeacherClientTraceAsync();
         purgeLegacyAdvSortStorage();
         loadA11yConfig();
         populateClassSelect(state.session.classes || []);
@@ -7679,6 +7740,7 @@
         els.cloudDraftDialog, els.quickGroupDialog, els.groupMembersDialog, els.randomGroupColorDialog,
         $("newSeatingChartDialog"), $("seatingHistoryDialog"), $("seatingSeatEditDialog"),
         $("seatingExportDialog"), $("seatingWatermarkVerifyDialog"), $("batchImportStudentsDialog"),
+        $("loginLogsDialog"),
       ].some((d) => Boolean(d?.open));
     }
     $("useServerAll").addEventListener("click",()=>{state.conflicts.forEach(conflict=>{if(!conflict.resolved)resolveConflict(conflict,false);});renderConflicts();});
@@ -13270,6 +13332,351 @@
       const fileInput = $("seatingWmFileInput");
       if (fileInput) fileInput.value = "";
       runSeatingWatermarkVerifyFile(pastedFile, "已从剪贴板粘贴图片");
+    });
+
+    // ==================== v1.21.0 教师端非 HTTPS 守卫、4 项传输提示聚合横幅、登录记录与随机强密码 ====================
+    let teacherClientTrace = null;
+    let teacherTransportBannerDismissed = false;
+
+    function isTeacherLocalHostName(hostname) {
+      const host = String(hostname || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+      return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    }
+
+    function getTeacherLocationProtocol() {
+      if (typeof location !== "undefined" && typeof location.protocol === "string" && location.protocol) {
+        return location.protocol.toLowerCase();
+      }
+      if (typeof location !== "undefined" && typeof location.origin === "string" && location.origin) {
+        try { return new URL(location.origin).protocol.toLowerCase(); } catch {}
+      }
+      if (typeof location !== "undefined" && typeof location.href === "string" && location.href) {
+        try { return new URL(location.href).protocol.toLowerCase(); } catch {}
+      }
+      return "https:";
+    }
+
+    function enforceTeacherHttpsGuard() {
+      if (isLocalDemo) return true;
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isTeacherLocalHostName(host)) return true;
+      const proto = getTeacherLocationProtocol();
+      if (proto === "http:") {
+        try {
+          const targetHost = location.host || host;
+          const targetUrl = `https://${targetHost}${location.pathname || "/"}${location.search || ""}${location.hash || ""}`;
+          if (typeof location.replace === "function") location.replace(targetUrl);
+        } catch {}
+      }
+      const afterProto = getTeacherLocationProtocol();
+      const insecureContext = typeof window !== "undefined" && window.isSecureContext === false;
+      if (afterProto !== "https:" || insecureContext) {
+        const banner = $("teacherHttpsRequiredBanner");
+        if (banner) {
+          banner.textContent = "检测到当前处于非 HTTPS 明文连接或非安全浏览器上下文，为保护教师账号与学生积分数据安全，已阻止工作台加载。请改用 https:// 加密地址重新访问。";
+          banner.classList.remove("hidden");
+        }
+        showEmpty("非加密连接已阻止", "请通过 https:// 加密地址重新访问本系统。");
+        setStatus("error", "非加密连接已阻止");
+        return false;
+      }
+      return true;
+    }
+
+    function parseTeacherCloudflareTrace(text) {
+      if (typeof text !== "string" || !text.trim()) return null;
+      const map = Object.create(null);
+      for (const line of text.split(/\r?\n/)) {
+        const idx = line.indexOf("=");
+        if (idx <= 0) continue;
+        const k = line.slice(0, idx).trim().toLowerCase();
+        const v = line.slice(idx + 1).trim();
+        if (k && v) map[k] = v;
+      }
+      const rawSni = String(map.sni || "").toLowerCase();
+      const ech = rawSni === "encrypted" || rawSni === "plaintext" ? rawSni : null;
+      const rawKex = String(map.kex || "").trim();
+      const kex = /^[A-Za-z0-9_-]{2,40}$/.test(rawKex) ? rawKex : null;
+      const rawHttp = String(map.http || "").toLowerCase();
+      const http = rawHttp === "http/3" || rawHttp === "http/2" || rawHttp === "http/1.1" ? rawHttp : null;
+      const tls = typeof map.tls === "string" && map.tls ? map.tls : null;
+      const colo = typeof map.colo === "string" && map.colo ? map.colo : null;
+      if (!ech && !kex && !http && !tls) return null;
+      return { ech, kex, http, tls, colo };
+    }
+
+    function isTeacherPostQuantumKex(kex) {
+      return typeof kex === "string" && /(?:mlkem|kyber)/i.test(kex);
+    }
+
+    async function fetchTeacherClientTrace() {
+      if (isLocalDemo) return null;
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isTeacherLocalHostName(host) || getTeacherLocationProtocol() !== "https:") return null;
+      if (typeof fetch !== "function") return null;
+      try {
+        const res = await fetch("/cdn-cgi/trace", { credentials: "omit", cache: "no-store" });
+        if (!res.ok) return null;
+        const parsed = parseTeacherCloudflareTrace(await res.text());
+        if (parsed) teacherClientTrace = parsed;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function evaluateTeacherTransportWarnings(transport, notice, trace) {
+      if (isLocalDemo) return [];
+      const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+      if (!host || isTeacherLocalHostName(host) || transport?.isLocal) return [];
+      const cfg = notice || { warnNonTls13: true, warnNonHttp3: false, warnNoEch: false, warnNoPq: false };
+      const warnings = [];
+      const tlsVer = String(transport?.tlsVersion || trace?.tls || "");
+      if (cfg.warnNonTls13 && tlsVer && tlsVer !== "TLSv1.3" && tlsVer !== "local") {
+        warnings.push(`未使用 TLS 1.3（当前 ${tlsVer}）`);
+      }
+      const httpProto = String(transport?.httpProtocol || trace?.http || "");
+      if (cfg.warnNonHttp3 && httpProto && httpProto.toLowerCase() !== "http/3" && httpProto.toLowerCase() !== "local") {
+        warnings.push(`未使用 HTTP/3（当前 ${httpProto}）`);
+      }
+      if (cfg.warnNoEch && trace && trace.ech !== "encrypted") {
+        warnings.push(`未启用 ECH 加密 SNI（当前 ${trace.ech || "未知"}）`);
+      }
+      if (cfg.warnNoPq && trace && !isTeacherPostQuantumKex(trace.kex)) {
+        warnings.push(`未使用后量子密钥交换（当前 ${trace.kex || "未检测到"}）`);
+      }
+      return warnings;
+    }
+
+    function evaluateAndRenderTeacherTransportBanner() {
+      const banner = $("transportNoticeBanner");
+      const textEl = $("transportNoticeText");
+      if (!banner || !textEl) return;
+      if (teacherTransportBannerDismissed || isLocalDemo) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const warnings = evaluateTeacherTransportWarnings(state.session?.transport, state.session?.transportNotice, teacherClientTrace);
+      if (!warnings.length) {
+        banner.classList.add("hidden");
+        return;
+      }
+      textEl.textContent = `当前连接安全提示：${warnings.join("；")}。建议升级浏览器或联系管理员排查。`;
+      banner.classList.remove("hidden");
+    }
+
+    async function refreshTeacherClientTraceAsync() {
+      const parsed = await fetchTeacherClientTrace();
+      if (parsed) {
+        evaluateAndRenderTeacherTransportBanner();
+        if ($("loginLogsDialog")?.open) renderTeacherRealtimeTransport(state.session?.transport, parsed);
+      }
+    }
+
+    function renderTeacherRealtimeTransport(serverTransport, trace) {
+      const box = $("teacherRealtimeTransportBox");
+      if (!box) return;
+      box.replaceChildren();
+      const srv = serverTransport || state.session?.transport || {};
+      const isLocal = Boolean(isLocalDemo || srv.isLocal || isTeacherLocalHostName(location?.hostname));
+      const tlsVal = isLocal ? "本地演示/开发" : (srv.tlsVersion || trace?.tls || "未知");
+      const httpVal = isLocal ? "本地演示/开发" : (srv.httpProtocol || trace?.http || "未知");
+      const echVal = isLocal
+        ? "本地跳过"
+        : (trace?.ech === "encrypted" ? "已启用 (encrypted)" : trace?.ech === "plaintext" ? "未启用 (plaintext)" : "未检测到");
+      const pqVal = isLocal
+        ? "本地跳过"
+        : (trace?.kex ? (isTeacherPostQuantumKex(trace.kex) ? `已启用 (${trace.kex})` : `传统 (${trace.kex})`) : "未检测到");
+      const coloVal = srv.colo || trace?.colo || (isLocal ? "本地" : "—");
+      const cards = [
+        { label: "TLS 版本（服务端）", value: tlsVal, warn: !isLocal && tlsVal !== "TLSv1.3" && tlsVal !== "未知" },
+        { label: "HTTP 协议（服务端）", value: httpVal, warn: false },
+        { label: "ECH 加密 SNI（trace）", value: echVal, warn: false },
+        { label: "后量子加密（trace）", value: pqVal, warn: false },
+        { label: "边缘节点", value: coloVal, warn: false },
+      ];
+      for (const c of cards) {
+        const card = node("div", "tlog-stat");
+        const k = node("div", "", c.label);
+        k.style.color = "var(--muted)";
+        const v = node("strong", "", c.value);
+        if (c.warn) v.style.color = "var(--danger)";
+        card.append(k, v);
+        box.append(card);
+      }
+    }
+
+    function renderTeacherLoginLogsTable(logs) {
+      const box = $("teacherLoginLogsBox");
+      if (!box) return;
+      box.replaceChildren();
+      if (!Array.isArray(logs) || !logs.length) {
+        const empty = node("div", "", "暂无本人近期登录记录。");
+        empty.style.cssText = "padding:24px;text-align:center;color:var(--muted);font-size:12px";
+        box.append(empty);
+        return;
+      }
+      const table = node("table", "tlog-table");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["登录时间", "方式", "来源 IP / 节点", "TLS", "HTTP", "ECH", "后量子", "浏览器与系统"].forEach((h) => {
+        headRow.append(node("th", "", h));
+      });
+      thead.append(headRow);
+      const tbody = document.createElement("tbody");
+      for (const item of logs) {
+        const tr = document.createElement("tr");
+        const isWeakTls = Boolean(item.tlsVersion && item.tlsVersion !== "TLSv1.3" && item.tlsVersion !== "local");
+        tr.append(node("td", "", formatTime(item.time)));
+        const methodTd = document.createElement("td");
+        methodTd.append(node("span", "tlog-badge", item.authMethod === "password" ? "常规密码" : String(item.authMethod || "密码")));
+        tr.append(methodTd);
+        tr.append(node("td", "", `${item.ip || "—"}${item.colo ? ` / ${item.colo}` : ""}`));
+        const tlsTd = document.createElement("td");
+        if (isWeakTls) tlsTd.append(node("span", "tlog-badge warn", item.tlsVersion));
+        else tlsTd.textContent = item.tlsVersion || "—";
+        tr.append(tlsTd);
+        tr.append(node("td", "", item.httpProtocol || "—"));
+        tr.append(node("td", "", item.ech === "encrypted" ? "已启用" : item.ech === "plaintext" ? "明文" : "—"));
+        tr.append(node("td", "", item.kex ? (isTeacherPostQuantumKex(item.kex) ? `PQ (${item.kex})` : item.kex) : "—"));
+        const uaTd = node("td", "", `${item.browser || "未知"} / ${item.os || "未知"}`);
+        if (item.ua) uaTd.title = item.ua;
+        tr.append(uaTd);
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      box.append(table);
+    }
+
+    async function loadTeacherLoginLogs() {
+      const box = $("teacherLoginLogsBox");
+      if (isLocalDemo) {
+        renderTeacherRealtimeTransport(state.session?.transport, null);
+        renderTeacherLoginLogsTable([
+          { time: new Date().toISOString(), authMethod: "password", ip: "127.0.0.1", colo: "DEMO", tlsVersion: "local", httpProtocol: "local", ech: null, kex: null, browser: "本地演示浏览器", os: "本机系统", ua: "Local Demo" },
+        ]);
+        return;
+      }
+      if (box) {
+        box.replaceChildren();
+        const loading = node("div", "", "正在加载登录记录…");
+        loading.style.cssText = "padding:20px;text-align:center;color:var(--muted);font-size:12px";
+        box.append(loading);
+      }
+      try {
+        const [res, trace] = await Promise.all([
+          api("/api/auth/login-logs"),
+          teacherClientTrace ? Promise.resolve(teacherClientTrace) : fetchTeacherClientTrace(),
+        ]);
+        const data = res.body?.data || {};
+        if (data.transport && state.session) state.session.transport = data.transport;
+        if (data.transportNotice && state.session) state.session.transportNotice = data.transportNotice;
+        renderTeacherRealtimeTransport(data.transport || state.session?.transport, trace || teacherClientTrace);
+        renderTeacherLoginLogsTable(Array.isArray(data.logs) ? data.logs : []);
+        evaluateAndRenderTeacherTransportBanner();
+      } catch (err) {
+        if (box) {
+          box.replaceChildren();
+          const errEl = node("div", "", `加载登录记录失败：${err.message}`);
+          errEl.style.cssText = "padding:20px;text-align:center;color:var(--danger);font-size:12px";
+          box.append(errEl);
+        }
+      }
+    }
+
+    async function openTeacherLoginLogsDialog() {
+      const dlg = $("loginLogsDialog");
+      if (!dlg) return;
+      dlg.showModal();
+      dlg.scrollTop = 0;
+      dlg.scrollLeft = 0;
+      await loadTeacherLoginLogs();
+    }
+
+    function teacherRandomIntUnbiased(max) {
+      const limit = Math.floor(Number(max));
+      if (!Number.isFinite(limit) || limit <= 1) return 0;
+      const maxUint = 0xFFFFFFFF;
+      const bound = maxUint - ((maxUint + 1) % limit);
+      const buf = new Uint32Array(1);
+      while (true) {
+        crypto.getRandomValues(buf);
+        if (buf[0] <= bound) return buf[0] % limit;
+      }
+    }
+
+    function generateTeacherPolicyStrongPassword(policy) {
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const digits = "23456789";
+      const specials = "!@#$%^&*-_=+?";
+      const cfg = policy && typeof policy === "object" ? policy : {};
+      const requiredSets = [];
+      if (!cfg.enabled || cfg.requireUppercase) requiredSets.push(upper);
+      if (!cfg.enabled || cfg.requireLowercase) requiredSets.push(lower);
+      if (!cfg.enabled || cfg.requireNumber) requiredSets.push(digits);
+      if (!cfg.enabled || cfg.requireSpecial) requiredSets.push(specials);
+      if (!requiredSets.length) requiredSets.push(upper, lower, digits, specials);
+      const minLen = cfg.enabled ? Math.max(6, Math.min(32, Number(cfg.minLength || 8))) : 12;
+      const targetLen = Math.max(12, minLen, requiredSets.length);
+      const pool = requiredSets.join("");
+      const chars = requiredSets.map((s) => s[teacherRandomIntUnbiased(s.length)]);
+      while (chars.length < targetLen) {
+        chars.push(pool[teacherRandomIntUnbiased(pool.length)]);
+      }
+      for (let i = chars.length - 1; i > 0; i -= 1) {
+        const j = teacherRandomIntUnbiased(i + 1);
+        const tmp = chars[i];
+        chars[i] = chars[j];
+        chars[j] = tmp;
+      }
+      return chars.join("");
+    }
+
+    $("loginLogsBtn")?.addEventListener("click", openTeacherLoginLogsDialog);
+    $("loginLogsCloseBtn")?.addEventListener("click", () => $("loginLogsDialog")?.close());
+    $("loginLogsDoneBtn")?.addEventListener("click", () => $("loginLogsDialog")?.close());
+    $("refreshTeacherLoginLogsBtn")?.addEventListener("click", loadTeacherLoginLogs);
+    $("loginLogsDialog")?.addEventListener("click", (e) => {
+      if (e.target === $("loginLogsDialog")) $("loginLogsDialog").close();
+    });
+    $("transportNoticeDetailsBtn")?.addEventListener("click", openTeacherLoginLogsDialog);
+    $("transportNoticeDismissBtn")?.addEventListener("click", () => {
+      teacherTransportBannerDismissed = true;
+      $("transportNoticeBanner")?.classList.add("hidden");
+    });
+
+    $("teacherTogglePwdBtn")?.addEventListener("click", () => {
+      const nInput = $("newPasswordInput");
+      const cInput = $("confirmPasswordInput");
+      const btnEl = $("teacherTogglePwdBtn");
+      if (!nInput || !cInput) return;
+      const showing = nInput.type === "text";
+      nInput.type = showing ? "password" : "text";
+      cInput.type = showing ? "password" : "text";
+      if (btnEl) btnEl.textContent = showing ? "显示" : "隐藏";
+    });
+    $("teacherGenPwdBtn")?.addEventListener("click", () => {
+      const pwd = generateTeacherPolicyStrongPassword(state.session?.passwordPolicy);
+      const nInput = $("newPasswordInput");
+      const cInput = $("confirmPasswordInput");
+      if (nInput) { nInput.value = pwd; nInput.type = "text"; }
+      if (cInput) { cInput.value = pwd; cInput.type = "text"; }
+      if ($("teacherTogglePwdBtn")) $("teacherTogglePwdBtn").textContent = "隐藏";
+      updatePasswordRulesCheck(pwd);
+      toast("已生成合规随机强密码并填入确认框，请记得复制保存");
+    });
+    $("teacherCopyPwdBtn")?.addEventListener("click", async () => {
+      const val = $("newPasswordInput")?.value || "";
+      if (!val) return toast("请先输入或生成新密码");
+      try {
+        if (navigator?.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(val);
+          toast("已复制新密码到剪贴板");
+          return;
+        }
+      } catch {}
+      toast("当前浏览器未授权自动复制，请手动选中复制");
     });
 
     initialize();
