@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4UcF0WyzplMcCwfbZI4TgfNzPScqZ+8jCde3DZaaTsY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rzoHQXyu2v7vSz2DsHPtUUcyOGDHMhkrNK8f6h6zHcE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>教师积分台 · Cloud Score</title>
   <style>
@@ -458,7 +458,7 @@
     <div class="topbar-left">
       <a href="/teacher.html" id="brandHomeLink" class="brand" title="返回教师积分台首页">
         <span class="brand-mark" aria-hidden="true">分</span>
-        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.21.2</span><small>Classroom ledger</small></span>
+        <span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.22.0</span><small>Classroom ledger</small></span>
       </a>
       <div class="topbar-opensource" aria-label="开源项目地址">
         <a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库">
@@ -763,7 +763,7 @@
           <ul class="tutorial-list">
             <li><strong>适用场景</strong>：毕业年级（初三/高三）学生毕业离校，或新学年全班大换届。</li>
             <li><strong>保留规则，清空全员</strong>：一键原子清空全班学生花名册与各期次个人历史得分，<strong>完整保留您精心设计的全部评分项目、期次规则与小组结构</strong>，开学直接输入新一届学生名字即可继续使用。</li>
-            <li><strong>三重防误触安全锁</strong>：该操作配备三重最高防线 —— <strong>① 强制 10 秒冷静倒计时</strong>（防下意识点击） → <strong>② 动态随机心算算术题</strong>（如 <code>18 + 7 = ?</code>，防误操作） → <strong>③ 浏览器原生最终确认</strong>，彻底杜绝误触。</li>
+            <li><strong>四重防误触安全锁</strong>：该操作配备四重安全防线 —— <strong>① 强制 10 秒冷静倒计时</strong>（防下意识点击） → <strong>② 动态随机心算算术题</strong>（如 <code>18 + 7 = ?</code>，防误操作） → <strong>③ 本人当前登录密码二次验证</strong>（连续输错 5 次将自动退出登录） → <strong>④ 浏览器原生最终确认</strong>，彻底杜绝误触与他人代操作。</li>
           </ul>
           <div class="tutorial-tip warn">⚠️ <strong>极其注意</strong>：毕业清空学生不可逆，请仅在学生毕业离校或新学年换届交接时执行。</div>
         </section>
@@ -783,8 +783,8 @@
           <ul class="tutorial-list">
             <li><strong>什么是备份与快照？</strong>：相当于给班级数据加上“保险箱”和“时光机”，随时把全班学生花名册、全部期次得分和评分维度安全打包或在云端定格，防数据丢失、防手滑误删、方便换设备或学期末留档备查。</li>
             <li><strong>功能一：下载备份文件（平时定期留档）</strong>：点击工具栏【班级设置】旁的【备份与快照】→【下载本班备份】，即可导出当前班级的专属 <code>.csbak</code> 备份文件，文件名自动标记班级和您的教师账号。备份文件具备专业防篡改安全校验，在电脑外部无法用记事本随意篡改分数，且严格绑定当前班级，防止跨班串用或伪造假成绩。建议每月或期末定期下载一份保存到电脑或 U 盘。</li>
-            <li><strong>功能二：上传备份文件（误删换机还原）</strong>：换了新电脑、换了浏览器或不小心误清空了数据时，在【备份与快照】弹窗中点击【选择 .csbak 覆盖当前班级】。系统会自动对比当前数据与目标备份的差异，并提供 10 秒冷静倒计时和心算验证防误操作，确认后即可完整还原全班数据。</li>
-            <li><strong>功能三：云端时光机快照（随时随地存档）</strong>：在毕业换届、大规模修改积分前，可随时点击【+ 拍摄新快照】，系统会在云端牢牢记住当前班级状态（最多保存 10 份）。遇到问题可随时点击【回滚】，一键穿越还原到历史时间点。</li>
+            <li><strong>功能二：上传备份文件（误删换机还原）</strong>：换了新电脑、换了浏览器或不小心误清空了数据时，在【备份与快照】弹窗中点击【选择 .csbak 覆盖当前班级】。系统会自动对比当前数据与目标备份的差异，并提供 10 秒冷静倒计时、心算验证与本人当前登录密码二次验证防误操作，确认后即可完整还原全班数据。</li>
+            <li><strong>功能三：云端时光机快照（随时随地存档）</strong>：在毕业换届、大规模修改积分前，可随时点击【+ 拍摄新快照】，系统会在云端牢牢记住当前班级状态（最多保存 10 份）。遇到问题可随时点击【回滚】，通过倒计时、心算与本人密码验证后一键还原到历史时间点。</li>
             <li><strong>功能四：自动安全防线（紧急后悔药）</strong>：无论是上传备份覆盖还是回滚快照，系统都会在执行覆盖前<strong>全自动在云端拍摄一张「覆盖前自动紧急备份快照」</strong>！哪怕手滑选错了文件，也能在快照列表中找到它一键恢复撤销。</li>
             <li><strong>独立隔离无冲突</strong>：班级备份与快照严格限定在您当前管理的班级内部，绝不影响其他班级与任课教师；系统管理员拥有全校最高级别的系统级备份支持。</li>
           </ul>
@@ -1119,6 +1119,12 @@
         <div id="classRestoreAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
       </div>
 
+      <div id="classRestorePwdBox" style="margin-bottom:14px">
+        <label style="display:block;font-size:12px;font-weight:850;margin-bottom:6px" for="classRestorePwdInput">当前登录密码二次验证：</label>
+        <input id="classRestorePwdInput" type="password" autocomplete="current-password" placeholder="请输入当前登录密码确认覆盖" style="width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;box-sizing:border-box" disabled>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">验证本人登录密码，连续输错 5 次将自动退出登录。</div>
+      </div>
+
       <div class="modal-actions">
         <button class="btn" id="classRestoreCancelBtn" type="button">取消</button>
         <button class="btn danger" id="classRestoreConfirmBtn" type="button" disabled>确认覆盖当前班级数据</button>
@@ -1196,6 +1202,11 @@
           <input id="purgeAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
         </div>
         <div id="purgeAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
+      </div>
+      <div id="purgeTeacherPwdBox" style="margin-bottom:14px">
+        <label style="display:block;font-size:12px;font-weight:850;margin-bottom:6px" for="purgeTeacherPwdInput">当前登录密码二次验证：</label>
+        <input id="purgeTeacherPwdInput" type="password" autocomplete="current-password" placeholder="请输入当前登录密码确认清空" style="width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;box-sizing:border-box" disabled>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">验证本人登录密码，连续输错 5 次将自动退出登录。</div>
       </div>
       <div class="dialog-footer" style="display:flex;justify-content:flex-end;gap:8px">
         <button class="btn" id="purgeCancelBtn" type="button">取消</button>
@@ -1632,7 +1643,7 @@
     const state = { session:null, classData:null, etag:"", scope:"student", groupViewMode:(safeStorageGet("cloud-score:group-view-mode")==="groups-only"?"groups-only":"with-students"), groupMemberSort:null, drafts:new Map(), draftStructureRevision:null, positions:[], activeIndex:0, editor:null, conflicts:[], saving:false, lastSaveAttempt:0, structureTab:"student", batchGrouping:false, batchGroupEdits:new Map(), sort:{column:null, direction:null}, announcement:null, advSort:{active:false, rules:[]}, currentPeriodId:null, summaryMode:"period", a11yConfig:null, snapshotsList:[], snapshotsCurrent:null, colWidths:{desktop:{},mobile:{}}, colNodesMap:new Map() };
     const isLocalDemo = ["localhost","127.0.0.1","::1","[::1]"].includes(location.hostname) && new URLSearchParams(location.search).get("demo") === "1";
     const pinyinCollator = new Intl.Collator("zh-Hans-CN", { numeric: true, sensitivity: "base" });
-    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), groupViewModeSegmented:$("groupViewModeSegmented"), groupOnlyTab:$("groupOnlyTab"), groupWithStudentsTab:$("groupWithStudentsTab"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupHonorWrap:$("groupHonorWrap"), groupHonorToggle:$("groupHonorToggle"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), structureTopActions:$("structureTopActions"), sortStudentsAzBtn:$("sortStudentsAzBtn"), batchImportStudentsBtn:$("batchImportStudentsBtn"), toggleBatchGroupBtn:$("toggleBatchGroupBtn"), openRandomGroupColorBtn:$("openRandomGroupColorBtn"), batchGroupBar:$("batchGroupBar"), batchGroupCount:$("batchGroupCount"), batchGroupCancelBtn:$("batchGroupCancelBtn"), batchGroupSaveBtn:$("batchGroupSaveBtn"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeClearGroupHonorCheck:$("purgeClearGroupHonorCheck"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), cloudDraftLocalWarn:$("cloudDraftLocalWarn"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), quickGroupDialog:$("quickGroupDialog"), quickGroupTitle:$("quickGroupTitle"), quickGroupSubTitle:$("quickGroupSubTitle"), quickGroupDraftWarn:$("quickGroupDraftWarn"), quickGroupOptions:$("quickGroupOptions"), quickGroupCloseBtn:$("quickGroupCloseBtn"), quickGroupCancelBtn:$("quickGroupCancelBtn"), quickGroupSubmitBtn:$("quickGroupSubmitBtn"), groupMembersDialog:$("groupMembersDialog"), groupMembersTitle:$("groupMembersTitle"), groupMembersSubTitle:$("groupMembersSubTitle"), groupMembersList:$("groupMembersList"), groupMembersCount:$("groupMembersCount"), groupMembersCloseBtn:$("groupMembersCloseBtn"), groupMembersCancelBtn:$("groupMembersCancelBtn"), groupMembersSubmitBtn:$("groupMembersSubmitBtn"), randomGroupColorDialog:$("randomGroupColorDialog"), randomGroupColorTitle:$("randomGroupColorTitle"), randomGroupColorList:$("randomGroupColorList"), randomColorAllBtn:$("randomColorAllBtn"), randomColorFillBtn:$("randomColorFillBtn"), randomColorClearBtn:$("randomColorClearBtn"), randomGroupColorCloseBtn:$("randomGroupColorCloseBtn"), randomGroupColorCancelBtn:$("randomGroupColorCancelBtn"), randomGroupColorApplyBtn:$("randomGroupColorApplyBtn"), toast:$("toast") };
+    const els = { userPill:$("userPill"), themeBtn:$("themeBtn"), themeIcon:$("themeIcon"), announcementBtn:$("announcementBtn"), announcementBadge:$("announcementBadge"), announcementDialog:$("announcementDialog"), announcementCloseBtn:$("announcementCloseBtn"), announcementNoticeSection:$("announcementNoticeSection"), announcementNoticeText:$("announcementNoticeText"), announcementChangelogSection:$("announcementChangelogSection"), announcementChangelogList:$("announcementChangelogList"), dontShowAgainCheck:$("dontShowAgainCheck"), closeAnnouncementBtn:$("closeAnnouncementBtn"), tutorialBtn:$("tutorialBtn"), tutorialDialog:$("tutorialDialog"), tutorialCloseBtn:$("tutorialCloseBtn"), closeTutorialBtn:$("closeTutorialBtn"), a11yBtn:$("a11yBtn"), a11yDialog:$("a11yDialog"), a11yCloseBtn:$("a11yCloseBtn"), closeA11yBtn:$("closeA11yBtn"), resetA11yBtn:$("resetA11yBtn"), a11yPresetGrid:$("a11yPresetGrid"), a11yPosColor:$("a11yPosColor"), a11yPosColorVal:$("a11yPosColorVal"), a11yNegColor:$("a11yNegColor"), a11yNegColorVal:$("a11yNegColorVal"), a11yDraftColor:$("a11yDraftColor"), a11yDraftColorVal:$("a11yDraftColorVal"), a11yHighlightNegBg:$("a11yHighlightNegBg"), a11yPreviewPos:$("a11yPreviewPos"), a11yPreviewNeg:$("a11yPreviewNeg"), a11yPreviewDraftScore:$("a11yPreviewDraftScore"), a11yPreviewNegCell:$("a11yPreviewNegCell"), a11yPreviewDraftCell:$("a11yPreviewDraftCell"), a11yPreviewDraftDot:$("a11yPreviewDraftDot"), a11yPreviewTotal:$("a11yPreviewTotal"), advSortBtn:$("advSortBtn"), sortBadgeWrap:$("sortBadgeWrap"), advSortDialog:$("advSortDialog"), advSortCloseBtn:$("advSortCloseBtn"), advSortList:$("advSortList"), addAdvSortRuleBtn:$("addAdvSortRuleBtn"), advSortHint:$("advSortHint"), resetAdvSortBtn:$("resetAdvSortBtn"), cancelAdvSortBtn:$("cancelAdvSortBtn"), applyAdvSortBtn:$("applyAdvSortBtn"), classSelect:$("classSelect"), periodSelect:$("periodSelect"), newPeriodBtn:$("newPeriodBtn"), periodLockBtn:$("periodLockBtn"), periodSettingsBtn:$("periodSettingsBtn"), scopeSegmented:$("scopeSegmented"), groupViewModeSegmented:$("groupViewModeSegmented"), groupOnlyTab:$("groupOnlyTab"), groupWithStudentsTab:$("groupWithStudentsTab"), summaryModeSegmented:$("summaryModeSegmented"), summaryPeriodTab:$("summaryPeriodTab"), summaryProjectTab:$("summaryProjectTab"), groupHonorWrap:$("groupHonorWrap"), groupHonorToggle:$("groupHonorToggle"), groupTotalWrap:$("groupTotalWrap"), studentTab:$("studentTab"), groupTab:$("groupTab"), statusDot:$("statusDot"), statusText:$("statusText"), refreshButton:$("refreshButton"), saveButton:$("saveButton"), dirtyCount:$("dirtyCount"), groupTotalToggle:$("groupTotalToggle"), notice:$("notice"), emptyState:$("emptyState"), tableCard:$("tableCard"), tableScroll:$("tableScroll"), scoreTable:$("scoreTable"), resetColWidthsBtn:$("resetColWidthsBtn"), colResizeGuide:$("colResizeGuide"), colResizeBadge:$("colResizeBadge"), tableSummary:$("tableSummary"), revisionValue:$("revisionValue"), updatedValue:$("updatedValue"), pageTitle:$("pageTitle"), cellEditor:$("cellEditor"), editorHeading:$("editorHeading"), editorContext:$("editorContext"), scoreInput:$("scoreInput"), scorePreview:$("scorePreview"), parserHint:$("parserHint"), conflictDialog:$("conflictDialog"), conflictTitle:$("conflictTitle"), conflictDescription:$("conflictDescription"), conflictList:$("conflictList"), passwordDialog:$("passwordDialog"), passwordForm:$("passwordForm"), passwordError:$("passwordError"), initialPasswordNotice:$("initialPasswordNotice"), passwordPolicyRules:$("passwordPolicyRules"), newPasswordHint:$("newPasswordHint"), passwordCancel:$("passwordCancel"), passwordSubmit:$("passwordSubmit"), structureDialog:$("structureDialog"), structureTabs:$("structureTabs"), structureList:$("structureList"), structureCountInfo:$("structureCountInfo"), structureTopActions:$("structureTopActions"), sortStudentsAzBtn:$("sortStudentsAzBtn"), batchImportStudentsBtn:$("batchImportStudentsBtn"), toggleBatchGroupBtn:$("toggleBatchGroupBtn"), openRandomGroupColorBtn:$("openRandomGroupColorBtn"), batchGroupBar:$("batchGroupBar"), batchGroupCount:$("batchGroupCount"), batchGroupCancelBtn:$("batchGroupCancelBtn"), batchGroupSaveBtn:$("batchGroupSaveBtn"), addEntityBtn:$("addEntityBtn"), tabStudent:$("tabStudent"), tabProject:$("tabProject"), tabGroup:$("tabGroup"), classBackupBtn:$("classBackupBtn"), classBackupDialog:$("classBackupDialog"), classBackupClose:$("classBackupClose"), structureTop:$("structureTop"), structureDangerZone:$("structureDangerZone"), backupPanel:$("backupPanel"), exportClassBackupBtn:$("exportClassBackupBtn"), importClassBackupFile:$("importClassBackupFile"), importClassBackupBtn:$("importClassBackupBtn"), classSnapshotsQuotaInfo:$("classSnapshotsQuotaInfo"), createClassSnapshotBtn:$("createClassSnapshotBtn"), classSnapshotsList:$("classSnapshotsList"), createClassSnapshotDialog:$("createClassSnapshotDialog"), createClassSnapshotForm:$("createClassSnapshotForm"), createClassSnapshotNoteInput:$("createClassSnapshotNoteInput"), createClassSnapshotCancel:$("createClassSnapshotCancel"), createClassSnapshotSubmit:$("createClassSnapshotSubmit"), editClassSnapshotDialog:$("editClassSnapshotDialog"), editClassSnapshotForm:$("editClassSnapshotForm"), editClassSnapshotNoteInput:$("editClassSnapshotNoteInput"), editClassSnapshotCancel:$("editClassSnapshotCancel"), editClassSnapshotSubmit:$("editClassSnapshotSubmit"), classRestoreConfirmDialog:$("classRestoreConfirmDialog"), classRestoreConfirmTitle:$("classRestoreConfirmTitle"), classRestoreConfirmDesc:$("classRestoreConfirmDesc"), classRestoreConfirmClose:$("classRestoreConfirmClose"), classRestoreDiffTbody:$("classRestoreDiffTbody"), classRestoreCountdownBox:$("classRestoreCountdownBox"), classRestoreTimerCount:$("classRestoreTimerCount"), classRestoreRefreshMathBtn:$("classRestoreRefreshMathBtn"), classRestoreMathQuestion:$("classRestoreMathQuestion"), classRestoreAnswerInput:$("classRestoreAnswerInput"), classRestoreAnswerHint:$("classRestoreAnswerHint"), classRestorePwdBox:$("classRestorePwdBox"), classRestorePwdInput:$("classRestorePwdInput"), classRestoreCancelBtn:$("classRestoreCancelBtn"), classRestoreConfirmBtn:$("classRestoreConfirmBtn"), entityDialog:$("entityDialog"), entityForm:$("entityForm"), entityFormTitle:$("entityFormTitle"), entityFormDesc:$("entityFormDesc"), entityFormFields:$("entityFormFields"), entityFormError:$("entityFormError"), newPeriodDialog:$("newPeriodDialog"), newPeriodForm:$("newPeriodForm"), newPeriodCloseBtn:$("newPeriodCloseBtn"), newPeriodNameInput:$("newPeriodNameInput"), newPeriodStartInput:$("newPeriodStartInput"), newPeriodEndInput:$("newPeriodEndInput"), newPeriodNoteInput:$("newPeriodNoteInput"), newPeriodError:$("newPeriodError"), newPeriodCancelBtn:$("newPeriodCancelBtn"), newPeriodSubmitBtn:$("newPeriodSubmitBtn"), periodSettingsDialog:$("periodSettingsDialog"), periodSettingsForm:$("periodSettingsForm"), periodSettingsCloseBtn:$("periodSettingsCloseBtn"), editPeriodNameInput:$("editPeriodNameInput"), editPeriodStartInput:$("editPeriodStartInput"), editPeriodEndInput:$("editPeriodEndInput"), editPeriodNoteInput:$("editPeriodNoteInput"), periodSettingsError:$("periodSettingsError"), lockPeriodSettingBtn:$("lockPeriodSettingBtn"), deletePeriodBtn:$("deletePeriodBtn"), archivePeriodBtn:$("archivePeriodBtn"), periodSettingsCancelBtn:$("periodSettingsCancelBtn"), periodSettingsSubmitBtn:$("periodSettingsSubmitBtn"), openPurgeStudentsBtn:$("openPurgeStudentsBtn"), purgeStudentsDialog:$("purgeStudentsDialog"), purgeStudentsClose:$("purgeStudentsClose"), purgeClearGroupHonorCheck:$("purgeClearGroupHonorCheck"), purgeCountdownBox:$("purgeCountdownBox"), purgeTimerCount:$("purgeTimerCount"), purgeChallengeBox:$("purgeChallengeBox"), purgeRefreshMathBtn:$("purgeRefreshMathBtn"), purgeMathQuestion:$("purgeMathQuestion"), purgeAnswerInput:$("purgeAnswerInput"), purgeAnswerHint:$("purgeAnswerHint"), purgeTeacherPwdBox:$("purgeTeacherPwdBox"), purgeTeacherPwdInput:$("purgeTeacherPwdInput"), purgeCancelBtn:$("purgeCancelBtn"), purgeConfirmBtn:$("purgeConfirmBtn"), cloudDraftDialog:$("cloudDraftDialog"), cloudDraftCloseBtn:$("cloudDraftCloseBtn"), cloudDraftTimeText:$("cloudDraftTimeText"), cloudDraftCountText:$("cloudDraftCountText"), cloudDraftLocalWarn:$("cloudDraftLocalWarn"), discardCloudDraftBtn:$("discardCloudDraftBtn"), cancelCloudDraftBtn:$("cancelCloudDraftBtn"), restoreCloudDraftBtn:$("restoreCloudDraftBtn"), quickGroupDialog:$("quickGroupDialog"), quickGroupTitle:$("quickGroupTitle"), quickGroupSubTitle:$("quickGroupSubTitle"), quickGroupDraftWarn:$("quickGroupDraftWarn"), quickGroupOptions:$("quickGroupOptions"), quickGroupCloseBtn:$("quickGroupCloseBtn"), quickGroupCancelBtn:$("quickGroupCancelBtn"), quickGroupSubmitBtn:$("quickGroupSubmitBtn"), groupMembersDialog:$("groupMembersDialog"), groupMembersTitle:$("groupMembersTitle"), groupMembersSubTitle:$("groupMembersSubTitle"), groupMembersList:$("groupMembersList"), groupMembersCount:$("groupMembersCount"), groupMembersCloseBtn:$("groupMembersCloseBtn"), groupMembersCancelBtn:$("groupMembersCancelBtn"), groupMembersSubmitBtn:$("groupMembersSubmitBtn"), randomGroupColorDialog:$("randomGroupColorDialog"), randomGroupColorTitle:$("randomGroupColorTitle"), randomGroupColorList:$("randomGroupColorList"), randomColorAllBtn:$("randomColorAllBtn"), randomColorFillBtn:$("randomColorFillBtn"), randomColorClearBtn:$("randomColorClearBtn"), randomGroupColorCloseBtn:$("randomGroupColorCloseBtn"), randomGroupColorCancelBtn:$("randomGroupColorCancelBtn"), randomGroupColorApplyBtn:$("randomGroupColorApplyBtn"), toast:$("toast") };
     let entitySubmitCallback = null;
     let modalDraftRules = [];
     let activeEditingSnapshotId = null;
@@ -1683,7 +1694,15 @@
     }
     let toastTimer=0; function toast(text){ clearTimeout(toastTimer); els.toast.textContent=text; els.toast.classList.add("show"); toastTimer=setTimeout(()=>els.toast.classList.remove("show"),2200); }
     function apiError(data,status){ const error=new Error(data?.error?.message||`请求失败（${status}）`); error.status=status; error.code=data?.error?.code; error.details=data?.error?.details; return error; }
-    async function api(path,options={}) { const headers={Accept:"application/json",...(options.headers||{})}; if(options.body!==undefined){headers["Content-Type"]="application/json"; options.body=JSON.stringify(options.body);} const response=await fetch(path,{credentials:"same-origin",...options,headers}); let data; try{data=await response.json();}catch{data={ok:false,error:{message:"服务器返回了无法识别的响应。"}};} if(!response.ok){if(response.status===401 && !isLocalDemo) location.replace("/login.html"); if(response.status===403 && data?.error?.code==="PASSWORD_CHANGE_REQUIRED" && !isLocalDemo){if(state.session){state.session.initialPasswordChanged=false; state.session.passwordPolicy={...(state.session.passwordPolicy||{}), promptMode:"mandatory"};} if(els.passwordDialog && !els.passwordDialog.open) openPasswordModal(true);} throw apiError(data,response.status);} return {body:data,etag:response.headers.get("ETag")||data.etag||""}; }
+    function clearUnloadGuardsForAuthRedirect() {
+      clearTimeout(cloudDraftDebounceTimer);
+      cloudDraftDebounceTimer = null;
+      clearTimeout(cloudDraftThrottleTimer);
+      cloudDraftThrottleTimer = null;
+      state.drafts.clear();
+      if (typeof seatingState !== "undefined" && seatingState) seatingState.dirty = false;
+    }
+    async function api(path,options={}) { const headers={Accept:"application/json",...(options.headers||{})}; if(options.body!==undefined){headers["Content-Type"]="application/json"; options.body=JSON.stringify(options.body);} const response=await fetch(path,{credentials:"same-origin",...options,headers}); let data; try{data=await response.json();}catch{data={ok:false,error:{message:"服务器返回了无法识别的响应。"}};} if(!response.ok){if(response.status===401 && !isLocalDemo){clearUnloadGuardsForAuthRedirect(); location.replace("/login.html");} if(response.status===403 && data?.error?.code==="PASSWORD_CHANGE_REQUIRED" && !isLocalDemo){if(state.session){state.session.initialPasswordChanged=false; state.session.passwordPolicy={...(state.session.passwordPolicy||{}), promptMode:"mandatory"};} if(els.passwordDialog && !els.passwordDialog.open) openPasswordModal(true);} throw apiError(data,response.status);} return {body:data,etag:response.headers.get("ETag")||data.etag||""}; }
     function activePeriodId() {
       if (state.currentPeriodId && state.currentPeriodId !== "__summary__") {
         if (state.classData?.periods?.some(p => p.id === state.currentPeriodId)) {
@@ -4889,7 +4908,7 @@
       state.classData.updatedAt = stamp;
     }
 
-    async function patchStructure(operationOrList, successMessage, { preserveValidDrafts = false } = {}) {
+    async function patchStructure(operationOrList, successMessage, { preserveValidDrafts = false, extraBody = null } = {}) {
       if (!state.classData) return;
       const operations = Array.isArray(operationOrList) ? operationOrList : [operationOrList];
       if (!operations.length) return;
@@ -4905,10 +4924,16 @@
           if (els.structureDialog?.open) renderStructureDialog();
           return;
         }
+        const requestBody = {
+          mutationId: mutationId(),
+          baseRevision: state.classData.revision,
+          operations,
+          ...(extraBody && typeof extraBody === "object" ? extraBody : {}),
+        };
         const result = await api(`/api/classes/${encodeURIComponent(state.classData.classId)}/structure`, {
           method: "PATCH",
           headers: { "If-Match": state.etag, "X-CSRF-Token": state.session.csrf },
-          body: { mutationId: mutationId(), baseRevision: state.classData.revision, operations },
+          body: requestBody,
         });
         state.classData = result.body.data.class;
         state.etag = result.etag || result.body.etag;
@@ -7003,20 +7028,26 @@
       if (!els.purgeAnswerInput || !els.purgeConfirmBtn) return;
       const val = parseInt(els.purgeAnswerInput.value, 10);
       const isUnlocked = !els.purgeAnswerInput.disabled;
-      if (isUnlocked && !isNaN(val) && val === purgeTargetAnswer) {
+      const pwdReady = isLocalDemo || !els.purgeTeacherPwdInput || String(els.purgeTeacherPwdInput.value || "").length > 0;
+      if (isUnlocked && !isNaN(val) && val === purgeTargetAnswer && pwdReady) {
         els.purgeConfirmBtn.disabled = false;
         if (els.purgeAnswerHint) {
-          els.purgeAnswerHint.textContent = "✅ 计算正确！危险操作按键已点亮。";
+          els.purgeAnswerHint.textContent = isLocalDemo ? "✅ 计算正确！危险操作按键已点亮。" : "计算正确且已输入密码，危险操作按键已点亮。";
           els.purgeAnswerHint.style.color = "var(--brand)";
         }
       } else {
         els.purgeConfirmBtn.disabled = true;
         if (els.purgeAnswerHint) {
           if (isUnlocked) {
-            els.purgeAnswerHint.textContent = isNaN(val) ? "请输入计算题结果以解锁确认按键。" : "❌ 计算结果不正确，请重新计算。";
-            els.purgeAnswerHint.style.color = isNaN(val) ? "var(--muted)" : "var(--danger)";
+            if (!isNaN(val) && val === purgeTargetAnswer && !pwdReady) {
+              els.purgeAnswerHint.textContent = "计算正确，请在下方输入当前登录密码以解锁确认按键。";
+              els.purgeAnswerHint.style.color = "var(--muted)";
+            } else {
+              els.purgeAnswerHint.textContent = isNaN(val) ? "请输入计算题结果以解锁确认按键。" : "❌ 计算结果不正确，请重新计算。";
+              els.purgeAnswerHint.style.color = isNaN(val) ? "var(--muted)" : "var(--danger)";
+            }
           } else {
-            els.purgeAnswerHint.textContent = "10秒倒计时结束后解锁输入，算对后点亮确认按键。";
+            els.purgeAnswerHint.textContent = isLocalDemo ? "10秒倒计时结束后解锁输入，算对后点亮确认按键。" : "10秒倒计时结束后解锁输入，算对并输入当前密码后点亮确认按键。";
             els.purgeAnswerHint.style.color = "var(--muted)";
           }
         }
@@ -7036,6 +7067,11 @@
       if (els.purgeClearGroupHonorCheck) els.purgeClearGroupHonorCheck.checked = true;
       const clearSeatCheck = $("purgeClearSeatingHistoryCheck");
       if (clearSeatCheck) clearSeatCheck.checked = true;
+      if (els.purgeTeacherPwdBox) els.purgeTeacherPwdBox.classList.toggle("hidden", isLocalDemo);
+      if (els.purgeTeacherPwdInput) {
+        els.purgeTeacherPwdInput.value = "";
+        els.purgeTeacherPwdInput.disabled = true;
+      }
       els.purgeAnswerInput.disabled = true;
       els.purgeConfirmBtn.disabled = true;
       generatePurgeMathChallenge();
@@ -7050,9 +7086,10 @@
         if (remainingSec <= 0) {
           clearInterval(purgeCountdownTimer);
           purgeCountdownTimer = null;
-          els.purgeCountdownBox.textContent = "🔓 倒计时结束，请在下方解答验证算式";
+          els.purgeCountdownBox.textContent = isLocalDemo ? "🔓 倒计时结束，请在下方解答验证算式" : "🔓 倒计时结束，请在下方解答验证算式并输入当前登录密码";
           els.purgeCountdownBox.style.color = "var(--brand)";
           els.purgeAnswerInput.disabled = false;
+          if (els.purgeTeacherPwdInput && !isLocalDemo) els.purgeTeacherPwdInput.disabled = false;
           els.purgeAnswerInput.focus();
           checkPurgeAnswer();
         } else {
@@ -7068,6 +7105,7 @@
         clearInterval(purgeCountdownTimer);
         purgeCountdownTimer = null;
       }
+      if (els.purgeTeacherPwdInput) els.purgeTeacherPwdInput.value = "";
       els.purgeStudentsDialog?.close();
     }
 
@@ -7083,6 +7121,7 @@
           clearInterval(purgeCountdownTimer);
           purgeCountdownTimer = null;
         }
+        if (els.purgeTeacherPwdInput) els.purgeTeacherPwdInput.value = "";
       });
     }
     if (els.purgeStudentsClose) els.purgeStudentsClose.addEventListener("click", closePurgeModal);
@@ -7094,6 +7133,7 @@
       });
     }
     if (els.purgeAnswerInput) els.purgeAnswerInput.addEventListener("input", checkPurgeAnswer);
+    if (els.purgeTeacherPwdInput) els.purgeTeacherPwdInput.addEventListener("input", checkPurgeAnswer);
 
     if (els.purgeConfirmBtn) {
       els.purgeConfirmBtn.addEventListener("click", async () => {
@@ -7157,15 +7197,27 @@
             if (typeof syncSeatingWithClassData === "function") syncSeatingWithClassData({ resetDirty: true });
             return;
           }
+          const currentPassword = String(els.purgeTeacherPwdInput?.value || "");
+          if (!currentPassword) {
+            toast("请输入当前登录密码后再执行毕业清空。");
+            els.purgeTeacherPwdInput?.focus();
+            return;
+          }
           await patchStructure(
             { type: "class.purgeStudents", clearGroupHonor, clearSeatingHistory },
-            clearGroupHonor ? "全班学生、个人积分及小组共同荣誉已清空！" : "全班学生及个人历史积分已全部清空！"
+            clearGroupHonor ? "全班学生、个人积分及小组共同荣誉已清空！" : "全班学生及个人历史积分已全部清空！",
+            { extraBody: { currentPassword } }
           );
+          if (els.purgeTeacherPwdInput) els.purgeTeacherPwdInput.value = "";
           clearAffectedLocalDrafts();
           closePurgeModal();
           renderTable();
           if (typeof syncSeatingWithClassData === "function") syncSeatingWithClassData({ resetDirty: true });
         } catch (err) {
+          if (err?.code === "INVALID_PASSWORD" && els.purgeTeacherPwdInput) {
+            els.purgeTeacherPwdInput.value = "";
+            els.purgeTeacherPwdInput.focus();
+          }
           toast(err.message);
         } finally {
           purgeConfirmBusy = false;
@@ -7255,6 +7307,7 @@
           headers: { Accept: "application/octet-stream" },
         });
         if (resp.status === 401) {
+          clearUnloadGuardsForAuthRedirect();
           location.replace("/login.html");
           return;
         }
@@ -7470,20 +7523,24 @@
         classRestoreMathAnswer = a + b;
       }
       els.classRestoreAnswerInput.value = "";
-      els.classRestoreAnswerHint.textContent = "10秒倒计时结束后解锁输入，算对后点亮确认按键。";
+      els.classRestoreAnswerHint.textContent = isLocalDemo ? "10秒倒计时结束后解锁输入，算对后点亮确认按键。" : "10秒倒计时结束后解锁输入，算对并输入当前密码后点亮确认按键。";
       els.classRestoreAnswerHint.style.color = "var(--muted)";
     }
 
     function checkClassRestoreAnswer() {
       if (classRestoreCountdownTimer) return;
       const userVal = parseInt(els.classRestoreAnswerInput.value.trim(), 10);
-      if (userVal === classRestoreMathAnswer) {
+      const pwdReady = isLocalDemo || !els.classRestorePwdInput || String(els.classRestorePwdInput.value || "").length > 0;
+      if (userVal === classRestoreMathAnswer && pwdReady) {
         els.classRestoreConfirmBtn.disabled = false;
-        els.classRestoreAnswerHint.textContent = "✓ 计算正确，确认按键已解锁！";
+        els.classRestoreAnswerHint.textContent = isLocalDemo ? "✓ 计算正确，确认按键已解锁！" : "✓ 计算正确且已输入密码，确认按键已解锁！";
         els.classRestoreAnswerHint.style.color = "var(--brand-dark, #0d5f56)";
       } else {
         els.classRestoreConfirmBtn.disabled = true;
-        if (els.classRestoreAnswerInput.value.trim().length > 0) {
+        if (userVal === classRestoreMathAnswer && !pwdReady) {
+          els.classRestoreAnswerHint.textContent = "计算正确，请在下方输入当前登录密码以解锁确认按键。";
+          els.classRestoreAnswerHint.style.color = "var(--muted)";
+        } else if (els.classRestoreAnswerInput.value.trim().length > 0) {
           els.classRestoreAnswerHint.textContent = "✗ 计算结果不符，请重新计算。";
           els.classRestoreAnswerHint.style.color = "var(--danger)";
         } else {
@@ -7533,6 +7590,11 @@
         ? `即将回滚至快照【${data.snapshotNote || "历史快照"}】状态，当前班级数据将被覆盖。`
         : "即将使用所选本地 .csbak 备份全量覆盖当前班级数据。";
 
+      if (els.classRestorePwdBox) els.classRestorePwdBox.classList.toggle("hidden", isLocalDemo);
+      if (els.classRestorePwdInput) {
+        els.classRestorePwdInput.value = "";
+        els.classRestorePwdInput.disabled = true;
+      }
       els.classRestoreAnswerInput.disabled = true;
       els.classRestoreConfirmBtn.disabled = true;
       generateClassRestoreMathChallenge();
@@ -7547,9 +7609,10 @@
         if (remainingSec <= 0) {
           clearInterval(classRestoreCountdownTimer);
           classRestoreCountdownTimer = null;
-          els.classRestoreCountdownBox.textContent = "🔓 倒计时结束，请在下方解答验证算式以点亮确认按键";
+          els.classRestoreCountdownBox.textContent = isLocalDemo ? "🔓 倒计时结束，请在下方解答验证算式以点亮确认按键" : "🔓 倒计时结束，请在下方解答验证算式并输入当前登录密码";
           els.classRestoreCountdownBox.style.color = "var(--brand-dark, #0d5f56)";
           els.classRestoreAnswerInput.disabled = false;
+          if (els.classRestorePwdInput && !isLocalDemo) els.classRestorePwdInput.disabled = false;
           els.classRestoreAnswerInput.focus();
           checkClassRestoreAnswer();
         } else {
@@ -7566,6 +7629,7 @@
         clearInterval(classRestoreCountdownTimer);
         classRestoreCountdownTimer = null;
       }
+      if (els.classRestorePwdInput) els.classRestorePwdInput.value = "";
       pendingClassRestoreData = null;
       els.classRestoreConfirmDialog.close();
     }
@@ -7577,6 +7641,7 @@
           clearInterval(classRestoreCountdownTimer);
           classRestoreCountdownTimer = null;
         }
+        if (els.classRestorePwdInput) els.classRestorePwdInput.value = "";
         pendingClassRestoreData = null;
       });
     }
@@ -7589,12 +7654,20 @@
       });
     }
     if (els.classRestoreAnswerInput) els.classRestoreAnswerInput.addEventListener("input", checkClassRestoreAnswer);
+    if (els.classRestorePwdInput) els.classRestorePwdInput.addEventListener("input", checkClassRestoreAnswer);
 
     if (els.classRestoreConfirmBtn) {
       els.classRestoreConfirmBtn.addEventListener("click", async () => {
         if (!pendingClassRestoreData || classRestoreBusy) return;
         const classId = els.classSelect.value;
         if (!classId) return;
+
+        const currentPassword = String(els.classRestorePwdInput?.value || "");
+        if (!isLocalDemo && !currentPassword) {
+          toast("请输入当前登录密码后再执行覆盖操作。");
+          els.classRestorePwdInput?.focus();
+          return;
+        }
 
         const typeLabel = pendingClassRestoreData.type === "snapshot" ? "快照回滚" : "本地备份覆盖";
         if (!confirm(`【最终确认】\n\n确定要执行【${typeLabel}】吗？\n当前班级所有数据将被覆盖。\n系统已在后台自动为您抓取急救快照保底。确认继续？`)) {
@@ -7618,16 +7691,17 @@
             await api(`/api/classes/${encodeURIComponent(classId)}/snapshots/restore`, {
               method: "POST",
               headers: { "X-CSRF-Token": state.session.csrf },
-              body: { snapshotId: pendingClassRestoreData.snapshotId },
+              body: { snapshotId: pendingClassRestoreData.snapshotId, currentPassword },
             });
           } else {
             await api(`/api/classes/${encodeURIComponent(classId)}/backup/import`, {
               method: "POST",
               headers: { "X-CSRF-Token": state.session.csrf },
-              body: { envelope: pendingClassRestoreData.envelope },
+              body: { envelope: pendingClassRestoreData.envelope, currentPassword },
             });
           }
 
+          if (els.classRestorePwdInput) els.classRestorePwdInput.value = "";
           // 清理当前操作教师在本地与云端的草稿运行态
           resetCloudDraftRuntime(true);
           state.drafts.clear();
@@ -7644,6 +7718,10 @@
           toast("🎉 班级数据已成功恢复！");
           await loadClass(classId, { discard: true, resetPeriod: true });
         } catch (err) {
+          if (err?.code === "INVALID_PASSWORD" && els.classRestorePwdInput) {
+            els.classRestorePwdInput.value = "";
+            els.classRestorePwdInput.focus();
+          }
           toast("覆盖恢复失败：" + err.message);
         } finally {
           classRestoreBusy = false;

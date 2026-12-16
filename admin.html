@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MXmjL6lgkV7k5AaAEBFIFO+itZuNXWF/Lngl53vCaak='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rA5oo/HH/+nqLYi+PDyJD35rKLuZM4+00WYZWv933Cg='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='16'%20fill='%23176b61'%20stroke='%2329a091'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20fill='%23ffffff'%20font-size='36'%20font-weight='900'%20font-family='Microsoft%20YaHei,PingFang%20SC,Noto%20Sans%20SC,system-ui,sans-serif'%3E%E5%88%86%3C/text%3E%3C/svg%3E">
   <title>系统管理 · Cloud Score</title>
   <style>
@@ -121,6 +121,9 @@
     .sec-hint-box{padding:8px 10px;border-radius:9px;font-size:12px;line-height:1.5;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
     .sec-hint-box.is-warn{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
     .sec-hint-box.is-ok{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
+    .weak-admin-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border:1px solid var(--amber);background:var(--amber-soft);color:var(--ink);border-radius:12px;font-size:12px;line-height:1.55}
+    .weak-admin-banner-text{flex:1;min-width:220px}
+    .weak-admin-banner-text strong{color:var(--amber);display:block;margin-bottom:2px}
     #adminRecoveryPrintRoot{display:none}
     @media print{body.admin-recovery-printing>*:not(#adminRecoveryPrintRoot){display:none!important}body.admin-recovery-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}body.admin-recovery-printing #adminRecoveryPrintRoot{display:block!important;padding:8px 4px;color:#111;background:#fff;font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}.rec-print-title{font-size:20px;font-weight:900;margin:0 0 6px}.rec-print-meta{font-size:12px;color:#444;margin:0 0 14px;line-height:1.6}.rec-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.rec-print-item{border:1.5px solid #222;border-radius:8px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:800;letter-spacing:.06em;text-align:center}.rec-print-note{font-size:12px;color:#333;line-height:1.65;margin-top:14px;border-top:1px solid #ccc;padding-top:10px}}
     @media(max-width:850px){.snapshot-row{grid-template-columns:1fr auto;gap:8px}.snapshot-row.header{display:none}.snapshot-row>div:nth-child(2){grid-column:1/3}.snapshot-row>div:nth-child(3){grid-column:1/2}.snapshot-row .row-actions{grid-column:2/3}}
@@ -132,10 +135,11 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-left"><a href="/admin.html" id="adminBrandHomeLink" class="brand" title="返回系统管理首页"><span class="brand-mark" aria-hidden="true">管</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.21.2</span><small>System admin</small></span></a><div class="topbar-opensource" aria-label="开源项目地址"><a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg><span>开源自由 · <span class="license-tag">MIT 协议</span><span class="topbar-repo-url">：github.com/mayunqing1230/Cloud-Score</span></span></a></div></div><div class="user"><span class="user-pill" id="userPill">admin</span><button class="btn ghost small" id="adminVerifyWatermarkBtn" type="button" title="离线查验座位表图片与网页截屏暗水印">暗水印验证</button><button class="btn ghost small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn ghost small" id="logoutButton" type="button">退出</button></div></header>
+  <header class="topbar"><div class="topbar-left"><a href="/admin.html" id="adminBrandHomeLink" class="brand" title="返回系统管理首页"><span class="brand-mark" aria-hidden="true">管</span><span>Cloud Score<span class="app-ver" aria-label="系统版本">v1.22.0</span><small>System admin</small></span></a><div class="topbar-opensource" aria-label="开源项目地址"><a href="https://github.com/mayunqing1230/Cloud-Score" target="_blank" rel="noopener noreferrer" title="访问 GitHub 开源仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg><span>开源自由 · <span class="license-tag">MIT 协议</span><span class="topbar-repo-url">：github.com/mayunqing1230/Cloud-Score</span></span></a></div></div><div class="user"><span class="user-pill" id="userPill">admin</span><button class="btn ghost small" id="adminVerifyWatermarkBtn" type="button" title="离线查验座位表图片与网页截屏暗水印">暗水印验证</button><button class="btn ghost small" id="themeBtn" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" type="button"><span id="themeIcon">自动</span></button><button class="btn ghost small" id="logoutButton" type="button">退出</button></div></header>
   <main class="main">
     <div class="page-head"><div><h1>系统管理</h1><p>维护教师权限与班级结构；归档操作可恢复，积分始终按稳定 ID 保留。</p></div><div class="overview"><div class="metric"><span>有效教师</span><strong id="teacherMetric">—</strong></div><div class="metric"><span>有效班级</span><strong id="classMetric">—</strong></div><div class="metric"><span>目录修订</span><strong id="revisionMetric">—</strong></div></div></div>
     <div class="https-blocker hidden" id="adminHttpsRequiredBanner" role="alert"></div>
+    <div class="weak-admin-banner hidden" id="adminWeakPasswordBanner" role="status"><div class="weak-admin-banner-text"><strong>安全建议：当前管理员主密码（ADMIN）强度较弱</strong><span>建议在 Cloudflare Pages 环境变量中将 ADMIN 升级为至少 8 位且同时包含大写字母、小写字母、数字与特殊符号的强随机密码（推荐 20 位以上）。升级至本版本后也建议主动轮换 ADMIN。此提醒为温和建议，不会限制任何正常操作。</span></div><button class="btn small" id="dismissWeakAdminPwdBtn" type="button">本次隐藏</button></div>
     <div class="notice hidden" id="notice" role="alert"></div>
     <nav class="nav" aria-label="管理区域"><button class="active" id="teacherNav" type="button">教师账号</button><button id="classNav" type="button">班级设置</button><button id="announcementNav" type="button">系统公告</button><button id="backupNav" type="button">数据备份与快照</button><button id="migrationNav" type="button">全站迁移</button></nav>
     <section id="teacherView">
@@ -426,9 +430,10 @@
       <div id="secPanelEmergency" data-sec-panel="emergency" class="hidden">
         <div class="sec-card">
           <div class="modal-field" style="margin:0">
-            <label for="emergencyCurrentPwdInput" style="font-size:12px;font-weight:800">敏感凭证操作密码验证（生成、绑定或停用前请输入当前管理员密码 ADMIN）：</label>
-            <input type="password" id="emergencyCurrentPwdInput" autocomplete="current-password" placeholder="输入当前 ADMIN 密码（错误不会退出当前会话）">
+            <label for="emergencyCurrentPwdInput" style="font-size:12px;font-weight:800">敏感凭证操作密码验证（生成、绑定、修改双因子设置或停用前请输入当前管理员密码 ADMIN）：</label>
+            <input type="password" id="emergencyCurrentPwdInput" autocomplete="current-password" placeholder="输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）">
           </div>
+          <div class="sec-hint-box hidden" id="secAdminPwdStrengthHint" style="margin-top:8px"></div>
           <div class="modal-error hidden" id="emergencyErrorBox" role="alert" style="margin-top:8px"></div>
         </div>
         <div class="sec-card">
@@ -460,6 +465,13 @@
             </div>
           </div>
           <div id="totpStatusText" style="font-size:12px;color:var(--muted)">正在加载状态…</div>
+          <div id="totpPolicyBox" class="hidden" style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <label class="toggle-label" style="font-size:12px;font-weight:750;flex:1;min-width:220px">
+              <input type="checkbox" id="totpRequireNormalLoginCheck">
+              <span>启用后，日常管理员密码登录也必须验证动态令牌或备用恢复码</span>
+            </label>
+            <button class="btn primary small" id="saveTotpPolicyBtn" type="button">保存双因子设置</button>
+          </div>
           <div id="totpSetupBox" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)">
             <div style="font-size:12px;font-weight:800;color:var(--ink)">请使用 Google Authenticator、Microsoft Authenticator 等验证器扫描下方离线二维码（Microsoft Authenticator 请选“其他账户”）：</div>
             <div class="sec-qr-wrap">
@@ -481,7 +493,7 @@
                     <button class="btn small" id="cancelTotpSetupBtn" type="button">取消</button>
                   </div>
                 </div>
-                <div style="font-size:11px;color:var(--muted)">本次绑定密钥 10 分钟内有效；未点击“验证并启用”前不会覆盖现有配置。</div>
+                <div style="font-size:11px;color:var(--muted)">启用动态令牌后将自动开启日常管理员登录双重验证，启用后可随时在下方手动关闭；本次绑定密钥 10 分钟内有效，未点击“验证并启用”前不会覆盖现有配置。</div>
               </div>
             </div>
           </div>
@@ -569,7 +581,11 @@
           <div id="purgeMathQuestion" style="font-size:16px;font-weight:900;letter-spacing:1px;padding:8px 14px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px"></div>
           <input id="purgeAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
         </div>
-        <div id="purgeAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
+        <div id="purgeAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对并输入管理员主密码后点亮确认按键。</div>
+      </div>
+      <div class="modal-field" style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:850" for="adminPurgePwdInput">管理员主密码验证（ADMIN）：</label>
+        <input id="adminPurgePwdInput" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" disabled>
       </div>
       <div class="modal-actions">
         <button class="btn" id="purgeCancelBtn" type="button">取消</button>
@@ -711,7 +727,12 @@
           <div id="restoreMathQuestion" style="font-size:16px;font-weight:900;letter-spacing:1px;padding:8px 14px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px"></div>
           <input id="restoreAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
         </div>
-        <div id="restoreAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对后点亮确认按键。</div>
+        <div id="restoreAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">10秒倒计时结束后解锁输入，算对并输入管理员主密码后点亮确认按键。</div>
+      </div>
+
+      <div class="modal-field" style="margin-bottom:12px">
+        <label style="font-size:12px;font-weight:850" for="restoreAdminPwdInput">管理员主密码验证（ADMIN）：</label>
+        <input id="restoreAdminPwdInput" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" disabled>
       </div>
 
       <div id="restoreProgressWrap" class="progress-wrap hidden" style="margin-bottom:12px">
@@ -820,7 +841,11 @@
           <div id="migMathQuestion" style="font-size:16px;font-weight:900;letter-spacing:1px;padding:8px 14px;background:var(--panel-header-bg);border:1px solid var(--line);border-radius:8px"></div>
           <input id="migAnswerInput" type="number" placeholder="输入计算结果" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px" disabled>
         </div>
-        <div id="migAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">算对后点亮确认导入按钮。</div>
+        <div id="migAnswerHint" style="font-size:11px;color:var(--muted);margin-top:4px">算对并输入管理员主密码后点亮确认导入按钮。</div>
+      </div>
+      <div class="modal-field" style="margin-bottom:12px">
+        <label style="font-size:12px;font-weight:850" for="migAdminPwdInput">管理员主密码验证（ADMIN）：</label>
+        <input id="migAdminPwdInput" type="password" autocomplete="current-password" maxlength="128" placeholder="输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" disabled>
       </div>
       <div id="migImportProgressWrap" class="progress-wrap hidden" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:750">
@@ -842,7 +867,7 @@
     "use strict";
     const $ = (id) => document.getElementById(id);
     const state = { initialized: false, session: null, catalog: null, catalogRevision: 0, catalogEtag: "", classId: "", classData: null, classRevision: 0, classEtag: "", view: "teachers", structureTab: "student", busy: false, announcement: null, announcementLoaded: false, announcementSaving: false, snapshots: [], snapshotsCurrent: null, snapshotsLoaded: false, migrationStatus: null, migrationBusy: false };
-    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreProgressWrap: $("restoreProgressWrap"), restoreProgressText: $("restoreProgressText"), restoreProgressPct: $("restoreProgressPct"), restoreProgressFill: $("restoreProgressFill"), restoreError: $("restoreError"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav"), migrationNav: $("migrationNav"), migrationDot: $("migrationDot"), migrationStatusText: $("migrationStatusText"), migrationSiteSummary: $("migrationSiteSummary"), refreshMigrationStatusBtn: $("refreshMigrationStatusBtn"), migEncryptCheck: $("migEncryptCheck"), migPassphraseBox: $("migPassphraseBox"), migExportPass1: $("migExportPass1"), migExportPass2: $("migExportPass2"), migPlaintextWarn: $("migPlaintextWarn"), migExportProgressWrap: $("migExportProgressWrap"), migExportProgressText: $("migExportProgressText"), migExportProgressPct: $("migExportProgressPct"), migExportProgressFill: $("migExportProgressFill"), exportMigrationBtn: $("exportMigrationBtn"), importMigrationBtn: $("importMigrationBtn"), importMigrationFileInput: $("importMigrationFileInput"), migrationPassphraseDialog: $("migrationPassphraseDialog"), migPassModalForm: $("migPassModalForm"), migPassModalDesc: $("migPassModalDesc"), migImportPassInput: $("migImportPassInput"), migDecryptError: $("migDecryptError"), migPassCloseBtn: $("migPassCloseBtn"), migPassCancelBtn: $("migPassCancelBtn"), migPassSubmitBtn: $("migPassSubmitBtn"), migrationConfirmDialog: $("migrationConfirmDialog"), migConfirmCloseBtn: $("migConfirmCloseBtn"), migConfirmBanner: $("migConfirmBanner"), migDiffTbody: $("migDiffTbody"), migOverwriteCheckWrap: $("migOverwriteCheckWrap"), migOverwriteCheck: $("migOverwriteCheck"), migCountdownBox: $("migCountdownBox"), migMathQuestion: $("migMathQuestion"), migAnswerInput: $("migAnswerInput"), migAnswerHint: $("migAnswerHint"), migRefreshMathBtn: $("migRefreshMathBtn"), migImportProgressWrap: $("migImportProgressWrap"), migImportProgressText: $("migImportProgressText"), migImportProgressPct: $("migImportProgressPct"), migImportProgressFill: $("migImportProgressFill"), migImportError: $("migImportError"), migCancelBtn: $("migCancelBtn"), migConfirmBtn: $("migConfirmBtn") };
+    const ui = { notice: $("notice"), teacherList: $("teacherList"), classList: $("classList"), classWork: $("classWork"), dialog: $("formDialog"), modalForm: $("modalForm"), modalTitle: $("modalTitle"), modalDescription: $("modalDescription"), modalFields: $("modalFields"), modalError: $("modalError"), modalSubmit: $("modalSubmit"), toast: $("toast"), announcementDot: $("announcementDot"), announcementStatus: $("announcementStatus"), announcementEnabledCheck: $("announcementEnabledCheck"), publishAsNewCheck: $("publishAsNewCheck"), announcementNoticeInput: $("announcementNoticeInput"), changelogList: $("changelogList"), passwordPolicyDialog: $("passwordPolicyDialog"), passwordPolicyForm: $("passwordPolicyForm"), policyEnabled: $("policyEnabled"), policyOptions: $("policyOptions"), policyMinLength: $("policyMinLength"), policyUppercase: $("policyUppercase"), policyLowercase: $("policyLowercase"), policyNumber: $("policyNumber"), policySpecial: $("policySpecial"), policyModeReminder: $("policyModeReminder"), policyModeMandatory: $("policyModeMandatory"), passwordPolicyError: $("passwordPolicyError"), passwordPolicySubmit: $("passwordPolicySubmit"), passwordPolicyCancel: $("passwordPolicyCancel"), requireAllResetBtn: $("requireAllResetBtn"), securityGuardsDialog: $("securityGuardsDialog"), securityGuardsList: $("securityGuardsList"), snapshotDot: $("snapshotDot"), snapshotCountStatus: $("snapshotCountStatus"), snapshotTip: $("snapshotTip"), createSnapshotBtn: $("createSnapshotBtn"), exportBackupBtn: $("exportBackupBtn"), importBackupBtn: $("importBackupBtn"), importBackupFileInput: $("importBackupFileInput"), snapshotList: $("snapshotList"), restoreConfirmDialog: $("restoreConfirmDialog"), restoreConfirmTitle: $("restoreConfirmTitle"), restoreConfirmDesc: $("restoreConfirmDesc"), restoreConfirmClose: $("restoreConfirmClose"), restoreDiffTbody: $("restoreDiffTbody"), restoreAnnouncementCheck: $("restoreAnnouncementCheck"), restoreCountdownBox: $("restoreCountdownBox"), restoreTimerCount: $("restoreTimerCount"), restoreMathQuestion: $("restoreMathQuestion"), restoreAnswerInput: $("restoreAnswerInput"), restoreAnswerHint: $("restoreAnswerHint"), restoreRefreshMathBtn: $("restoreRefreshMathBtn"), restoreAdminPwdInput: $("restoreAdminPwdInput"), restoreProgressWrap: $("restoreProgressWrap"), restoreProgressText: $("restoreProgressText"), restoreProgressPct: $("restoreProgressPct"), restoreProgressFill: $("restoreProgressFill"), restoreError: $("restoreError"), restoreCancelBtn: $("restoreCancelBtn"), restoreConfirmBtn: $("restoreConfirmBtn"), createSnapshotDialog: $("createSnapshotDialog"), createSnapshotForm: $("createSnapshotForm"), createSnapshotNoteInput: $("createSnapshotNoteInput"), createSnapshotSubmit: $("createSnapshotSubmit"), createSnapshotCancel: $("createSnapshotCancel"), editSnapshotDialog: $("editSnapshotDialog"), editSnapshotForm: $("editSnapshotForm"), editSnapshotNoteInput: $("editSnapshotNoteInput"), editSnapshotSubmit: $("editSnapshotSubmit"), editSnapshotCancel: $("editSnapshotCancel"), backupNav: $("backupNav"), migrationNav: $("migrationNav"), migrationDot: $("migrationDot"), migrationStatusText: $("migrationStatusText"), migrationSiteSummary: $("migrationSiteSummary"), refreshMigrationStatusBtn: $("refreshMigrationStatusBtn"), migEncryptCheck: $("migEncryptCheck"), migPassphraseBox: $("migPassphraseBox"), migExportPass1: $("migExportPass1"), migExportPass2: $("migExportPass2"), migPlaintextWarn: $("migPlaintextWarn"), migExportProgressWrap: $("migExportProgressWrap"), migExportProgressText: $("migExportProgressText"), migExportProgressPct: $("migExportProgressPct"), migExportProgressFill: $("migExportProgressFill"), exportMigrationBtn: $("exportMigrationBtn"), importMigrationBtn: $("importMigrationBtn"), importMigrationFileInput: $("importMigrationFileInput"), migrationPassphraseDialog: $("migrationPassphraseDialog"), migPassModalForm: $("migPassModalForm"), migPassModalDesc: $("migPassModalDesc"), migImportPassInput: $("migImportPassInput"), migDecryptError: $("migDecryptError"), migPassCloseBtn: $("migPassCloseBtn"), migPassCancelBtn: $("migPassCancelBtn"), migPassSubmitBtn: $("migPassSubmitBtn"), migrationConfirmDialog: $("migrationConfirmDialog"), migConfirmCloseBtn: $("migConfirmCloseBtn"), migConfirmBanner: $("migConfirmBanner"), migDiffTbody: $("migDiffTbody"), migOverwriteCheckWrap: $("migOverwriteCheckWrap"), migOverwriteCheck: $("migOverwriteCheck"), migCountdownBox: $("migCountdownBox"), migMathQuestion: $("migMathQuestion"), migAnswerInput: $("migAnswerInput"), migAnswerHint: $("migAnswerHint"), migRefreshMathBtn: $("migRefreshMathBtn"), migAdminPwdInput: $("migAdminPwdInput"), migImportProgressWrap: $("migImportProgressWrap"), migImportProgressText: $("migImportProgressText"), migImportProgressPct: $("migImportProgressPct"), migImportProgressFill: $("migImportProgressFill"), migImportError: $("migImportError"), migCancelBtn: $("migCancelBtn"), migConfirmBtn: $("migConfirmBtn") };
     let dialogSubmit = null;
 
     function element(tag, className, text) {
@@ -1118,6 +1143,47 @@
       }
       return { body, etag: response.headers.get("ETag") || body.etag || "" };
     }
+
+    async function requestAdminReauthToken(action, currentPassword, classId = null) {
+      const pwd = String(currentPassword ?? "");
+      if (!pwd) throw new Error("请输入当前管理员主密码（ADMIN）。");
+      const reqBody = { action, currentPassword: pwd };
+      if (classId) reqBody.classId = classId;
+      const res = await api("/api/auth/reauth", {
+        method: "POST",
+        headers: getCsrfHeaders(),
+        body: reqBody,
+      });
+      const token = res.body?.data?.reauthToken;
+      if (!token) throw new Error("未能获取高危操作密码验证令牌，请重试。");
+      return token;
+    }
+
+    let weakAdminBannerDismissed = false;
+    function renderAdminWeakPasswordHint() {
+      const banner = $("adminWeakPasswordBanner");
+      const secHint = $("secAdminPwdStrengthHint");
+      const isWeak = state.session?.adminPasswordWeak;
+      if (isWeak === true) {
+        if (banner && !weakAdminBannerDismissed) banner.classList.remove("hidden");
+        if (secHint) {
+          secHint.className = "sec-hint-box is-warn";
+          secHint.textContent = "当前管理员主密码（ADMIN）强度较弱：建议在 Cloudflare Pages 环境变量中升级为至少 8 位且同时包含大写字母、小写字母、数字与特殊符号的强随机密码（推荐 20 位以上）。";
+          secHint.classList.remove("hidden");
+        }
+      } else if (isWeak === false) {
+        if (banner) banner.classList.add("hidden");
+        if (secHint) {
+          secHint.className = "sec-hint-box is-ok";
+          secHint.textContent = "当前管理员主密码（ADMIN）已满足强密码建议（至少 8 位且同时包含大小写字母、数字与特殊符号）。";
+          secHint.classList.remove("hidden");
+        }
+      }
+    }
+    $("dismissWeakAdminPwdBtn")?.addEventListener("click", () => {
+      weakAdminBannerDismissed = true;
+      $("adminWeakPasswordBanner")?.classList?.add("hidden");
+    });
 
     function catalogClassName(id) {
       return state.catalog?.classes.find((item) => item.id === id)?.name || id;
@@ -1601,13 +1667,19 @@
       loadClass(classId);
     }
 
-    async function patchCatalog(operation, successMessage) {
+    async function patchCatalog(operation, successMessage, extraBody = null) {
       if (state.busy) throw new Error("上一次操作仍在处理中，请稍候再试。");
       const csrfHeaders = getCsrfHeaders({ "If-Match": state.catalogEtag });
       setBusy(true, "正在保存目录…");
       clearNotice();
       try {
-        const result = await api("/api/admin/catalog", { method: "PATCH", headers: csrfHeaders, body: { mutationId: mutationId(), baseRevision: state.catalogRevision, operations: [operation] } });
+        const reqBody = {
+          mutationId: mutationId(),
+          baseRevision: state.catalogRevision,
+          operations: [operation],
+          ...(extraBody && typeof extraBody === "object" ? extraBody : {}),
+        };
+        const result = await api("/api/admin/catalog", { method: "PATCH", headers: csrfHeaders, body: reqBody });
         state.catalog = result.body.data.catalog;
         state.catalogRevision = result.body.revision;
         state.catalogEtag = result.etag;
@@ -1625,7 +1697,7 @@
       } finally { setBusy(false); renderAll(); }
     }
 
-    async function patchStructure(operationOrList, successMessage) {
+    async function patchStructure(operationOrList, successMessage, extraBody = null) {
       if (state.busy) throw new Error("上一次操作仍在处理中，请稍候再试。");
       if (!state.classData) throw new Error("请先选择一个有效班级后再操作。");
       const operations = Array.isArray(operationOrList) ? operationOrList : [operationOrList];
@@ -1634,7 +1706,13 @@
       setBusy(true, "正在保存班级结构…");
       clearNotice();
       try {
-        const result = await api(`/api/classes/${encodeURIComponent(state.classId)}/structure`, { method: "PATCH", headers: csrfHeaders, body: { mutationId: mutationId(), baseRevision: state.classRevision, operations } });
+        const reqBody = {
+          mutationId: mutationId(),
+          baseRevision: state.classRevision,
+          operations,
+          ...(extraBody && typeof extraBody === "object" ? extraBody : {}),
+        };
+        const result = await api(`/api/classes/${encodeURIComponent(state.classId)}/structure`, { method: "PATCH", headers: csrfHeaders, body: reqBody });
         state.classData = result.body.data.class;
         state.classRevision = result.body.revision;
         state.classEtag = result.etag;
@@ -1949,8 +2027,11 @@
           const topRow = element("div");
           topRow.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:4px";
 
-          const typeTag = element("span", "tag", g.type === "ip" ? "全局网络" : "账号网络");
-          if (g.type === "ip") {
+          const typeLabel = g.type === "ip"
+            ? "全局网络"
+            : (g.type === "emergency" ? "应急验证限流" : (g.type === "mfa" ? "双因子挑战" : "账号网络"));
+          const typeTag = element("span", "tag", typeLabel);
+          if (g.type === "ip" || g.type === "emergency") {
             typeTag.style.background = "var(--amber-soft)";
             typeTag.style.color = "var(--amber)";
           }
@@ -1959,7 +2040,9 @@
           const isWarn = Boolean(g.blocked || g.softThrottled);
           const badgeLabel = g.type === "ip"
             ? (g.softThrottled ? `软节流中（15 分钟 ${g.failureCount} 次）` : `网络错误计数（${g.failureCount} 次）`)
-            : (g.blocked ? `锁定中（余 ${g.retryAfter} 秒）` : `频次累积（${g.failureCount} 次）`);
+            : (g.type === "emergency"
+              ? (g.blocked ? `应急冷却中（余 ${g.retryAfter} 秒）` : `应急验证计数（${g.failureCount} 次）`)
+              : (g.blocked ? `锁定中（余 ${g.retryAfter} 秒）` : `频次累积（${g.failureCount} 次）`));
           const statusBadge = element("span", isWarn ? "badge warn" : "badge clean", badgeLabel);
           topRow.append(typeTag, userStrong, statusBadge);
 
@@ -2002,11 +2085,31 @@
     }
 
     async function deleteTeacher(teacher, isFromArchive = false) {
-      const promptText = isFromArchive
-        ? `确定彻底物理删除已归档教师账号 ${teacher.username}？\n\n注意：此操作将永久彻底销毁该教师账号，不可恢复！`
-        : `确定直接彻底物理删除教师账号 ${teacher.username}？\n\n注意：此操作无需先归档，将永久销毁该账号，不可撤销！`;
-      if (!confirm(promptText)) return;
-      try { await patchCatalog({ type: "teacher.delete", username: teacher.username, expectedVersion: teacher.version }, "教师账号已彻底物理删除"); } catch { /* Banner already explains failure. */ }
+      const desc = isFromArchive
+        ? `即将永久彻底销毁已归档教师账号【${teacher.username}】及其登录日志与草稿，操作不可恢复。请输入账号名与当前管理员主密码确认。`
+        : `即将直接永久彻底销毁教师账号【${teacher.username}】及其登录日志与草稿，操作不可撤销。请输入账号名与当前管理员主密码确认。`;
+      openForm({
+        title: `彻底物理删除教师 · ${teacher.username}`,
+        description: desc,
+        fields: [
+          { key: "confirmUsername", label: `请输入教师账号【${teacher.username}】以确认`, autocomplete: "off", placeholder: teacher.username },
+          { key: "currentPassword", label: "当前管理员主密码（ADMIN）", type: "password", maxLength: 128, autocomplete: "current-password", placeholder: "输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" },
+        ],
+        submitLabel: "确认彻底删除教师",
+        onSubmit: async (values) => {
+          if (String(values.confirmUsername || "").normalize("NFKC").trim().toLowerCase() !== teacher.username) {
+            throw new Error(`输入的教师账号不匹配，请准确输入 ${teacher.username}。`);
+          }
+          if (!values.currentPassword) {
+            throw new Error("请输入当前管理员主密码（ADMIN）。");
+          }
+          await patchCatalog(
+            { type: "teacher.delete", username: teacher.username, expectedVersion: teacher.version },
+            "教师账号已彻底物理删除",
+            { currentPassword: values.currentPassword },
+          );
+        },
+      });
     }
 
     function openNewClass() {
@@ -2030,21 +2133,35 @@
 
     async function deleteClass(meta, isFromArchive = false) {
       if (!meta) return;
-      const promptText = isFromArchive
-        ? `【高危操作】确定彻底物理删除已归档班级“${meta.name}”（${meta.id}）？\n\n警告：此操作将彻底物理销毁该班级在云端存储的全部数据、学生名单、评分项目、各期次及全部历史积分，同时自动解绑所有关联教师！此操作绝对无法撤销！`
-        : `【高危操作】确定直接彻底物理删除班级“${meta.name}”（${meta.id}）？\n\n警告：此操作无需先归档，将彻底物理销毁该班级在云端存储的全部数据及所有历史积分，同时自动解绑关联教师！此操作绝对无法撤销！`;
-      const inputId = prompt(`${promptText}\n\n请在下方准确输入该班级号【${meta.id}】以确认删除：`);
-      if (inputId !== meta.id) {
-        notify("输入的班级号不匹配，删除已取消");
-        return;
-      }
-      try {
-        await patchCatalog({ type: "class.delete", classId: meta.id, expectedVersion: meta.version }, "班级及云端数据已彻底物理删除");
-        if (state.classId === meta.id) {
-          state.classId = "";
-          state.classData = null;
-        }
-      } catch { /* Banner already explains failure. */ }
+      const desc = isFromArchive
+        ? `高危操作：即将彻底物理销毁已归档班级“${meta.name}”（${meta.id}）的全部学生、积分、快照与云草稿，并自动解绑关联教师，操作不可撤销。`
+        : `高危操作：即将直接彻底物理销毁班级“${meta.name}”（${meta.id}）的全部学生、积分、快照与云草稿，并自动解绑关联教师，操作不可撤销。`;
+      openForm({
+        title: `彻底物理删除班级 · ${meta.name}`,
+        description: desc,
+        fields: [
+          { key: "confirmClassId", label: `请输入班级号【${meta.id}】以确认删除`, autocomplete: "off", placeholder: meta.id },
+          { key: "currentPassword", label: "当前管理员主密码（ADMIN）", type: "password", maxLength: 128, autocomplete: "current-password", placeholder: "输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" },
+        ],
+        submitLabel: "确认彻底删除班级",
+        onSubmit: async (values) => {
+          if (String(values.confirmClassId || "").normalize("NFKC").trim().toLowerCase() !== meta.id) {
+            throw new Error(`输入的班级号不匹配，请准确输入 ${meta.id}。`);
+          }
+          if (!values.currentPassword) {
+            throw new Error("请输入当前管理员主密码（ADMIN）。");
+          }
+          await patchCatalog(
+            { type: "class.delete", classId: meta.id, expectedVersion: meta.version },
+            "班级及云端数据已彻底物理删除",
+            { currentPassword: values.currentPassword },
+          );
+          if (state.classId === meta.id) {
+            state.classId = "";
+            state.classData = null;
+          }
+        },
+      });
     }
 
     function groupOptions(selected) {
@@ -2443,6 +2560,10 @@
       finally { ui.modalSubmit.disabled = false; }
     });
     $("modalCancel").addEventListener("click", () => ui.dialog.close());
+    ui.dialog?.addEventListener("close", () => {
+      ui.modalFields.replaceChildren();
+      dialogSubmit = null;
+    });
     $("securityGuardsBtn").addEventListener("click", openSecurityGuardsDialog);
     $("refreshSecurityGuardsBtn").addEventListener("click", loadSecurityGuards);
     $("closeSecurityGuardsBtn").addEventListener("click", () => ui.securityGuardsDialog.close());
@@ -2504,20 +2625,26 @@
         ui.passwordPolicySubmit.disabled = false;
       }
     });
-    ui.requireAllResetBtn.addEventListener("click", async () => {
-      if (!confirm("⚠️ 确定要要求所有教师修改密码吗？\n\n执行后，所有有效教师将被标记为【初始密码】，并在其下次登录时弹出修改密码窗口。")) return;
-      ui.passwordPolicyError.textContent = "";
-      ui.passwordPolicyError.classList.add("hidden");
-      ui.requireAllResetBtn.disabled = true;
-      try {
-        await patchCatalog({ type: "catalog.requireAllPasswordReset" }, "已将所有教师重置为需修改密码状态");
-        ui.passwordPolicyDialog.close();
-      } catch (error) {
-        ui.passwordPolicyError.textContent = error.message;
-        ui.passwordPolicyError.classList.remove("hidden");
-      } finally {
-        ui.requireAllResetBtn.disabled = false;
-      }
+    ui.requireAllResetBtn.addEventListener("click", () => {
+      if (ui.passwordPolicyDialog?.open) ui.passwordPolicyDialog.close();
+      openForm({
+        title: "确认要求全员修改密码",
+        description: "执行后，所有有效教师将被重置为“初始密码”状态，其现有会话将立即失效，并在下次登录时弹出修改密码窗口。",
+        fields: [
+          { key: "currentPassword", label: "当前管理员主密码（ADMIN）", type: "password", maxLength: 128, autocomplete: "current-password", placeholder: "输入当前 ADMIN 密码（连续错误 5 次将自动退出登录）" },
+        ],
+        submitLabel: "确认要求全员改密",
+        onSubmit: async (values) => {
+          if (!values.currentPassword) {
+            throw new Error("请输入当前管理员主密码（ADMIN）。");
+          }
+          await patchCatalog(
+            { type: "catalog.requireAllPasswordReset" },
+            "已将所有教师重置为需修改密码状态",
+            { currentPassword: values.currentPassword },
+          );
+        },
+      });
     });
     let adminPurgeCountdownTimer = null;
     let adminPurgeTargetAnswer = null;
@@ -2552,26 +2679,35 @@
 
     function checkAdminPurgeAnswer() {
       const input = $("purgeAnswerInput");
+      const pwdInput = $("adminPurgePwdInput");
       const btn = $("purgeConfirmBtn");
       const hint = $("purgeAnswerHint");
       if (!input || !btn) return;
       const val = parseInt(input.value, 10);
       const isUnlocked = !input.disabled;
-      if (isUnlocked && !isNaN(val) && val === adminPurgeTargetAnswer) {
+      const mathOk = isUnlocked && !isNaN(val) && val === adminPurgeTargetAnswer;
+      const hasPwd = !pwdInput || Boolean(pwdInput.value);
+      if (mathOk && hasPwd) {
         btn.disabled = false;
         if (hint) {
-          hint.textContent = "✅ 计算正确！危险操作按键已点亮。";
+          hint.textContent = "计算正确且已输入主密码，危险操作按键已点亮。";
           hint.style.color = "var(--brand)";
         }
       } else {
         btn.disabled = true;
         if (hint) {
-          if (isUnlocked) {
-            hint.textContent = isNaN(val) ? "请输入计算题结果以解锁确认按键。" : "❌ 计算结果不正确，请重新计算。";
-            hint.style.color = isNaN(val) ? "var(--muted)" : "var(--danger)";
-          } else {
-            hint.textContent = "10秒倒计时结束后解锁输入，算对后点亮确认按键。";
+          if (!isUnlocked) {
+            hint.textContent = "10秒倒计时结束后解锁输入，算对并输入管理员主密码后点亮确认按键。";
             hint.style.color = "var(--muted)";
+          } else if (isNaN(val)) {
+            hint.textContent = "请输入计算题结果并填写管理员主密码以解锁确认按键。";
+            hint.style.color = "var(--muted)";
+          } else if (val !== adminPurgeTargetAnswer) {
+            hint.textContent = "计算结果不正确，请重新计算。";
+            hint.style.color = "var(--danger)";
+          } else {
+            hint.textContent = "计算正确，请继续输入管理员主密码（ADMIN）以解锁确认按键。";
+            hint.style.color = "var(--amber)";
           }
         }
       }
@@ -2595,14 +2731,19 @@
       const timerSpan = $("purgeTimerCount");
       const countdownBox = $("purgeCountdownBox");
       const input = $("purgeAnswerInput");
+      const pwdInput = $("adminPurgePwdInput");
       const btn = $("purgeConfirmBtn");
       if (input) input.disabled = true;
+      if (pwdInput) {
+        pwdInput.value = "";
+        pwdInput.disabled = true;
+      }
       if (btn) btn.disabled = true;
       generateAdminPurgeMathChallenge();
       if (timerSpan) timerSpan.textContent = String(remainingSec);
       if (countdownBox) {
         countdownBox.style.color = "var(--danger)";
-        countdownBox.textContent = `🔒 请仔细阅读警告，冷静等待 (${remainingSec}s)...`;
+        countdownBox.textContent = `请仔细阅读警告，冷静等待 (${remainingSec}s)...`;
       }
 
       adminPurgeCountdownTimer = setInterval(() => {
@@ -2611,9 +2752,10 @@
           clearInterval(adminPurgeCountdownTimer);
           adminPurgeCountdownTimer = null;
           if (countdownBox) {
-            countdownBox.textContent = "🔓 倒计时结束，请在下方解答验证算式";
+            countdownBox.textContent = "倒计时结束，请在下方解答验证算式并输入管理员主密码";
             countdownBox.style.color = "var(--brand)";
           }
+          if (pwdInput) pwdInput.disabled = false;
           if (input) {
             input.disabled = false;
             input.focus();
@@ -2621,7 +2763,7 @@
           }
         } else {
           if (countdownBox) {
-            countdownBox.textContent = `🔒 请仔细阅读警告，冷静等待 (${remainingSec}s)...`;
+            countdownBox.textContent = `请仔细阅读警告，冷静等待 (${remainingSec}s)...`;
           }
         }
       }, 1000);
@@ -2635,6 +2777,7 @@
         clearInterval(adminPurgeCountdownTimer);
         adminPurgeCountdownTimer = null;
       }
+      if ($("adminPurgePwdInput")) $("adminPurgePwdInput").value = "";
       $("purgeStudentsDialog")?.close();
     }
 
@@ -2643,6 +2786,7 @@
         clearInterval(adminPurgeCountdownTimer);
         adminPurgeCountdownTimer = null;
       }
+      if ($("adminPurgePwdInput")) $("adminPurgePwdInput").value = "";
     });
     $("purgeStudentsClose")?.addEventListener("click", closeAdminPurgeModal);
     $("purgeCancelBtn")?.addEventListener("click", closeAdminPurgeModal);
@@ -2651,9 +2795,17 @@
       if (!$("purgeAnswerInput").disabled) $("purgeAnswerInput").focus();
     });
     $("purgeAnswerInput")?.addEventListener("input", checkAdminPurgeAnswer);
+    $("adminPurgePwdInput")?.addEventListener("input", checkAdminPurgeAnswer);
 
     $("purgeConfirmBtn")?.addEventListener("click", async () => {
       if (!state.classData || adminPurgeBusy) return;
+      const pwdInput = $("adminPurgePwdInput");
+      const currentPassword = String(pwdInput?.value || "");
+      if (pwdInput && !currentPassword) {
+        notify("请输入当前管理员主密码（ADMIN）。");
+        pwdInput.focus?.();
+        return;
+      }
       const count = (state.classData.students || []).length;
       const clearGroupHonor = Boolean($("adminPurgeClearGroupHonorCheck")?.checked);
       const clearSeatingHistory = Boolean($("adminPurgeClearSeatingHistoryCheck")?.checked);
@@ -2664,17 +2816,21 @@
       }
       adminPurgeBusy = true;
       $("purgeConfirmBtn").disabled = true;
+      if (pwdInput) pwdInput.disabled = true;
       try {
         await patchStructure(
           { type: "class.purgeStudents", clearGroupHonor, clearSeatingHistory },
-          clearGroupHonor ? "全班学生、个人积分及小组共同荣誉已清空！" : "全班学生及个人历史积分已全部清空！"
+          clearGroupHonor ? "全班学生、个人积分及小组共同荣誉已清空！" : "全班学生及个人历史积分已全部清空！",
+          currentPassword ? { currentPassword } : null,
         );
+        if (pwdInput) pwdInput.value = "";
         adminPurgeBusy = false;
         closeAdminPurgeModal();
       } catch (err) {
         notify(err.message);
       } finally {
         adminPurgeBusy = false;
+        if (pwdInput) pwdInput.disabled = false;
         checkAdminPurgeAnswer();
       }
     });
@@ -2912,26 +3068,35 @@
 
     function checkRestoreAnswer() {
       const input = ui.restoreAnswerInput;
+      const pwdInput = ui.restoreAdminPwdInput;
       const btn = ui.restoreConfirmBtn;
       const hint = ui.restoreAnswerHint;
       if (!input || !btn) return;
       const val = parseInt(input.value, 10);
       const isUnlocked = !input.disabled;
-      if (isUnlocked && !isNaN(val) && val === restoreTargetAnswer) {
+      const mathOk = isUnlocked && !isNaN(val) && val === restoreTargetAnswer;
+      const hasPwd = !pwdInput || Boolean(pwdInput.value);
+      if (mathOk && hasPwd) {
         btn.disabled = false;
         if (hint) {
-          hint.textContent = "✅ 计算正确！高危覆盖按键已解锁点亮。";
+          hint.textContent = "计算正确且已输入主密码，高危覆盖按键已解锁点亮。";
           hint.style.color = "var(--brand)";
         }
       } else {
         btn.disabled = true;
         if (hint) {
-          if (isUnlocked) {
-            hint.textContent = isNaN(val) ? "请输入计算结果以解锁确认按键。" : "❌ 计算结果不正确，请重新计算。";
-            hint.style.color = isNaN(val) ? "var(--muted)" : "var(--danger)";
-          } else {
-            hint.textContent = "10秒倒计时结束后解锁输入，算对后点亮确认按键。";
+          if (!isUnlocked) {
+            hint.textContent = "10秒倒计时结束后解锁输入，算对并输入管理员主密码后点亮确认按键。";
             hint.style.color = "var(--muted)";
+          } else if (isNaN(val)) {
+            hint.textContent = "请输入计算结果并填写管理员主密码以解锁确认按键。";
+            hint.style.color = "var(--muted)";
+          } else if (val !== restoreTargetAnswer) {
+            hint.textContent = "计算结果不正确，请重新计算。";
+            hint.style.color = "var(--danger)";
+          } else {
+            hint.textContent = "计算正确，请继续输入管理员主密码（ADMIN）以解锁确认按键。";
+            hint.style.color = "var(--amber)";
           }
         }
       }
@@ -3044,6 +3209,10 @@
       ui.restoreConfirmBtn.textContent = "确认全量覆盖数据";
 
       ui.restoreAnswerInput.disabled = true;
+      if (ui.restoreAdminPwdInput) {
+        ui.restoreAdminPwdInput.value = "";
+        ui.restoreAdminPwdInput.disabled = true;
+      }
       ui.restoreConfirmBtn.disabled = true;
       generateRestoreMathChallenge();
 
@@ -3057,9 +3226,10 @@
         if (remainingSec <= 0) {
           clearInterval(restoreCountdownTimer);
           restoreCountdownTimer = null;
-          ui.restoreCountdownBox.textContent = "倒计时结束，请在下方解答验证算式以点亮确认按键";
+          ui.restoreCountdownBox.textContent = "倒计时结束，请在下方解答验证算式并输入管理员主密码以点亮确认按键";
           ui.restoreCountdownBox.style.color = "var(--brand)";
           ui.restoreAnswerInput.disabled = false;
+          if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.disabled = false;
           ui.restoreAnswerInput.focus();
           checkRestoreAnswer();
         } else {
@@ -3077,6 +3247,7 @@
         clearInterval(restoreCountdownTimer);
         restoreCountdownTimer = null;
       }
+      if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.value = "";
       pendingRestoreData = null;
       ui.restoreConfirmDialog.close();
     }
@@ -3239,6 +3410,7 @@
         clearInterval(restoreCountdownTimer);
         restoreCountdownTimer = null;
       }
+      if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.value = "";
       if (!restoreBusy) pendingRestoreData = null;
     });
     ui.restoreConfirmClose?.addEventListener("click", closeRestoreConfirmModal);
@@ -3249,9 +3421,19 @@
       if (!ui.restoreAnswerInput.disabled) ui.restoreAnswerInput.focus();
     });
     ui.restoreAnswerInput?.addEventListener("input", checkRestoreAnswer);
+    ui.restoreAdminPwdInput?.addEventListener("input", checkRestoreAnswer);
 
     ui.restoreConfirmBtn?.addEventListener("click", async () => {
       if (!pendingRestoreData || restoreBusy) return;
+      const currentPassword = String(ui.restoreAdminPwdInput?.value || "");
+      if (ui.restoreAdminPwdInput && !currentPassword) {
+        if (ui.restoreError) {
+          ui.restoreError.textContent = "请输入当前管理员主密码（ADMIN）。";
+          ui.restoreError.classList.remove("hidden");
+        }
+        ui.restoreAdminPwdInput.focus?.();
+        return;
+      }
       const typeLabel = pendingRestoreData.type === "snapshot" ? "快照回滚" : "本地备份覆盖";
       if (!confirm(`【终极二次确认】\n\n您确定要执行${typeLabel}吗？\n当前系统所有数据将被全量覆写，所有在线教师将被强制注销。\n系统将在操作前自动为您生成急救快照。确定继续吗？`)) {
         return;
@@ -3266,6 +3448,7 @@
       if (ui.restoreConfirmClose) ui.restoreConfirmClose.disabled = true;
       if (ui.restoreAnnouncementCheck) ui.restoreAnnouncementCheck.disabled = true;
       if (ui.restoreAnswerInput) ui.restoreAnswerInput.disabled = true;
+      if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.disabled = true;
       if (ui.restoreRefreshMathBtn) ui.restoreRefreshMathBtn.disabled = true;
       if (ui.restoreError) {
         ui.restoreError.textContent = "";
@@ -3273,6 +3456,11 @@
       }
 
       try {
+        setRestoreProgress(4, "正在验证管理员主密码…");
+        const reauthToken = await requestAdminReauthToken("admin_restore", currentPassword);
+        if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.value = "";
+        const reauthHeaders = () => getCsrfHeaders({ "X-Reauth-Token": reauthToken });
+
         // Step 1: 先行校验目标备份与计算恢复批次（避免无效备份白白占用急救快照配额）
         setRestoreProgress(8, "步骤 1/5：正在校验目标备份与计算恢复批次…");
         const prepareBody = restoreData.type === "snapshot"
@@ -3284,7 +3472,7 @@
             };
         const prepRes = await api("/api/admin/restore/prepare", {
           method: "POST",
-          headers: getCsrfHeaders(),
+          headers: reauthHeaders(),
           body: prepareBody,
         });
         const prep = prepRes.body?.data || {};
@@ -3325,7 +3513,7 @@
             }
             await api("/api/admin/restore/batch", {
               method: "POST",
-              headers: getCsrfHeaders(),
+              headers: reauthHeaders(),
               body: batchBody,
             });
           }
@@ -3342,7 +3530,7 @@
             };
         await api("/api/admin/restore/commit", {
           method: "POST",
-          headers: getCsrfHeaders(),
+          headers: reauthHeaders(),
           body: commitBody,
         });
 
@@ -3363,7 +3551,7 @@
             const draftSlice = allDraftClassIds.slice(i, i + draftBatchLimit);
             await api("/api/admin/restore/cleanup", {
               method: "POST",
-              headers: getCsrfHeaders(),
+              headers: reauthHeaders(),
               body: { phase: "drafts", classIds: draftSlice },
             });
           }
@@ -3377,7 +3565,7 @@
             setRestoreProgress(pct, `步骤 5/5：正在清理孤立班级与快照（第 ${batchIndex}/${totalOrphanBatches} 批）…`);
             await api("/api/admin/restore/cleanup", {
               method: "POST",
-              headers: getCsrfHeaders(),
+              headers: reauthHeaders(),
               body: { phase: "orphans", classIds: slice, targetClassIds },
             });
           }
@@ -3406,6 +3594,7 @@
         if (ui.restoreAnnouncementCheck) ui.restoreAnnouncementCheck.disabled = false;
         if (ui.restoreRefreshMathBtn) ui.restoreRefreshMathBtn.disabled = false;
         if (ui.restoreAnswerInput) ui.restoreAnswerInput.disabled = false;
+        if (ui.restoreAdminPwdInput) ui.restoreAdminPwdInput.disabled = false;
         checkRestoreAnswer();
       }
     });
@@ -4203,22 +4392,26 @@
       const targetEmpty = Boolean(state.migrationStatus?.isEmpty);
       const overwriteConfirmed = targetEmpty || Boolean(ui.migOverwriteCheck?.checked);
       const mathOk = isUnlocked && !Number.isNaN(val) && val === migTargetAnswer;
-      ui.migConfirmBtn.disabled = state.migrationBusy || !mathOk || !overwriteConfirmed;
+      const hasPwd = !ui.migAdminPwdInput || Boolean(ui.migAdminPwdInput.value);
+      ui.migConfirmBtn.disabled = state.migrationBusy || !mathOk || !overwriteConfirmed || !hasPwd;
       if (!ui.migAnswerHint) return;
       if (!isUnlocked) {
-        ui.migAnswerHint.textContent = "等待倒计时结束后解锁计算验证。";
+        ui.migAnswerHint.textContent = "等待倒计时结束后解锁计算验证与管理员主密码输入。";
         ui.migAnswerHint.style.color = "var(--muted)";
       } else if (Number.isNaN(val)) {
-        ui.migAnswerHint.textContent = targetEmpty || overwriteConfirmed ? "请输入计算结果以解锁导入按钮。" : "请先勾选上方镜像覆盖确认，并解答计算题。";
+        ui.migAnswerHint.textContent = targetEmpty || overwriteConfirmed ? "请输入计算结果并填写管理员主密码以解锁导入按钮。" : "请先勾选上方镜像覆盖确认，并解答计算题与输入主密码。";
         ui.migAnswerHint.style.color = "var(--muted)";
       } else if (val !== migTargetAnswer) {
-        ui.migAnswerHint.textContent = "❌ 计算结果不正确，请重新计算。";
+        ui.migAnswerHint.textContent = "计算结果不正确，请重新计算。";
         ui.migAnswerHint.style.color = "var(--danger)";
       } else if (!overwriteConfirmed) {
-        ui.migAnswerHint.textContent = "✅ 计算正确！请勾选上方红色镜像覆盖确认框。";
+        ui.migAnswerHint.textContent = "计算正确，请勾选上方红色镜像覆盖确认框。";
+        ui.migAnswerHint.style.color = "var(--amber)";
+      } else if (!hasPwd) {
+        ui.migAnswerHint.textContent = "计算正确，请继续输入管理员主密码（ADMIN）以解锁导入按钮。";
         ui.migAnswerHint.style.color = "var(--amber)";
       } else {
-        ui.migAnswerHint.textContent = "✅ 验证通过！可以点击下方“开始执行全站导入”。";
+        ui.migAnswerHint.textContent = "验证已就绪，可以点击下方“开始执行全站导入”。";
         ui.migAnswerHint.style.color = "var(--brand)";
       }
     }
@@ -4294,6 +4487,10 @@
       ui.migConfirmBtn.textContent = "开始执行全站导入";
 
       ui.migAnswerInput.disabled = !isEmpty;
+      if (ui.migAdminPwdInput) {
+        ui.migAdminPwdInput.value = "";
+        ui.migAdminPwdInput.disabled = !isEmpty;
+      }
       ui.migConfirmBtn.disabled = true;
       generateMigrationMathChallenge();
       ui.migCancelBtn.disabled = false;
@@ -4302,7 +4499,7 @@
 
       if (isEmpty) {
         ui.migCountdownBox.style.color = "var(--brand)";
-        ui.migCountdownBox.textContent = "目标 R2 为空站，请直接解答下方计算题确认导入";
+        ui.migCountdownBox.textContent = "目标 R2 为空站，请直接解答下方计算题并输入管理员主密码确认导入";
         checkMigrationConfirmReady();
       } else {
         let remainingSec = 10;
@@ -4314,8 +4511,9 @@
             clearInterval(migCountdownTimer);
             migCountdownTimer = null;
             ui.migCountdownBox.style.color = "var(--brand)";
-            ui.migCountdownBox.textContent = "倒计时结束，请勾选覆盖确认并解答计算题点亮导入按钮";
+            ui.migCountdownBox.textContent = "倒计时结束，请勾选覆盖确认、解答计算题并输入管理员主密码点亮导入按钮";
             ui.migAnswerInput.disabled = false;
+            if (ui.migAdminPwdInput) ui.migAdminPwdInput.disabled = false;
             checkMigrationConfirmReady();
             ui.migAnswerInput.focus();
           } else {
@@ -4334,12 +4532,20 @@
         clearInterval(migCountdownTimer);
         migCountdownTimer = null;
       }
+      if (ui.migAdminPwdInput) ui.migAdminPwdInput.value = "";
       pendingImportBundle = null;
       ui.migrationConfirmDialog.close();
     }
 
     async function executeMigrationImport() {
       if (state.migrationBusy || !pendingImportBundle) return;
+      const currentPassword = String(ui.migAdminPwdInput?.value || "");
+      if (ui.migAdminPwdInput && !currentPassword) {
+        ui.migImportError.textContent = "请输入当前管理员主密码（ADMIN）。";
+        ui.migImportError.classList.remove("hidden");
+        ui.migAdminPwdInput.focus?.();
+        return;
+      }
       const { bundle, manifestKeys } = pendingImportBundle;
       const objects = bundle.objects;
       const targetEmpty = Boolean(state.migrationStatus?.isEmpty);
@@ -4356,14 +4562,20 @@
       ui.migConfirmCloseBtn.disabled = true;
       ui.migRefreshMathBtn.disabled = true;
       ui.migAnswerInput.disabled = true;
+      if (ui.migAdminPwdInput) ui.migAdminPwdInput.disabled = true;
       ui.migOverwriteCheck.disabled = true;
       ui.migImportError.classList.add("hidden");
-      setMigrationProgress("migImport", 4, "步骤 1/5：目标站点预检与临时锁清理…", true);
+      setMigrationProgress("migImport", 2, "正在验证管理员主密码…", true);
 
       try {
+        const reauthToken = await requestAdminReauthToken("admin_migration", currentPassword);
+        if (ui.migAdminPwdInput) ui.migAdminPwdInput.value = "";
+        const migHeaders = (extra = {}) => getCsrfHeaders({ "X-Reauth-Token": reauthToken, ...extra });
+
+        setMigrationProgress("migImport", 4, "步骤 1/5：目标站点预检与临时锁清理…", true);
         const prepRes = await migrationRequest("/api/admin/migration/import-prepare", {
           method: "POST",
-          headers: getCsrfHeaders(),
+          headers: migHeaders(),
           jsonBody: {
             manifestKeys,
             allowOverwriteNonEmpty: !targetEmpty ? Boolean(ui.migOverwriteCheck.checked) : false,
@@ -4381,7 +4593,7 @@
             await processBatchWithSplit(chunks[i], async (sliceKeys) => {
               await migrationRequest("/api/admin/migration/import-purge", {
                 method: "POST",
-                headers: getCsrfHeaders(),
+                headers: migHeaders(),
                 jsonBody: { keys: sliceKeys },
               });
             }, (doneCount) => {
@@ -4424,7 +4636,7 @@
             })));
             await migrationRequest("/api/admin/migration/import-batch", {
               method: "POST",
-              headers: getCsrfHeaders({ "X-Migration-Format": MIGRATION_FRAME_FORMAT }),
+              headers: migHeaders({ "X-Migration-Format": MIGRATION_FRAME_FORMAT }),
               binaryBody: frameBytes,
             });
           }, (doneCount) => {
@@ -4441,7 +4653,7 @@
         setMigrationProgress("migImport", 92, "步骤 5/5：校验落盘完整性并原子提交系统目录…", true);
         const commitRes = await migrationRequest("/api/admin/migration/import-commit", {
           method: "POST",
-          headers: getCsrfHeaders(),
+          headers: migHeaders(),
           jsonBody: {
             catalog: objects["system/catalog.json"],
             manifestKeys,
@@ -4490,6 +4702,7 @@
         ui.migRefreshMathBtn.disabled = false;
         ui.migOverwriteCheck.disabled = false;
         ui.migAnswerInput.disabled = false;
+        if (ui.migAdminPwdInput) ui.migAdminPwdInput.disabled = false;
         checkMigrationConfirmReady();
       }
     }
@@ -4610,10 +4823,12 @@
         clearInterval(migCountdownTimer);
         migCountdownTimer = null;
       }
+      if (ui.migAdminPwdInput) ui.migAdminPwdInput.value = "";
       if (!state.migrationBusy) pendingImportBundle = null;
     });
     ui.migRefreshMathBtn?.addEventListener("click", generateMigrationMathChallenge);
     ui.migAnswerInput?.addEventListener("input", checkMigrationConfirmReady);
+    ui.migAdminPwdInput?.addEventListener("input", checkMigrationConfirmReady);
     ui.migOverwriteCheck?.addEventListener("change", checkMigrationConfirmReady);
     ui.migConfirmBtn?.addEventListener("click", executeMigrationImport);
 
@@ -4690,6 +4905,7 @@
         if (state.session.role !== "admin") return location.replace("/teacher.html");
         state.initialized = true;
         $("userPill").textContent = state.session.username;
+        renderAdminWeakPasswordHint();
         await loadCatalog();
       } catch (error) {
         showNotice(error.message, true);
@@ -6892,6 +7108,8 @@
     function formatAuthMethodLabel(method) {
       if (method === "recovery_code") return "备用恢复码";
       if (method === "totp") return "动态令牌";
+      if (method === "password+totp") return "密码 + 动态令牌";
+      if (method === "password+recovery_code") return "密码 + 备用恢复码";
       return "常规密码";
     }
 
@@ -7032,13 +7250,22 @@
       const totpStatus = $("totpStatusText");
       const startTotpBtn = $("startTotpSetupBtn");
       const disTotpBtn = $("disableTotpBtn");
+      const totpPolicyBox = $("totpPolicyBox");
+      const totpRequireCheck = $("totpRequireNormalLoginCheck");
       if (totpStatus) {
-        totpStatus.textContent = totp.enabled
-          ? `已启用离线动态令牌 · 绑定于 ${formatTime(totp.createdAt)}`
-          : "尚未启用离线动态令牌。支持 Google / Microsoft Authenticator、Apple 密码、Aegis 等离线标准 TOTP 应用。";
+        if (totp.enabled) {
+          totpStatus.textContent = totp.requireOnNormalLogin
+            ? `已启用离线动态令牌（日常管理员登录与应急登录均受双重验证保护） · 绑定于 ${formatTime(totp.createdAt)}`
+            : `已启用离线动态令牌（当前仅用于应急逃生登录，不对常规密码登录要求二次验证） · 绑定于 ${formatTime(totp.createdAt)}`;
+        } else {
+          totpStatus.textContent = "尚未启用离线动态令牌。支持 Google / Microsoft Authenticator、Apple 密码、Aegis 等离线标准 TOTP 应用；启用后将自动开启日常管理员登录双重验证，亦可随时手动关闭。";
+        }
       }
+      if (totpPolicyBox) totpPolicyBox.classList.toggle("hidden", !totp.enabled);
+      if (totpRequireCheck) totpRequireCheck.checked = Boolean(totp.enabled && totp.requireOnNormalLogin);
       if (startTotpBtn) startTotpBtn.textContent = totp.enabled ? "重新绑定动态令牌" : "配置扫码绑定";
       if (disTotpBtn) disTotpBtn.disabled = !totp.enabled;
+      renderAdminWeakPasswordHint();
     }
 
     function renderPlaintextRecoveryCodes(codes, generatedAt) {
@@ -7541,9 +7768,29 @@
         if ($("totpQrContainer")) $("totpQrContainer").replaceChildren();
         if ($("totpVerifyCodeInput")) $("totpVerifyCodeInput").value = "";
         await loadEmergencyCredentials();
-        notify("离线动态令牌（TOTP）已验证并启用");
+        notify("离线动态令牌（TOTP）已验证并启用，同时已自动开启日常管理员登录双重验证");
       } catch (err) {
         showEmergencyError(err.message || "动态令牌验证失败");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("saveTotpPolicyBtn")?.addEventListener("click", async () => {
+      const currentPassword = requireEmergencyCurrentPassword();
+      if (!currentPassword) return;
+      const requireOnNormalLogin = Boolean($("totpRequireNormalLoginCheck")?.checked);
+      const btn = $("saveTotpPolicyBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await api("/api/admin/security/totp/policy", {
+          method: "PUT",
+          headers: getCsrfHeaders(),
+          body: { currentPassword, requireOnNormalLogin },
+        });
+        await loadEmergencyCredentials();
+        notify(requireOnNormalLogin ? "已开启日常管理员登录双重验证" : "已关闭日常管理员登录双重验证（动态令牌保留用于应急逃生登录）");
+      } catch (err) {
+        showEmergencyError(err.message || "保存双因子设置失败");
       } finally {
         if (btn) btn.disabled = false;
       }
